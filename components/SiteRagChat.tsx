@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
+import { savePersonalization, loadPersonalization } from "@/lib/local-memory";
 import { bm25Retrieve, loadKnowledgeIndex, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
 import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
 import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-stt";
@@ -69,6 +70,10 @@ export function SiteRagChat() {
   const [attachmentName, setAttachmentName] = useState("");
   const [streamingText, setStreamingText] = useState("");
   const [muted, setMuted] = useState(false);
+  const [personalization, setPersonalization] = useState<Record<string, any> | null>(null);
+  const [showPersonalize, setShowPersonalize] = useState(false);
+  const [personalizeStep, setPersonalizeStep] = useState(0);
+  const [personalizeAnswers, setPersonalizeAnswers] = useState<string[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -82,9 +87,14 @@ export function SiteRagChat() {
   useEffect(() => {
     setPath(window.location.pathname.replace(/\/$/, "") || "/");
     void loadChatMessages().then((saved) => { if (saved.length) setMessages(saved); });
+    void loadPersonalization().then((p) => { if (p) setPersonalization(p); });
     loadKnowledgeIndex()
       .then((entries) => { setKnowledge(entries); setKnowledgeLoaded(true); })
       .catch(() => setKnowledgeLoaded(false));
+    // Register service worker for offline caching
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   }, []);
 
   useEffect(() => {
@@ -427,6 +437,60 @@ export function SiteRagChat() {
               <div>
                 <p className="mb-2 text-xs uppercase tracking-wider text-gray-1000">Perspectives</p>
                 <p className="text-sm text-gray-1000">Select a topic above to start a conversation grounded in published content.</p>
+              </div>
+
+              {/* Personalization */}
+              <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs font-medium text-gray-1200">Tailor my Mind to you</p>
+                {!personalization && !showPersonalize && (
+                  <button type="button" onClick={() => { setShowPersonalize(true); setPersonalizeStep(0); setPersonalizeAnswers([]); }} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">Start</button>
+                )}
+                {personalization && !showPersonalize && (
+                  <div className="mt-2">
+                    <p className="text-[11px] text-gray-1000">Personalized. Depth: {personalization.depth || "balanced"}.</p>
+                    <button type="button" onClick={() => { setShowPersonalize(true); setPersonalizeStep(0); setPersonalizeAnswers([]); }} className="mt-1 text-[10px] text-gray-1000 hover:text-gray-1200">Redo</button>
+                  </div>
+                )}
+                {showPersonalize && (
+                  <div className="mt-2 space-y-2">
+                    {personalizeStep === 0 && (
+                      <>
+                        <p className="text-[11px] text-gray-1000">What brings you here?</p>
+                        <div className="flex flex-wrap gap-1">
+                          {["Learning", "Research", "Curiosity", "Work"].map((o) => (
+                            <button key={o} type="button" onClick={() => { setPersonalizeAnswers([o]); setPersonalizeStep(1); }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {personalizeStep === 1 && (
+                      <>
+                        <p className="text-[11px] text-gray-1000">Preferred depth?</p>
+                        <div className="flex flex-wrap gap-1">
+                          {["Brief", "Balanced", "Deep"].map((o) => (
+                            <button key={o} type="button" onClick={() => { setPersonalizeAnswers((a) => [...a, o]); setPersonalizeStep(2); }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {personalizeStep === 2 && (
+                      <>
+                        <p className="text-[11px] text-gray-1000">Topics of interest?</p>
+                        <div className="flex flex-wrap gap-1">
+                          {["AI", "Payments", "Writing", "Career"].map((o) => (
+                            <button key={o} type="button" onClick={async () => {
+                              const answers = [...personalizeAnswers, o];
+                              const data = { goal: answers[0], depth: answers[1].toLowerCase(), topic: answers[2] };
+                              await savePersonalization(data);
+                              setPersonalization(data);
+                              setShowPersonalize(false);
+                            }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Capabilities */}
