@@ -81,7 +81,7 @@ function cosine(a: number[], b: number[]): number {
   return dot / (Math.sqrt(na) * Math.sqrt(nb) + 1e-8);
 }
 
-export async function hybridRetrieve(entries: RagEntry[], question: string, embeddings: EmbeddingsData | null, k = 4): Promise<ScoredEntry[]> {
+export async function hybridRetrieve(entries: RagEntry[], question: string, embeddings: EmbeddingsData | null, k = 4, currentPath?: string): Promise<ScoredEntry[]> {
   const bm25Results = bm25Retrieve(entries, question, entries.length);
   const bm25Map = new Map(bm25Results.map((r) => [r.url, r.score]));
   const maxBm25 = Math.max(...bm25Results.map((r) => r.score), 1);
@@ -103,7 +103,11 @@ export async function hybridRetrieve(entries: RagEntry[], question: string, embe
     const bm25Norm = (bm25Map.get(entry.url) || 0) / maxBm25;
     const semScore = semanticScores.length ? semanticScores[idx] : 0;
     // Hybrid: 0.4 BM25 + 0.6 semantic
-    const score = semanticScores.length ? bm25Norm * 0.4 + semScore * 0.6 : bm25Norm;
+    let score = semanticScores.length ? bm25Norm * 0.4 + semScore * 0.6 : bm25Norm;
+    // Boost current page context
+    if (currentPath && entry.url.replace(/\/$/, "") === currentPath.replace(/\/$/, "")) {
+      score += 0.3;
+    }
     return { ...entry, score };
   });
   return scored

@@ -15,7 +15,7 @@ import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-st
 
 type Source = { title: string; url: string };
 type ChatMessage = import("@/lib/chat-storage").ChatMessage;
-type View = "profile" | "chat" | "call";
+type View = "profile" | "chat" | "call" | "settings";
 
 const TOPICS = [
   "ToMinds",
@@ -58,6 +58,7 @@ export function SiteRagChat() {
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [path, setPath] = useState("/");
+  const [pageContext, setPageContext] = useState<string>("");
   const [recording, setRecording] = useState(false);
   const [callActive, setCallActive] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
@@ -101,7 +102,19 @@ export function SiteRagChat() {
 
   // Load knowledge index on mount
   useEffect(() => {
-    setPath(window.location.pathname.replace(/\/$/, "") || "/");
+    const p = window.location.pathname.replace(/\/$/, "") || "/";
+    setPath(p);
+    // Set page context tag
+    if (p === "/") setPageContext("Home");
+    else if (p.startsWith("/thoughts/")) setPageContext("Reading · " + p.split("/").filter(Boolean).pop()?.replace(/-/g, " "));
+    else if (p.startsWith("/notes/")) setPageContext("Reading · " + p.split("/").filter(Boolean).pop()?.replace(/-/g, " "));
+    else if (p.startsWith("/feedback/")) setPageContext("Reading · Feedback");
+    else if (p === "/thoughts") setPageContext("Context · Thoughts");
+    else if (p === "/notes") setPageContext("Context · Notes");
+    else if (p === "/feedback") setPageContext("Context · Feedback");
+    else if (p === "/work/tominds") setPageContext("Context · ToMinds");
+    else if (p === "/about") setPageContext("Context · About");
+    else setPageContext("Current page");
     void loadChatMessages().then((saved) => { if (saved.length) setMessages(saved); });
     void loadPersonalization().then((p) => { if (p) setPersonalization(p); });
     loadKnowledgeIndex()
@@ -151,9 +164,21 @@ export function SiteRagChat() {
       return;
     }
 
+    // Auto-initialize LLM on first use (no manual setup)
+    if (!isLLMLoaded() && !consentLLM) {
+      setConsentLLM(true);
+      setLlmStatus("loading");
+      // Use smallest model by default for fast startup
+      const defaultModel = AVAILABLE_MODELS[2].id; // SmolLM2 360M
+      setSelectedModel(defaultModel);
+      loadLLM((pct) => setLlmProgress(pct), defaultModel).then((ok) => {
+        setLlmStatus(ok ? "ready" : "error");
+      });
+    }
+
     try {
       // Local retrieval
-      const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4);
+      const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4, path);
       const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
 
       if (!isLLMLoaded() || !consentLLM) {
@@ -181,7 +206,7 @@ export function SiteRagChat() {
       if (error instanceof Error && error.message === "aborted") {
         setMessages((current) => [...current, { role: "assistant", text: "Stopped." }]);
       } else {
-        const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4);
+        const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4, path);
         const answer = extractiveAnswer(fullQuestion, sources);
         setMessages((current) => [...current, { role: "assistant", text: answer, sources: sources.map((s) => ({ title: s.title, url: s.url })) }]);
       }
@@ -229,6 +254,13 @@ export function SiteRagChat() {
   // Voice recording
   function startRecording() {
     if (!caps.mediaRecorder) { alert("Recording not supported."); return; }
+    // Auto-initialize STT on first use
+    if (!isSTTLoaded() && !consentSTT) {
+      setConsentSTT(true);
+      loadSTT((pct) => setSttProgress(pct)).then((ok) => {
+        setSttStatus(ok ? "ready" : "error");
+      });
+    }
     navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
       // Set up analyser for waveform
       const ctx = new AudioContext();
@@ -346,7 +378,7 @@ export function SiteRagChat() {
           setCallTranscript(text);
           setTranscript(text);
           // Generate response
-          const sources = await hybridRetrieve(knowledge, text, embeddings, 4);
+          const sources = await hybridRetrieve(knowledge, text, embeddings, 4, path);
           const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
           let answer = "";
           if (isLLMLoaded() && consentLLM) {
@@ -404,7 +436,7 @@ export function SiteRagChat() {
                 if (isSTTLoaded()) text = await transcribeAudio(blob);
                 else text = "(enable STT)";
                 setCallTranscript(text);
-                const sources = await hybridRetrieve(knowledge, text, embeddings, 4);
+                const sources = await hybridRetrieve(knowledge, text, embeddings, 4, path);
                 const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
                 let answer = "";
                 if (isLLMLoaded() && consentLLM) {
@@ -485,6 +517,9 @@ export function SiteRagChat() {
             <input type="file" className="hidden" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.ogg" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
           </label>
+          {pageContext && (
+            <span className="shrink-0 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] text-gray-1000">{pageContext}</span>
+          )}
           <input
             ref={inputRef}
             value={question}
@@ -541,7 +576,7 @@ export function SiteRagChat() {
         </header>
 
         <nav className="flex shrink-0 gap-1 border-b border-gray-200 px-4 py-2">
-          {(["profile", "chat", "call"] as View[]).map((v) => (
+          {(["profile", "chat", "call", "settings"] as View[]).map((v) => (
             <button
               key={v}
               type="button"
@@ -562,50 +597,6 @@ export function SiteRagChat() {
                 <p className="mt-3 text-sm leading-relaxed text-gray-1000">
                   Building intelligence. Staying human. A personal context layer for the AI era.
                 </p>
-              </div>
-
-              {/* LLM enable */}
-              <div className="rounded-xl border border-gray-200 p-3">
-                <p className="text-xs font-medium text-gray-1200">Local AI model</p>
-                <p className="mt-1 text-[11px] text-gray-1000">
-                  {llmStatus === "ready" ? "Ready. Runs on your device." :
-                   llmStatus === "loading" ? `Downloading... ${llmProgress}%` :
-                   llmStatus === "error" ? `Error: ${llmError}` :
-                   "Not loaded. Enable for generative answers."}
-                </p>
-                {llmStatus !== "ready" && llmStatus !== "loading" && (
-                  <>
-                    <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} className="mt-2 w-full rounded-lg border border-gray-300 bg-transparent px-2 py-1 text-xs text-gray-1200">
-                      {AVAILABLE_MODELS.map((m) => (
-                        <option key={m.id} value={m.id}>{m.name} ({m.size}, {m.languages})</option>
-                      ))}
-                    </select>
-                    <button type="button" onClick={enableLLM} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">
-                      Enable local AI
-                    </button>
-                  </>
-                )}
-                {llmStatus === "loading" && (
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
-                    <div className="h-full bg-[#398ED5] transition-all" style={{ width: `${llmProgress}%` }} />
-                  </div>
-                )}
-              </div>
-
-              {/* STT enable */}
-              <div className="rounded-xl border border-gray-200 p-3">
-                <p className="text-xs font-medium text-gray-1200">Local speech recognition</p>
-                <p className="mt-1 text-[11px] text-gray-1000">
-                  {sttStatus === "ready" ? "Ready." :
-                   sttStatus === "loading" ? `Downloading... ${sttProgress}%` :
-                   sttStatus === "error" ? "Error loading." :
-                   "Not loaded."}
-                </p>
-                {sttStatus !== "ready" && sttStatus !== "loading" && (
-                  <button type="button" onClick={enableSTT} className="mt-2 rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">
-                    Enable (~75MB download)
-                  </button>
-                )}
               </div>
 
               <div>
@@ -630,94 +621,11 @@ export function SiteRagChat() {
                 <p className="text-sm text-gray-1000">Select a topic above to start a conversation grounded in published content.</p>
               </div>
 
-              {/* Personalization */}
-              <div className="rounded-xl border border-gray-200 p-3">
-                <p className="text-xs font-medium text-gray-1200">Tailor my Mind to you</p>
-                {!personalization && !showPersonalize && (
-                  <button type="button" onClick={() => { setShowPersonalize(true); setPersonalizeStep(0); setPersonalizeAnswers([]); }} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">Start</button>
-                )}
-                {personalization && !showPersonalize && (
-                  <div className="mt-2">
-                    <p className="text-[11px] text-gray-1000">Personalized. Depth: {personalization.depth || "balanced"}.</p>
-                    <button type="button" onClick={() => { setShowPersonalize(true); setPersonalizeStep(0); setPersonalizeAnswers([]); }} className="mt-1 text-[10px] text-gray-1000 hover:text-gray-1200">Redo</button>
-                  </div>
-                )}
-                {showPersonalize && (
-                  <div className="mt-2 space-y-2">
-                    {personalizeStep === 0 && (
-                      <>
-                        <p className="text-[11px] text-gray-1000">What brings you here?</p>
-                        <div className="flex flex-wrap gap-1">
-                          {["Learning", "Research", "Curiosity", "Work"].map((o) => (
-                            <button key={o} type="button" onClick={() => { setPersonalizeAnswers([o]); setPersonalizeStep(1); }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    {personalizeStep === 1 && (
-                      <>
-                        <p className="text-[11px] text-gray-1000">Preferred depth?</p>
-                        <div className="flex flex-wrap gap-1">
-                          {["Brief", "Balanced", "Deep"].map((o) => (
-                            <button key={o} type="button" onClick={() => { setPersonalizeAnswers((a) => [...a, o]); setPersonalizeStep(2); }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    {personalizeStep === 2 && (
-                      <>
-                        <p className="text-[11px] text-gray-1000">Topics of interest?</p>
-                        <div className="flex flex-wrap gap-1">
-                          {["AI", "Payments", "Writing", "Career"].map((o) => (
-                            <button key={o} type="button" onClick={async () => {
-                              const answers = [...personalizeAnswers, o];
-                              const data = { goal: answers[0], depth: answers[1].toLowerCase(), topic: answers[2] };
-                              await savePersonalization(data);
-                              setPersonalization(data);
-                              setShowPersonalize(false);
-                            }} className="rounded-full border border-gray-300 px-2 py-0.5 text-[10px] text-gray-1000">{o}</button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Capabilities */}
-              <div className="rounded-xl border border-gray-200 p-3">
-                <p className="text-xs font-medium text-gray-1200">Device capabilities</p>
-                <ul className="mt-1 space-y-0.5 text-[11px] text-gray-1000">
-                  <li>WebGPU: {caps.webgpu ? "yes" : "no"}</li>
-                  <li>WASM: {caps.wasm ? "yes" : "no"}</li>
-                  <li>Speech synthesis: {caps.speechSynthesis ? "yes" : "no"}</li>
-                  <li>MediaRecorder: {caps.mediaRecorder ? "yes" : "no"}</li>
-                  <li>Knowledge loaded: {knowledgeLoaded ? `${knowledge.length} pages` : "no"}</li>
-                </ul>
-              </div>
-
-              {/* Memory controls */}
-              <div className="rounded-xl border border-gray-200 p-3">
-                <p className="text-xs font-medium text-gray-1200">Memory & data</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" onClick={clearConversation} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Clear conversations</button>
-                  <button type="button" onClick={() => { unloadLLM(); setLlmStatus("idle"); setConsentLLM(false); }} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Remove model</button>
-                  <button type="button" onClick={() => { unloadSTT(); setSttStatus("idle"); setConsentSTT(false); }} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Remove STT</button>
-                </div>
-                <p className="mt-2 text-[10px] text-gray-1000/80">All data stays on this device. No audio or conversations are uploaded.</p>
-                <button type="button" onClick={() => {
-                  const monitor = startPrivacyMonitor();
-                  // Run a quick test: ask a question
-                  setTimeout(() => {
-                    const report = monitor.stop();
-                    setPrivacyReport(report);
-                  }, 2000);
-                }} className="mt-2 rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Run privacy check</button>
-                {privacyReport && (
-                  <p className={`mt-1 text-[10px] ${privacyReport.passed ? "text-green-600" : "text-red-500"}`}>
-                    {privacyReport.passed ? "No violations detected." : `Violations: ${privacyReport.violations.join(", ")}`}
-                  </p>
-                )}
+              {/* Settings link */}
+              <div className="pt-4 border-t border-gray-200">
+                <button type="button" onClick={() => setView("chat")} className="text-xs text-gray-1000 hover:text-gray-1200">
+                  Settings, privacy & data →
+                </button>
               </div>
             </div>
           )}
@@ -811,6 +719,24 @@ export function SiteRagChat() {
               {!caps.speechSynthesis && (
                 <p className="text-xs text-red-500">Speech synthesis unavailable on this device.</p>
               )}
+            </div>
+          )}
+
+          {view === "settings" && (
+            <div className="space-y-4">
+              <p className="font-serif text-xl">Settings & privacy</p>
+              <div className="space-y-2">
+                <button type="button" onClick={clearConversation} className="w-full rounded-xl border border-gray-300 px-4 py-2 text-left text-sm text-gray-1200">Clear conversations</button>
+                <button type="button" onClick={() => { unloadLLM(); setLlmStatus("idle"); setConsentLLM(false); }} className="w-full rounded-xl border border-gray-300 px-4 py-2 text-left text-sm text-gray-1200">Remove downloaded model</button>
+                <button type="button" onClick={() => { unloadSTT(); setSttStatus("idle"); setConsentSTT(false); }} className="w-full rounded-xl border border-gray-300 px-4 py-2 text-left text-sm text-gray-1200">Remove speech recognition</button>
+                <button type="button" onClick={async () => { const data = await import("@/lib/local-memory").then((m) => m.exportConversations()); const blob = new Blob([data], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "conversation.json"; a.click(); URL.revokeObjectURL(url); }} className="w-full rounded-xl border border-gray-300 px-4 py-2 text-left text-sm text-gray-1200">Export conversations</button>
+              </div>
+              <p className="text-[11px] text-gray-1000/80">All data stays on this device. No audio or conversations are uploaded.</p>
+              <div className="pt-4 border-t border-gray-200">
+                <a href="/privacy/" className="text-xs text-gray-1000 hover:text-gray-1200">Privacy policy</a>
+                <span className="mx-2 text-gray-1000/40">·</span>
+                <a href="/ai-transparency/" className="text-xs text-gray-1000 hover:text-gray-1200">AI transparency</a>
+              </div>
             </div>
           )}
         </div>
