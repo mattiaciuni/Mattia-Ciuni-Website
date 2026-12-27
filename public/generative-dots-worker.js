@@ -44,9 +44,9 @@ function dotColorCss(heat,mode,alpha){ const [r,g,b]=dotColorRgb(heat,mode); ret
 // Worker state
 let canvas=null, ctx=null;
 let width=0,height=0,dpr=1,cell=13,count=0;
-let xArr=new Float32Array(0), yArr=new Float32Array(0), uArr=new Float32Array(0), vArr=new Float32Array(0), envArr=new Float32Array(0), curI=new Float32Array(0), curH=new Float32Array(0), dispX=new Float32Array(0), dispY=new Float32Array(0);
+let xArr=new Float32Array(0), yArr=new Float32Array(0), uArr=new Float32Array(0), vArr=new Float32Array(0), envArr=new Float32Array(0), curI=new Float32Array(0), curH=new Float32Array(0), dispX=new Float32Array(0), dispY=new Float32Array(0), shapeArr=new Uint8Array(0), phaseArr=new Float32Array(0), speedArr=new Float32Array(0);
 let initialized=false;
-const buckets=Array.from({length:BUCKETS},()=>new Float32Array(MAX_DOTS*3));
+const buckets=Array.from({length:BUCKETS},()=>new Float32Array(MAX_DOTS*4));
 const counts=new Int32Array(BUCKETS);
 const colors=new Array(BUCKETS).fill("rgba(0,0,0,0)");
 let route={concept:"collective",seed:1,article:false};
@@ -78,7 +78,7 @@ function doResize(w,h,dp){
   cell=width<700?15:width>1700?15:13;
   let cols=Math.ceil(width/cell), rows=Math.ceil(height/cell);
   while(cols*rows>21000){ cell+=1; cols=Math.ceil(width/cell); rows=Math.ceil(height/cell); }
-  const xs=[],ys=[],us=[],vs=[],envs=[];
+      const xs=[],ys=[],us=[],vs=[],envs=[],shapes=[],phases=[],speeds=[];
   const halfSafe=344+44; const cx=width/2;
   for(let row=0;row<rows;row++){
     const y=(row+0.5)*cell; const v=y/height;
@@ -88,7 +88,9 @@ function doResize(w,h,dp){
       if(desktop){
         const sideMask=Math.max(smoothstep(cx-halfSafe,0,x), smoothstep(cx+halfSafe,width,x));
         const vProfile=0.42+0.48*smoothstep(0.52,1,v)+0.26*smoothstep(0.18,0,v);
-        envelope=sideMask*vProfile;
+        const topBand=smoothstep(0,50,y)*(1-smoothstep(50,100,y))*smoothstep(0.02,0.25,edge)*0.6;
+        const bottomBand=smoothstep(height-100,height-50,y)*smoothstep(0.02,0.25,edge)*0.6;
+        envelope=Math.max(sideMask*vProfile, topBand, bottomBand);
       } else {
         const top=smoothstep(0.3,0,edge)*smoothstep(0.16,0,v);
         const bottom=smoothstep(0.84,1,v)*smoothstep(0.04,0.3,edge)*0.55;
@@ -96,12 +98,15 @@ function doResize(w,h,dp){
       }
       if(envelope<0.04) continue;
       xs.push(x); ys.push(y); us.push(u); vs.push(v); envs.push(envelope);
+      const hv=(Math.sin(x*0.13+y*0.07)*43758.5453)%1; const hh=hv<0?hv+1:hv;
+      shapes.push(Math.floor(hh*4)); phases.push(hh*Math.PI*2); speeds.push(0.6+hh*0.9);
       if(xs.length>=MAX_DOTS) break;
     }
     if(xs.length>=MAX_DOTS) break;
   }
   count=xs.length;
   xArr=Float32Array.from(xs); yArr=Float32Array.from(ys); uArr=Float32Array.from(us); vArr=Float32Array.from(vs); envArr=Float32Array.from(envs);
+  shapeArr=Uint8Array.from(shapes); phaseArr=Float32Array.from(phases); speedArr=Float32Array.from(speeds);
   curI=new Float32Array(count); curH=new Float32Array(count); dispX=new Float32Array(count); dispY=new Float32Array(count); initialized=false;
 }
 function computeTarget(i,t,out){
@@ -121,7 +126,7 @@ function renderFrame(t,animate,dt){
   counts.fill(0);
   const out={i:0,h:0};
   const pointerActive = finePointer && pointer.active;
-  const RADIUS = 150, STRENGTH = 20, spring = 0.16;
+  const RADIUS = 200, STRENGTH = 26, spring = 0.18;
   for(let i=0;i<count;i++){
     computeTarget(i,t,route,out);
     if(!initialized){ curI[i]=out.i; curH[i]=out.h; }
@@ -143,16 +148,24 @@ function renderFrame(t,animate,dt){
     if(ab>ALPHA_BUCKETS-1) ab=ALPHA_BUCKETS-1; else if(ab<0) ab=0;
     const b=hb*ALPHA_BUCKETS+ab;
     const n=counts[b]++;
-    const arr=buckets[b]; const o=n*3; const half=size/2;
+    const arr=buckets[b]; const o=n*4;
+    const pulse=1+0.12*Math.sin(t*speedArr[i]+phaseArr[i]);
+    const animatedSize=size*pulse; const ah=animatedSize/2;
     const rx=xArr[i]+dispX[i]; const ry=yArr[i]+dispY[i];
-    arr[o]=rx-half; arr[o+1]=ry-half; arr[o+2]=size;
+    arr[o]=rx-ah; arr[o+1]=ry-ah; arr[o+2]=animatedSize; arr[o+3]=shapeArr[i];
   }
   initialized=true;
   ctx.clearRect(0,0,width,height);
   for(let b=0;b<BUCKETS;b++){
     const n=counts[b]; if(!n) continue;
     const arr=buckets[b]; ctx.fillStyle=colors[b];
-    for(let k=0;k<n;k++){ const o=k*3; ctx.fillRect(arr[o],arr[o+1],arr[o+2],arr[o+2]); }
+    for(let k=0;k<n;k++){
+      const o=k*4; const x=arr[o], y=arr[o+1], s=arr[o+2], shape=arr[o+3]|0;
+      if(shape===1){ ctx.beginPath(); ctx.arc(x+s/2,y+s/2,s/2,0,Math.PI*2); ctx.fill(); }
+      else if(shape===2){ const cx=x+s/2, cy=y+s/2, r=s/2; ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx+r,cy); ctx.lineTo(cx,cy+r); ctx.lineTo(cx-r,cy); ctx.closePath(); ctx.fill(); }
+      else if(shape===3){ const cx=x+s/2, cy=y+s/2, r=s/2, t2=Math.max(1,s*0.28); ctx.fillRect(cx-t2/2,cy-r,t2,s); ctx.fillRect(cx-r,cy-t2/2,s,t2); }
+      else { ctx.fillRect(x,y,s,s); }
+    }
   }
 }
 function clear(){ ctx.clearRect(0,0,width,height); }

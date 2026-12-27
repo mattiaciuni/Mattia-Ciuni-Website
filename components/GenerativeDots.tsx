@@ -129,10 +129,14 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
   // Pointer-driven displacement (spring-interpolated, recovers when pointer leaves).
   let dispX = new Float32Array(0);
   let dispY = new Float32Array(0);
+  // Per-dot variety: shape (0 square,1 circle,2 diamond,3 plus) and phase.
+  let shapeArr = new Uint8Array(0);
+  let phaseArr = new Float32Array(0);
+  let speedArr = new Float32Array(0);
   let initialized = false;
 
-  // 12 reusable buckets: x, y, size triples.
-  const buckets: Float32Array[] = Array.from({ length: BUCKETS }, () => new Float32Array(MAX_DOTS * 3));
+  // 12 reusable buckets: x, y, size, shape quads.
+  const buckets: Float32Array[] = Array.from({ length: BUCKETS }, () => new Float32Array(MAX_DOTS * 4));
   const counts = new Int32Array(BUCKETS);
   const colors = new Array<string>(BUCKETS).fill("rgba(0,0,0,0)");
 
@@ -186,6 +190,9 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
     const us: number[] = [];
     const vs: number[] = [];
     const envs: number[] = [];
+    const shapes: number[] = [];
+    const phases: number[] = [];
+    const speeds: number[] = [];
     const halfSafe = 344 + 44;
     const cx = width / 2;
 
@@ -201,7 +208,10 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
           // Side gutters beside the 692px reading column, quieter at mid-page.
           const sideMask = Math.max(smoothstep(cx - halfSafe, 0, x), smoothstep(cx + halfSafe, width, x));
           const vProfile = 0.42 + 0.48 * smoothstep(0.52, 1, v) + 0.26 * smoothstep(0.18, 0, v);
-          envelope = sideMask * vProfile;
+          // Thin top and bottom edge bands so hover works on every border.
+          const topBand = smoothstep(0, 50, y) * (1 - smoothstep(50, 100, y)) * smoothstep(0.02, 0.25, edge) * 0.6;
+          const bottomBand = smoothstep(height - 100, height - 50, y) * smoothstep(0.02, 0.25, edge) * 0.6;
+          envelope = Math.max(sideMask * vProfile, topBand, bottomBand);
         } else {
           // Mobile: restrained top corners and a soft bottom edge, never the copy.
           const top = smoothstep(0.3, 0, edge) * smoothstep(0.16, 0, v);
@@ -214,6 +224,12 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
         us.push(u);
         vs.push(v);
         envs.push(envelope);
+        // Per-dot variety derived from position + global seed-ish hash.
+        const h = (Math.sin(x * 0.13 + y * 0.07) * 43758.5453) % 1;
+        const hh = h < 0 ? h + 1 : h;
+        shapes.push(Math.floor(hh * 4));
+        phases.push(hh * Math.PI * 2);
+        speeds.push(0.6 + hh * 0.9);
         if (xs.length >= MAX_DOTS) break;
       }
       if (xs.length >= MAX_DOTS) break;
@@ -229,6 +245,9 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
     curH = new Float32Array(count);
     dispX = new Float32Array(count);
     dispY = new Float32Array(count);
+    shapeArr = Uint8Array.from(shapes);
+    phaseArr = Float32Array.from(phases);
+    speedArr = Float32Array.from(speeds);
     initialized = false;
   }
 
@@ -254,9 +273,9 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
     const out = { i: 0, h: 0 };
 
     const pointerActive = finePointer && pointer.active;
-    const RADIUS = 150;
-    const STRENGTH = 20;
-    const spring = 0.16;
+    const RADIUS = 200;
+    const STRENGTH = 26;
+    const spring = 0.18;
     for (let i = 0; i < count; i++) {
       computeTarget(i, t, route, out);
       if (!initialized) {
@@ -301,13 +320,17 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
       const b = hb * ALPHA_BUCKETS + ab;
       const n = counts[b]++;
       const arr = buckets[b];
-      const o = n * 3;
-      const half = size / 2;
+      const o = n * 4;
       const rx = xArr[i] + dispX[i];
       const ry = yArr[i] + dispY[i];
-      arr[o] = rx - half;
-      arr[o + 1] = ry - half;
-      arr[o + 2] = size;
+      // Per-dot animation: gentle pulse based on phase and time.
+      const pulse = 1 + 0.12 * Math.sin(t * speedArr[i] + phaseArr[i]);
+      const animatedSize = size * pulse;
+      const ah = animatedSize / 2;
+      arr[o] = rx - ah;
+      arr[o + 1] = ry - ah;
+      arr[o + 2] = animatedSize;
+      arr[o + 3] = shapeArr[i];
     }
     initialized = true;
 
@@ -318,8 +341,39 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
       const arr = buckets[b];
       ctx!.fillStyle = colors[b];
       for (let k = 0; k < n; k++) {
-        const o = k * 3;
-        ctx!.fillRect(arr[o], arr[o + 1], arr[o + 2], arr[o + 2]);
+        const o = k * 4;
+        const x = arr[o];
+        const y = arr[o + 1];
+        const s = arr[o + 2];
+        const shape = arr[o + 3] | 0;
+        if (shape === 1) {
+          // circle
+          ctx!.beginPath();
+          ctx!.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+          ctx!.fill();
+        } else if (shape === 2) {
+          // diamond
+          const cx = x + s / 2;
+          const cy = y + s / 2;
+          const r = s / 2;
+          ctx!.beginPath();
+          ctx!.moveTo(cx, cy - r);
+          ctx!.lineTo(cx + r, cy);
+          ctx!.lineTo(cx, cy + r);
+          ctx!.lineTo(cx - r, cy);
+          ctx!.closePath();
+          ctx!.fill();
+        } else if (shape === 3) {
+          // plus
+          const cx = x + s / 2;
+          const cy = y + s / 2;
+          const r = s / 2;
+          const t2 = Math.max(1, s * 0.28);
+          ctx!.fillRect(cx - t2 / 2, cy - r, t2, s);
+          ctx!.fillRect(cx - r, cy - t2 / 2, s, t2);
+        } else {
+          ctx!.fillRect(x, y, s, s);
+        }
       }
     }
   }
