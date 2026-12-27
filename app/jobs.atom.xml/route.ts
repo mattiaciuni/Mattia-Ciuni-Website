@@ -40,14 +40,14 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>${escapeXmlText("Know Computer — Careers")}</title>
-  <subtitle>${escapeXmlText("Open positions at Know Computer.")}</subtitle>
+  <subtitle>${escapeXmlText("Roles posted by Know Computer, an earlier project.")}</subtitle>
   <link rel="alternate" href="${base}/careers/"/>
   <link rel="self" href="${base}/jobs.atom.xml"/>
   <id>${base}/jobs.atom.xml</id>
   <updated>${new Date(`${lastBuild}T00:00:00Z`).toISOString()}</updated>
   <author>
     <name>Know Computer</name>
-    <uri>${escapeXmlText(site.companyUrl)}</uri>
+    <uri>${escapeXmlText(site.historicalCompany.url)}</uri>
   </author>
 ${entries}
 </feed>`;

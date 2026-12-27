@@ -1,6 +1,6 @@
 # Gedanken | Mattia Ciuni
 
-> Gedanken über Kontext, KI und den Aufbau von Know Computer.
+> Essays über Intelligence Networks, KI und das Bauen in der Öffentlichkeit.
 
 - URL: https://mattiaciuni.com/de/thoughts
 - Type: Page

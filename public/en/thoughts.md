@@ -1,6 +1,6 @@
 # Thoughts | Mattia Ciuni
 
-> Thoughts on context, AI and building Know Computer.
+> Essays on intelligence networks, AI and building in public.
 
 - URL: https://mattiaciuni.com/en/thoughts
 - Type: Page

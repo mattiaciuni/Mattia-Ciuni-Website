@@ -1,6 +1,6 @@
 # Privacy | Mattia Ciuni
 
-> Founder & CEO of Know Computer, a personal context layer for the AI era.
+> Founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy.
 
 - URL: https://mattiaciuni.com/it/privacy
 - Type: Page

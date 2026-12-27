@@ -1,6 +1,6 @@
 # Trabajo | Mattia Ciuni
 
-> El hilo conductor es el contexto y la continuidad: ayudar a los ordenadores y la IA a entender lo que importa para que las personas retomen donde lo dejaron.
+> El foco actual es To Minds. Los proyectos anteriores, entre ellos Celeste, Payle, Ceilya, Noesia y Know Computer, siguen en el archivo público de trabajos.
 
 - URL: https://mattiaciuni.com/es/work
 - Type: Page

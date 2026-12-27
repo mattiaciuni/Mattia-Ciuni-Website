@@ -30,7 +30,7 @@ export async function GET() {
   <channel>
     <title>${escapeXml("Mattia Ciuni | Thoughts")}</title>
     <link>${base}/thoughts/</link>
-    <description>${escapeXml("Thoughts by Mattia Ciuni on context, AI and building Know Computer.")}</description>
+    <description>${escapeXml("Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public.")}</description>
     <language>en</language>
 ${items}
   </channel>

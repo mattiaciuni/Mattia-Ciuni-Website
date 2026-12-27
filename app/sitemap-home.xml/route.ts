@@ -13,6 +13,9 @@ import { publicJobs as publicCareerJobs } from "@/lib/careers/jobs-public";
 
 export const dynamic = "force-static";
 
+// Identity migration: the home, about and work surfaces changed on this date.
+const IDENTITY_LASTMOD = "2026-12-27";
+
 export async function GET() {
   const base = site.url.replace(/\/$/, "");
   // Le sitemap figlie dei contenuti qui sotto portano la lingua principale.
@@ -22,9 +25,18 @@ export async function GET() {
   // `preview`) restano deliberatamente fuori: hanno `noindex` e non sono pagine
   // editoriali.
   const localized = LOCALES.flatMap((locale) => [
-    { loc: `${base}/${locale}/`, lastmod: "2026-09-22", changeFrequency: "monthly", priority: "0.9" },
+    { loc: `${base}/${locale}/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.9" },
     ...["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers"].map((path) => ({
-      loc: `${base}/${locale}/${path}/`, lastmod: "2026-09-22", changeFrequency: "monthly", priority: "0.6",
+      loc: `${base}/${locale}/${path}/`,
+      lastmod: path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
+      changeFrequency: "monthly",
+      priority: "0.6",
+    })),
+    ...["to-minds", "archive"].map((path) => ({
+      loc: `${base}/${locale}/work/${path}/`,
+      lastmod: IDENTITY_LASTMOD,
+      changeFrequency: "monthly",
+      priority: "0.7",
     })),
     ...posts.map((post) => ({
       loc: `${base}/${locale}/thoughts/${post.slug}/`,
@@ -65,25 +77,39 @@ export async function GET() {
   const xml = urlsetXml([
     {
       loc: `${base}/`,
-      // La home cambia quando cambia quello che elenca (Thoughts + Notes).
+      // La home cambia quando cambia quello che elenca (Thoughts + Notes), e con
+      // la migrazione di identita' del 27 dicembre 2026.
       lastmod: latestOf([
         ...posts.map((p) => p.updated ?? p.date),
         ...notes.map((n) => n.date),
+        IDENTITY_LASTMOD,
       ]),
       changeFrequency: "monthly",
       priority: "1.0",
     },
     {
       loc: `${base}/about/`,
-      lastmod: "2026-09-21",
+      lastmod: IDENTITY_LASTMOD,
       changeFrequency: "monthly",
       priority: "0.8",
     },
     {
       loc: `${base}/work/`,
-      lastmod: "2026-09-21",
+      lastmod: IDENTITY_LASTMOD,
       changeFrequency: "monthly",
       priority: "0.8",
+    },
+    {
+      loc: `${base}/work/to-minds/`,
+      lastmod: IDENTITY_LASTMOD,
+      changeFrequency: "monthly",
+      priority: "0.8",
+    },
+    {
+      loc: `${base}/work/archive/`,
+      lastmod: IDENTITY_LASTMOD,
+      changeFrequency: "monthly",
+      priority: "0.7",
     },
     {
       loc: `${base}/voice-notes/`,

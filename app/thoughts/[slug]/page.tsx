@@ -253,12 +253,12 @@ export default async function BlogPost({
           </h1>
           <BlockFlow blocks={post.content} />
           {post.slug === "finding-ghassen-the-co-founder-question-answered-in-three-weeks" ? <GhassenLinks /> : null}
-          <p className="mt-12 w-full text-text-paragraph">
+                    <p className="mt-12 w-full text-text-paragraph">
             Building{" "}
-            <a href={site.companyUrl} rel="noopener noreferrer" className="article-underline">
-              Know Computer
-            </a>,{" "}
-            a personal context layer for the AI era. Reply via{" "}
+            <Link href={site.currentProjectPath} className="article-underline">
+              To Minds
+            </Link>
+            , an Intelligence Network exploring the Human Intelligence Economy. Reply via{" "}
             <a
               href={`mailto:${site.email}`}
               className="article-underline inline-flex items-center gap-1.5"

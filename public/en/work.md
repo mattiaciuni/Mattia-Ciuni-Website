@@ -1,6 +1,6 @@
 # Work | Mattia Ciuni
 
-> The common thread is context and continuity: helping computers and AI understand what matters so people can pick up where they left off.
+> The current focus is To Minds. Earlier projects, including Celeste, Payle, Ceilya, Noesia and Know Computer, remain part of the public work archive.
 
 - URL: https://mattiaciuni.com/en/work
 - Type: Page

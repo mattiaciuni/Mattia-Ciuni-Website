@@ -50,7 +50,27 @@ const root = process.cwd();
 // "CEO at Noesia"). Bare mentions of the old names are history and pass:
 // "Before Know, I built ... Payle, Ceilya and Noesia" is the truth, not a miss.
 const retired = [
-  // current-role claims, English plus the localized bios
+  // current-role claims for Know Computer (retired as a current identity on 27
+  // December 2026; it remains earlier work in the public archive)
+  "CEO at Know Computer",
+  "CEO of Know Computer",
+  "CEO di Know Computer",
+  "CEO de Know Computer",
+  "CEO von Know Computer",
+  "Know Computer founder",
+  "Know Computer CEO",
+  "Mattia Ciuni Know Computer",
+  "building Know Computer",
+  "costruisco Know Computer",
+  "costruendo Know Computer",
+  "construis Know Computer",
+  "construction de Know Computer",
+  "construyo Know Computer",
+  "construyendo Know Computer",
+  "baue Know Computer",
+  "entwickle Know Computer",
+  "Aufbau von Know Computer",
+  // older current-role claims, English plus the localized bios
   "CEO at Noesia",
   "CEO of Noesia",
   "CEO di Noesia",
@@ -77,13 +97,13 @@ const retired = [
 // The brand the site answers to right now. Verified against lib/site.ts below:
 // after the next rename, whoever updates `retired` and forgets this gets a hard
 // failure instead of a guard that confidently checks the wrong string.
-const current = { name: "Know Computer", domain: "knowcomputer.com" };
+const current = { name: "To Minds", domain: "mattiaciuni.com" };
+const historicalHost = "knowcomputer.com";
 const siteConfig = "lib/site.ts";
 // The panel can republish site settings, and `withSiteSettings` prefers a
-// non-empty panel value over the code default. So `companyUrl` has two places it
-// can be declared, and nothing aligns them on its own: a stale override left in
-// site.json silently replaces the default at build time, long after anyone
-// stopped looking at lib/site.ts.
+// non-empty panel value over the code default. So role and project path have
+// two places they can be declared, and nothing aligns them on its own: a stale
+// override left in site.json silently replaces the default at build time.
 const panelSettings = "content/cms/settings/site.json";
 
 const host = current.domain.toLowerCase();
@@ -95,7 +115,12 @@ const host = current.domain.toLowerCase();
 // *other* host containing the token - www., another TLD, http, a suffix trap -
 // is a link that goes nowhere and a name spelled wrong.
 const hostRules = [
-  { token: "knowcomputer", host: "knowcomputer.com", era: "current" },
+  // Know Computer keeps its exact historical host for preserved links and the
+  // retained contact address; it is no longer a current brand host.
+  { token: "knowcomputer", host: "knowcomputer.com", era: "historical" },
+  // No To Minds domain is verified yet. Any host carrying the token is blocked
+  // until control of a domain is verified and this rule is updated on purpose.
+  { token: "tominds", host: "mattiaciuni.com", era: "current" },
   { token: "noesia", host: "withnoesia.com", era: "historical" },
 ];
 
@@ -106,8 +131,20 @@ const hostRules = [
 // in an app/ source still fails the build.
 const quoted = new Map([
   ["docs/search-console.md", ["CEO at Noesia"]],
-  ["docs/SEO-LIVE-AUDIT.md", ["CEO at Noesia", "CEO of Noesia"]],
+  ["docs/SEO-LIVE-AUDIT.md", ["CEO at Noesia", "CEO of Noesia", "Building Know Computer"]],
+  // The migration record names the unverified domain only to say it is not linked.
+  ["docs/identity-migration.md", ["tominds.co"]],
 ]);
+
+// Preserved content and its generated seed keep the words of their own date.
+// The phrase sweep skips these files; host rules still apply to them.
+const historicalContent = new Set([
+  "lib/posts.ts",
+  "lib/notes.ts",
+  "lib/feedback.ts",
+  "lib/generated/cms-seed.ts",
+]);
+const isHistoricalContent = (file) => historicalContent.has(file) || file.startsWith("content/cms/job/");
 
 // The card sources are held to a stricter rule than the rest of the repo: no
 // retired brand name at all, not even historical. Everywhere else a bare
@@ -128,7 +165,7 @@ const cardSources = new Map([
   ["design/sfondo.svg", "a design source"],
   ["design/Vector.svg", "a design source"],
 ]);
-const retiredName = /\b(?:Noesia|Payle|Ceilya|withnoesia|usepayle)\b/gi;
+const retiredName = /\b(?:Noesia|Payle|Ceilya|Know Computer|withnoesia|usepayle)\b/gi;
 
 // Files under public/ that a generator owns, listed by the generator's own
 // rules (see the header): gen-cards rewrites every public/**\/*.md except
@@ -194,12 +231,12 @@ const HOST = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const URL_IN_TEXT = /https?:\/\/[^\s"'`)<> \]]+/gi;
 
 /**
- * Checks one declared brand URL. The host is the part that matters: a wrong
- * host is a dead link, and a non-https one leaks a referral on every click.
- * Port, credentials and "www." all change the host, so one comparison covers
- * them, and `URL` lowercases for us, so a stray capital cannot hide a mismatch.
+ * Checks the declared historical brand URL. The host is the part that matters:
+ * a wrong host is a dead link, and a non-https one leaks a referral on every
+ * click. Port, credentials and "www." all change the host, so one comparison
+ * covers them.
  */
-function checkDeclaration(where, raw) {
+function checkHistoricalDeclaration(where, raw) {
   let parsed;
   try {
     parsed = new URL(raw);
@@ -210,13 +247,14 @@ function checkDeclaration(where, raw) {
   if (parsed.protocol !== "https:") {
     failures.add(`${where}: uses ${parsed.protocol}// where https is required ("${raw}")`);
   }
-  if (parsed.host.toLowerCase() !== host) {
-    failures.add(`${where}: points to "${parsed.host}" but the declared current host is "${host}"`);
+  if (parsed.host.toLowerCase() !== historicalHost) {
+    failures.add(`${where}: points to "${parsed.host}" but the historical host is "${historicalHost}"`);
   }
   if (parsed.username || parsed.password) {
     failures.add(`${where}: carries credentials in the URL ("${raw}")`);
   }
 }
+
 
 // Un Set, non un array: un file che non si puo' leggere viene segnalato sia
 // dalla scansione sia dal controllo del brand corrente, e la riga deve
@@ -249,10 +287,12 @@ for (const file of trackedFiles()) {
   // though the masked text is shorter than the original.
   const masked = mask(text, file);
 
-  for (const phrase of retired) {
-    const pattern = new RegExp(escapeRegExp(phrase), "gi");
-    for (const match of masked.matchAll(pattern)) {
-      failures.add(`${file}:${lineOf(masked, match.index)} still claims the stale identity "${phrase}"`);
+  if (!isHistoricalContent(file)) {
+    for (const phrase of retired) {
+      const pattern = new RegExp(escapeRegExp(phrase), "gi");
+      for (const match of masked.matchAll(pattern)) {
+        failures.add(`${file}:${lineOf(masked, match.index)} still claims the stale identity "${phrase}"`);
+      }
     }
   }
 
@@ -321,18 +361,23 @@ if (siteRead && siteSource === null) {
       failures.add(`${siteConfig}: no longer contains the current ${field} "${value}" - the brand guard is stale`);
     }
   }
-  // The declaration itself, not just its presence. A rename that updates
-  // `current.domain` but leaves companyUrl pointing at the old domain would
-  // otherwise pass: the phrase sweep catches the old *role claim*, but only a
-  // declared-host check catches a wrong link target.
-  // Accetta sia `companyUrl: "..."` (come e' oggi nel siteDefaults) sia
-  // `companyUrl = "..."`: il contratto e' che il valore dichiarato sia quello, non
-  // che resti scritto con un certo segno.
-  const declared = siteSource.match(/companyUrl\s*[:=]\s*"([^"]+)"/);
-  if (!declared) {
-    failures.add(`${siteConfig}: declares no companyUrl, so the product link has no source of truth`);
+  // The declarations themselves, not just their presence. A migration that
+  // updates the prose but leaves the historical link or the project paths stale
+  // would otherwise pass: the phrase sweep catches role claims, and these
+  // checks catch wrong link targets.
+  const historical = siteSource.match(/historicalCompany\s*:\s*\{[^{}]*url:\s*"([^"]+)"/);
+  if (!historical) {
+    failures.add(`${siteConfig}: declares no historicalCompany.url, so archived links have no source of truth`);
   } else {
-    checkDeclaration(`${siteConfig} companyUrl`, declared[1]);
+    checkHistoricalDeclaration(`${siteConfig} historicalCompany url`, historical[1]);
+  }
+  for (const field of ["currentProjectPath", "archivePath"]) {
+    const declared = siteSource.match(new RegExp(`${field}\\s*[:=]\\s*"([^"]+)"`));
+    if (!declared) {
+      failures.add(`${siteConfig}: declares no ${field}`);
+    } else if (!/^\/[a-z0-9\-\/]+\/$/.test(declared[1])) {
+      failures.add(`${siteConfig} ${field}: "${declared[1]}" is not an internal path ending in /`);
+    }
   }
 }
 
@@ -346,8 +391,27 @@ if (existsSync(join(root, panelSettings))) {
   } catch (error) {
     failures.add(`${panelSettings}: could not be parsed (${error.message})`);
   }
-  const override = settings && typeof settings.companyUrl === "string" ? settings.companyUrl.trim() : "";
-  if (override) checkDeclaration(`${panelSettings} companyUrl`, override);
+  if (settings && typeof settings === "object") {
+    const legacy = typeof settings.companyUrl === "string" ? settings.companyUrl.trim() : "";
+    if (legacy) {
+      failures.add(`${panelSettings} companyUrl: no longer used; To Minds has no verified company URL`);
+    }
+    const roleOverride = typeof settings.role === "string" ? settings.role.trim() : "";
+    if (roleOverride) {
+      if (!/To Minds/i.test(roleOverride)) {
+        failures.add(`${panelSettings} role: "${roleOverride}" must name To Minds`);
+      }
+      for (const phrase of retired) {
+        if (new RegExp(escapeRegExp(phrase), "i").test(roleOverride)) {
+          failures.add(`${panelSettings} role: still claims the stale identity "${phrase}"`);
+        }
+      }
+    }
+    const projectOverride = typeof settings.currentProjectPath === "string" ? settings.currentProjectPath.trim() : "";
+    if (projectOverride && projectOverride !== "/work/to-minds/") {
+      failures.add(`${panelSettings} currentProjectPath: "${projectOverride}" must be /work/to-minds/`);
+    }
+  }
 }
 
 if (failures.size) {

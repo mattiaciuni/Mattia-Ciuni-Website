@@ -13,6 +13,7 @@ import { InstagramIcon } from "@/components/ui/instagram";
 import { SpotifyIcon, YoutubeIcon } from "@/components/ui/static-icons";
 import { TwitterIcon } from "@/components/ui/twitter";
 import { site } from "@/lib/site";
+import { identity } from "@/lib/identity";
 import { languageAlternates } from "@/lib/seo";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
@@ -24,21 +25,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/", types: { "text/markdown": "/index.md" }, languages: languageAlternates("/") },
 };
 
+const base = site.url.replace(/\/$/, "");
+
+// The home page describes one person. No Organization node is emitted for
+// Know Computer (it is earlier work, not a current affiliation) and none for
+// To Minds (its legal entity and public domain are unverified).
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": `${site.url.replace(/\/$/, "")}/#mattia-ciuni`,
-  name: "Mattia Ciuni",
-  alternateName: ["Mattia Ciuni, Know Computer founder", "Mattia Ciuni, CEO of Know Computer"],
-  jobTitle: "Founder & CEO of Know Computer",
-  worksFor: { "@type": "Organization", name: "Know Computer", url: site.companyUrl },
+  "@id": `${base}/#mattia-ciuni`,
+  name: identity.person,
+  alternateName: ["Mattia Ciuni, founder building To Minds"],
+  jobTitle: identity.role,
   url: site.url,
-  mainEntityOfPage: { "@type": "WebPage", "@id": `${site.url.replace(/\/$/, "")}/#webpage` },
+  mainEntityOfPage: { "@type": "WebPage", "@id": `${base}/#webpage` },
   knowsAbout: [
+    "Intelligence networks",
+    "Human Intelligence Economy",
+    "consent and data rights",
     "AI agents",
     "agentic commerce",
     "payments infrastructure",
-    "fintech",
     "software engineering",
     "founder-led companies",
   ],
@@ -55,20 +62,11 @@ const personJsonLd = {
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": `${site.url.replace(/\/$/, "")}/#website`,
-  name: "Mattia Ciuni",
+  "@id": `${base}/#website`,
+  name: identity.person,
   url: site.url,
   description: site.description,
-  publisher: { "@id": `${site.url.replace(/\/$/, "")}/#mattia-ciuni` },
-};
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${site.companyUrl}/#organization`,
-  name: "Know Computer",
-  url: site.companyUrl,
-  founder: { "@id": `${site.url.replace(/\/$/, "")}/#mattia-ciuni` },
+  publisher: { "@id": `${base}/#mattia-ciuni` },
 };
 
 export default function Home() {
@@ -85,10 +83,6 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-      />
 
       <header className="mb-14 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-24">
         {/* 80×80 nel file (WebP, ~2KB) per i 40px a cui è mostrato: `next/image`
@@ -103,14 +97,13 @@ export default function Home() {
         />
         <h1 className="m-0 font-serif text-lg font-semibold">Mattia Ciuni</h1>
         <p className="m-0 w-full text-sm text-gray-1000 sm:w-auto sm:text-base">
-          Founder &amp; CEO at{" "}
-          <a
-            href={site.companyUrl}
-            rel="noopener noreferrer"
+          {identity.role.split(" ").slice(0, -2).join(" ")}{" "}
+          <Link
+            href={site.currentProjectPath}
             className="font-semibold text-gray-1200 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-1200"
           >
-            Know Computer
-          </a>
+            {identity.role.split(" ").slice(-2).join(" ")}
+          </Link>
         </p>
       </header>
 
@@ -118,10 +111,14 @@ export default function Home() {
         <MilanClock className="text-gray-1000" />
 
         <p className="m-0">
-          I&apos;m building Know Computer, a personal context layer for the AI era. The idea is simple: your computer and AI should understand what you&apos;re working on, remember what matters, and help you pick up where you left off.
+          {identity.intro}
         </p>
         <p className="m-0">
-          Before Know, I built Celeste and worked on financial infrastructure for AI agents through Payle, Ceilya and Noesia. That work continues through Know Layer, bringing controlled actions and payments into the Know ecosystem.
+          My earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer. These projects remain part of my{" "}
+          <Link href={site.archivePath} className="article-underline">
+            public work archive
+          </Link>
+          . My current focus is To Minds.
         </p>
         <p className="m-0">
           I build in public, test what I ship, and care more about working systems than impressive demos. Reach me at <CopyEmail /> or on{" "}
@@ -194,10 +191,10 @@ export default function Home() {
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
         <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
-          Mattia Ciuni is an Italian founder and the founder and CEO of Know Computer, building a personal context layer for the AI era. He works on the context, memory and permission model that lets a computer understand what you are working on and help you continue.
+          Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network in development. The ambition is a Human Intelligence Economy: a network that makes human knowledge, experience and capability more accessible, and creates sustainable economic opportunities for the people behind it.
         </p>
         <p className="mt-4 m-0 text-text-paragraph">
-          What does Mattia Ciuni do? Before Know, he built Celeste, an AI browser, and worked on financial infrastructure for AI agents through Payle, Ceilya and Noesia. That work continues through Know Layer.
+          What does Mattia Ciuni do? His earlier work includes Celeste, an AI browser, and financial infrastructure for AI agents through Payle, Ceilya and Noesia. Most recently he built Know Computer, a personal context layer for the AI era. Those projects remain part of his public work archive; his current focus is To Minds.
         </p>
       </section>
 
@@ -241,15 +238,24 @@ export default function Home() {
         <h2 id="projects" className="mb-2 font-serif text-3xl font-medium">Projects</h2>
         <ul className="m-0 list-none divide-y divide-gray-300 p-0">
           <li>
-            <a
-              href={site.companyUrl}
-              rel="noopener noreferrer"
+            <Link
+              href={site.currentProjectPath}
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
-              <span className="font-medium">Know Computer</span>
-              <span className="text-gray-1000">A personal context layer for the AI era.</span>
+              <span className="font-medium">To Minds</span>
+              <span className="text-gray-1000">An Intelligence Network exploring the Human Intelligence Economy. In development.</span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
-            </a>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={site.archivePath}
+              className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
+            >
+              <span className="font-medium">Work archive</span>
+              <span className="text-gray-1000">Earlier projects: Celeste, Payle, Ceilya, Noesia and Know Computer.</span>
+              <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+            </Link>
           </li>
           <li>
             <Link
@@ -258,7 +264,7 @@ export default function Home() {
             >
               <span className="font-medium">Thoughts</span>
               <span className="text-gray-1000">
-                Notes on context, AI and building Know Computer.
+                Essays on intelligence networks, AI and building in public.
               </span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
             </Link>

@@ -1,6 +1,6 @@
 # Pensieri | Mattia Ciuni
 
-> Pensieri su contesto, AI e costruire Know Computer.
+> Saggi su intelligence network, AI e costruire in pubblico.
 
 - URL: https://mattiaciuni.com/it/thoughts
 - Type: Page

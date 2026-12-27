@@ -1,6 +1,6 @@
 # Über mich | Mattia Ciuni
 
-> Ein italienischer Gründer, der an Kontext, Gedächtnis und Berechtigungen arbeitet, damit dein Computer versteht, woran du arbeitest.
+> Ein italienischer Gründer, der To Minds baut, ein Intelligence Network in Entwicklung rund um menschliches Wissen und Einwilligung.
 
 - URL: https://mattiaciuni.com/de/about
 - Type: Page

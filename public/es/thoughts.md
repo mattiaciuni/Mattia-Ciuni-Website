@@ -1,6 +1,6 @@
 # Ideas | Mattia Ciuni
 
-> Ideas sobre contexto, IA y la construcción de Know Computer.
+> Ensayos sobre intelligence networks, IA y construir en público.
 
 - URL: https://mattiaciuni.com/es/thoughts
 - Type: Page

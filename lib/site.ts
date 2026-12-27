@@ -1,18 +1,30 @@
 import { SITE_ORIGIN } from "./site-origin";
 import { withSiteSettings } from "./cms-settings";
+import { identity } from "./identity";
 
 const siteDefaults = {
   name: "Mattia Ciuni",
-  role: "Founder & CEO at Know Computer",
+  // Current public role. "Founder building To Minds" is a role statement the
+  // founder approved for staging; no legal title (Founder/CEO) is claimed until
+  // it is separately verified.
+  role: identity.role,
+  currentProject: identity.currentProject,
+  currentProjectPath: "/work/to-minds/",
+  archivePath: "/work/archive/",
+  // Archived earlier company: kept for preserved articles, job feeds and the
+  // archive pages. It is never presented as the current company.
+  historicalCompany: {
+    name: "Know Computer",
+    url: "https://knowcomputer.com",
+  },
   // Dominio di produzione. `lib/site-origin.ts` valida la configurazione
   // `NEXT_PUBLIC_SITE_URL` del progetto Pages e restituisce sempre l'unica
   // origine SEO autorizzata. Usato da metadataBase, canonical, sitemap,
   // robots, llms.txt, JSON-LD, RSS e OG.
+  // Current canonical host: mattiaciuni.com (declared in lib/site-origin.ts).
   url: SITE_ORIGIN,
-  description:
-    "Founder & CEO of Know Computer, a personal context layer for the AI era.",
+  description: identity.profileDescriptor,
   email: "m@knowcomputer.com",
-  companyUrl: "https://knowcomputer.com",
   locale: "en_US",
   language: "en",
   social: {

@@ -21,7 +21,8 @@ export type SiteSettings = {
   role?: string;
   description?: string;
   email?: string;
-  companyUrl?: string;
+  currentProjectPath?: string;
+  archivePath?: string;
   locale?: string;
   language?: string;
   ogImage?: string;

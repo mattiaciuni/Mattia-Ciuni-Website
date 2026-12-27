@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 import { ChevronRight } from "@/components/icons";
@@ -22,8 +23,8 @@ import { TwitterIcon } from "@/components/ui/twitter";
 // Il contenuto è corto e lo è apposta: profilo, icone dei profili, e i pochi
 // posti che valgono un tocco.
 const description =
-  "Everywhere Mattia Ciuni is: Know Computer, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
-const card = socialImages("/og.png", "Mattia Ciuni | Founder & CEO at Know Computer");
+  "Everywhere Mattia Ciuni is: To Minds, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
+const card = socialImages("/og.png", identity.homeTitle);
 
 export const metadata: Metadata = {
   title: "Links",
@@ -50,8 +51,9 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": personId,
-  name: "Mattia Ciuni",
-  jobTitle: "Founder & CEO of Know Computer",
+  name: identity.person,
+  jobTitle: identity.role,
+  description: site.description,
   url: site.url,
   sameAs: Object.values(site.social),
   email: `mailto:${site.email}`,
@@ -161,15 +163,14 @@ export default function Page() {
             </h1>
           </div>
           <p className="mt-1 text-[15px] leading-relaxed text-gray-1200">
-            Founder &amp; CEO at{" "}
-            <a
-              href={site.companyUrl}
-              rel="noopener noreferrer"
+            Building{" "}
+            <Link
+              href={site.currentProjectPath}
               className="font-semibold underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-1200"
             >
-              Know Computer
-            </a>
-            , a personal context layer for the AI era.
+              To Minds
+            </Link>
+            , an Intelligence Network exploring the Human Intelligence Economy.
           </p>
         </div>
 
@@ -191,11 +192,16 @@ export default function Page() {
 
       <div className="mt-8 flex flex-col gap-2">
         <Row
-          href={site.companyUrl}
-          label="Know Computer"
-          note="knowcomputer.com"
+          href={site.currentProjectPath}
+          label="To Minds"
+          note="Current focus · in development"
           icon={<GlobeIcon size={19} />}
-          external
+        />
+        <Row
+          href={site.archivePath}
+          label="Work archive"
+          note="Celeste, Payle, Ceilya, Noesia and Know Computer"
+          icon={<LinkIcon size={19} />}
         />
         <Row
           href={`mailto:${site.email}`}

@@ -57,19 +57,23 @@ function run(files, { track = true } = {}) {
 }
 
 const SITE_OK =
-  'export const email = "m@knowcomputer.com";\n' +
-  'export const companyUrl = "https://knowcomputer.com";\n' +
-  'export const role = "Founder & CEO at Know Computer";\n';
+  'export const site = {\n' +
+  '  role: "Building To Minds",\n' +
+  '  currentProjectPath: "/work/to-minds/",\n' +
+  '  archivePath: "/work/archive/",\n' +
+  '  historicalCompany: { name: "Know Computer", url: "https://knowcomputer.com" },\n' +
+  '  url: "https://mattiaciuni.com",\n' +
+  '};\n';
 
 // 1. Il caso sano: il guard passa e dice cosa ha controllato.
 {
   const { code, stdout, stderr } = run({
     "lib/site.ts": SITE_OK,
-    "app/page.tsx": "const x = <p>Founder &amp; CEO at Know Computer</p>;\n",
+    "app/page.tsx": "const x = <p>Building <a href=\"/work/to-minds/\">To Minds</a></p>;\n",
   });
   assert.equal(code, 0, `un repository pulito deve passare\n${stderr}${stdout}`);
   assert.match(stdout, /PASS brand: no stale identity claim or wrong brand host in 2 tracked text files/);
-  assert.match(stdout, /every brand host is knowcomputer\.com, declared in lib\/site\.ts/);
+  assert.match(stdout, /every brand host is mattiaciuni\.com, declared in lib\/site\.ts/);
   PASS("a clean repo passes and reports what it scanned");
 }
 
@@ -77,13 +81,23 @@ const SITE_OK =
 //    nomina un'azienda vecchia. I nomi vecchi da soli non contano: la frase
 //    storica qui sotto deve passare.
 for (const [label, needle] of [
-  ["role claim", "Founder & CEO at Noesia"],
-  ["escaped JSX role claim", "Founder &amp; CEO of Noesia"],
-  ["prose role claim", "founder and CEO of Noesia"],
-  ["localized role claim", "CEO di Noesia"],
-  ["reverse order", "Noesia founder"],
-  ["stale keyword", "Mattia Ciuni Noesia"],
-  ["stale contact address", "m@withnoesia.com"],
+  ["Know Computer role claim", "Founder & CEO at Know Computer"],
+  ["escaped JSX Know Computer claim", "Founder &amp; CEO of Know Computer"],
+  ["prose Know Computer claim", "founder and CEO of Know Computer"],
+  ["localized Know Computer claim", "CEO di Know Computer"],
+  ["reverse Know Computer claim", "Know Computer founder"],
+  ["stale Know Computer keyword", "Mattia Ciuni Know Computer"],
+  ["building Know Computer", "I am building Know Computer in public"],
+  ["localized building Know Computer", "Sto costruendo Know Computer ogni giorno"],
+  ["Spanish building Know Computer", "Construyo Know Computer cada día"],
+  ["German building Know Computer", "Ich baue Know Computer jeden Tag"],
+  ["older Noesia role claim", "Founder & CEO at Noesia"],
+  ["escaped JSX older role claim", "Founder &amp; CEO of Noesia"],
+  ["older prose role claim", "founder and CEO of Noesia"],
+  ["older localized role claim", "CEO di Noesia"],
+  ["older reverse order", "Noesia founder"],
+  ["older stale keyword", "Mattia Ciuni Noesia"],
+  ["older contact address", "m@withnoesia.com"],
   ["older brand role claim", "CEO of Payle"],
 ]) {
   const { code, stderr } = run({ "lib/site.ts": SITE_OK, "app/page.tsx": `const claim = "${needle}";\n` });
@@ -98,6 +112,8 @@ for (const [label, needle] of [
 {
   const history = [
     ["the evolution in one sentence", "Before Know, I built Celeste and worked on financial infrastructure for AI agents through Payle, Ceilya and Noesia."],
+    ["the earlier identity in a preserved essay", "I'm building Know Computer, a personal context layer for the AI era."],
+    ["the earlier founder line in a preserved essay", 'const role = "Founder & CEO at Know Computer";'],
     ["a preserved link", "So I stopped building the browser and started building [Noesia](https://withnoesia.com)."],
     ["the partner's address", "You can find Ghassen at g@withnoesia.com."],
     ["the old slogan in a quote", 'const quote = "the money layer for AI agents";'],
@@ -108,7 +124,7 @@ for (const [label, needle] of [
     const { code, stderr } = run({ "lib/site.ts": SITE_OK, "lib/posts.ts": `${line}\n` });
     assert.equal(code, 0, `${label}: la storia deve passare\n${stderr}`);
   }
-  PASS("historical mentions of Payle, Ceilya and Noesia (prose, links, addresses, titles) pass");
+  PASS("historical mentions of Know Computer, Payle, Ceilya and Noesia (prose, links, addresses, titles) pass");
 }
 
 // 4. La riga riportata e' quella giusta, non solo "un file".
@@ -153,7 +169,7 @@ for (const [label, needle] of [
 //    li scansisse, il primo build di un rebrand non potrebbe mai partire. I
 //    file di public/ che nessun generatore possiede restano nella scansione.
 {
-  const stale = 'const role = "Founder & CEO at Noesia";\n';
+  const stale = 'const role = "Founder & CEO at Know Computer";\n';
   const derivedOk = run({
     "lib/site.ts": SITE_OK,
     "public/about.md": stale,
@@ -191,7 +207,7 @@ for (const [label, needle] of [
 //    nominarlo, il check e' semplicemente sbagliato: fallisce invece di passare
 //    in silenzio controllando la stringa sbagliata.
 {
-  const { code, stderr } = run({ "lib/site.ts": 'export const companyUrl = "https://knowcomputer.com";\n' });
+  const { code, stderr } = run({ "lib/site.ts": 'export const role = "Something else";\n' });
   assert.equal(code, 1, "una configurazione di brand non allineata deve fallire");
   assert.match(stderr, /the brand guard is stale/);
   PASS("a stale current-brand declaration fails instead of passing quietly");
@@ -221,15 +237,21 @@ for (const [label, needle] of [
 //     formati che non portano da nessuna parte e che nessun altro check nota.
 {
   const bad = [
-    ["www in front", "https://www.knowcomputer.com", /names the host "www\.knowcomputer\.com"/],
-    ["wrong tld", "https://knowcomputer.io", /names the host "knowcomputer\.io"/],
-    ["suffix trap", "https://knowcomputer.com.evil.com", /names the host "knowcomputer\.com\.evil\.com"/],
-    ["plain http", "http://knowcomputer.com", /instead of https/],
-    ["credentials in the url", "https://user:pw@knowcomputer.com", /credentials/],
-    ["historical host with www", "https://www.withnoesia.com", /names the host "www\.withnoesia\.com"/],
-    ["historical host wrong tld", "https://withnoesia.io", /names the host "withnoesia\.io"/],
-    ["historical host no 'with' prefix", "https://noesia.com", /names the host "noesia\.com"/],
-    ["historical host plain http", "http://withnoesia.com", /instead of https/],
+    ["unverified To Minds domain", "https://tominds.co", /names the host "tominds\.co" but the current brand host is "mattiaciuni\.com"/],
+    ["To Minds domain with www", "https://www.tominds.co", /names the host "www\.tominds\.co"/],
+    ["To Minds wrong tld", "https://tominds.com", /names the host "tominds\.com"/],
+    ["To Minds suffix trap", "https://tominds.co.evil.com", /names the host "tominds\.co\.evil\.com"/],
+    ["To Minds plain http", "http://tominds.co", /instead of https/],
+    ["To Minds credentials", "https://user:pw@tominds.co", /credentials/],
+    ["historical host with www", "https://www.knowcomputer.com", /names the host "www\.knowcomputer\.com"/],
+    ["historical host wrong tld", "https://knowcomputer.io", /names the host "knowcomputer\.io"/],
+    ["historical host suffix trap", "https://knowcomputer.com.evil.com", /names the host "knowcomputer\.com\.evil\.com"/],
+    ["historical host plain http", "http://knowcomputer.com", /instead of https/],
+    ["historical host credentials", "https://user:pw@knowcomputer.com", /credentials/],
+    ["older historical host with www", "https://www.withnoesia.com", /names the host "www\.withnoesia\.com"/],
+    ["older historical host wrong tld", "https://withnoesia.io", /names the host "withnoesia\.io"/],
+    ["older historical host no 'with' prefix", "https://noesia.com", /names the host "noesia\.com"/],
+    ["older historical host plain http", "http://withnoesia.com", /instead of https/],
   ];
   for (const [label, url, expected] of bad) {
     const { code, stderr } = run({ "lib/site.ts": SITE_OK, "app/page.tsx": `const u = "${url}";\n` });
@@ -241,14 +263,15 @@ for (const [label, needle] of [
   // Le forme che invece sono legittime non devono mai far fallire niente: un
   // gate che urlizza il traffico legittimo viene spento al primo falso positivo.
   const good = [
-    ["current https url", 'const u = "https://knowcomputer.com";'],
-    ["trailing slash", 'const u = "https://knowcomputer.com/";'],
-    ["current contact address", 'const u = "m@knowcomputer.com";'],
-    ["historical link in an article", 'const u = "https://withnoesia.com";'],
-    ["partner address", 'const u = "g@withnoesia.com";'],
-    ["bare current host in a caption", 'const caption = "knowcomputer.com";'],
-    ["bare historical host in a caption", 'const caption = "withnoesia.com";'],
-    ["unrelated host", 'const u = "https://mattiaciuni.com/agent";'],
+    ["historical https url", 'const u = "https://knowcomputer.com";'],
+    ["historical trailing slash", 'const u = "https://knowcomputer.com/";'],
+    ["retained contact address", 'const u = "m@knowcomputer.com";'],
+    ["older historical link in an article", 'const u = "https://withnoesia.com";'],
+    ["older partner address", 'const u = "g@withnoesia.com";'],
+    ["bare historical host in a caption", 'const caption = "knowcomputer.com";'],
+    ["bare older historical host in a caption", 'const caption = "withnoesia.com";'],
+    ["current site host", 'const u = "https://mattiaciuni.com/agent";'],
+    ["To Minds in prose without a host", 'const role = "Building To Minds";'],
     ["a file name", 'const s = "gen-cards.mjs";'],
   ];
   for (const [label, line] of good) {
@@ -262,38 +285,58 @@ for (const [label, needle] of [
 //     confrontata con current.domain e non solo cercata.
 {
   const wrong = run({ "lib/site.ts": SITE_OK.replace("https://knowcomputer.com", "https://knowcomputer.io") });
-  assert.equal(wrong.code, 1, "companyUrl deve combaciare con il dominio dichiarato");
-  assert.match(wrong.stderr, /lib\/site\.ts companyUrl: points to "knowcomputer\.io"/);
-  PASS("a companyUrl that disagrees with the declared domain fails");
+  assert.equal(wrong.code, 1, "historicalCompany.url deve combaciare con l'host storico dichiarato");
+  assert.match(wrong.stderr, /lib\/site\.ts historicalCompany url: points to "knowcomputer\.io"/);
+  PASS("a historicalCompany url that disagrees with the declared host fails");
 
   const insecure = run({ "lib/site.ts": SITE_OK.replace("https://knowcomputer.com", "http://knowcomputer.com") });
-  assert.equal(insecure.code, 1, "companyUrl non può essere http");
-  PASS("an insecure companyUrl fails");
+  assert.equal(insecure.code, 1, "historicalCompany.url non può essere http");
+  PASS("an insecure historicalCompany url fails");
 
   const missing = run({
-    "lib/site.ts": 'export const role = "Founder & CEO at Know Computer";\nexport const domain = "knowcomputer.com";\n',
+    "lib/site.ts": 'export const role = "Building To Minds";\nexport const currentProjectPath = "/work/to-minds/";\nexport const archivePath = "/work/archive/";\n',
   });
-  assert.equal(missing.code, 1, "l'assenza di companyUrl deve fallire, non passare in silenzio");
-  assert.match(missing.stderr, /declares no companyUrl/);
-  PASS("a missing companyUrl fails instead of passing quietly");
+  assert.equal(missing.code, 1, "l'assenza di historicalCompany.url deve fallire, non passare in silenzio");
+  assert.match(missing.stderr, /declares no historicalCompany\.url/);
+  PASS("a missing historicalCompany url fails instead of passing quietly");
+
+  const missingPath = run({ "lib/site.ts": SITE_OK.replace('  archivePath: "/work/archive/",\n', "") });
+  assert.equal(missingPath.code, 1, "l'assenza di archivePath deve fallire");
+  assert.match(missingPath.stderr, /declares no archivePath/);
+  PASS("a missing project path fails instead of passing quietly");
+
+  const externalPath = run({ "lib/site.ts": SITE_OK.replace("/work/to-minds/", "https://tominds.co/") });
+  assert.equal(externalPath.code, 1, "un currentProjectPath esterno deve fallire");
+  assert.match(externalPath.stderr, /currentProjectPath: .* is not an internal path/);
+  PASS("an external currentProjectPath fails");
 }
 
 // 13. Il pannello pubblica impostazioni che sovrascrivono il default: un
 //     override rimasto indietro durante un rebrand silenzierebbe il link.
 {
-  const wrong = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ companyUrl: "https://ceilya.com" }) });
-  assert.equal(wrong.code, 1, "un override del pannello con un dominio vecchio deve fallire");
-  assert.match(wrong.stderr, /site\.json companyUrl/);
-  PASS("a stale panel override fails the build");
+  const staleRole = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ role: "Founder & CEO at Know Computer" }) });
+  assert.equal(staleRole.code, 1, "un override del pannello con il ruolo vecchio deve fallire");
+  assert.match(staleRole.stderr, /site\.json role: still claims the stale identity/);
+  PASS("a stale panel role override fails the build");
 
-  const right = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ companyUrl: "https://knowcomputer.com" }) });
-  assert.equal(right.code, 0, "un override allineato al default deve passare");
+  const legacyUrl = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ companyUrl: "https://knowcomputer.com" }) });
+  assert.equal(legacyUrl.code, 1, "companyUrl non e' piu' un campo valido");
+  assert.match(legacyUrl.stderr, /site\.json companyUrl: no longer used/);
+  PASS("a legacy companyUrl override fails the build");
+
+  const right = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ role: "Building To Minds", currentProjectPath: "/work/to-minds/" }) });
+  assert.equal(right.code, 0, "un override allineato al default deve passare\n" + right.stderr);
   PASS("a panel override that agrees with the default passes");
+
+  const wrongPath = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ currentProjectPath: "/work/know-computer/" }) });
+  assert.equal(wrongPath.code, 1, "un path del progetto sbagliato deve fallire");
+  assert.match(wrongPath.stderr, /site\.json currentProjectPath/);
+  PASS("a wrong panel project path fails the build");
 
   // withSiteSettings ignora una stringa vuota, quindi vuoto e assente sono
   // "torna al default" e non un errore.
-  const empty = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ companyUrl: "" }) });
-  assert.equal(empty.code, 0, "un override vuoto deve passare");
+  const empty = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ role: "", companyUrl: "", currentProjectPath: "" }) });
+  assert.equal(empty.code, 0, "un override vuoto deve passare\n" + empty.stderr);
   PASS("an empty panel override falls back to the default silently");
 
   const broken = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": "{ not json" });
@@ -316,6 +359,14 @@ for (const [label, needle] of [
   assert.equal(card.code, 1, "lo script delle card deve fallire sul nome vecchio, anche senza frase di identita'");
   assert.match(card.stderr, /scripts\/og\.ps1:1: the card script must not name the retired brand "Noesia"/);
   PASS("the card script fails on a bare retired name, with no identity phrase required");
+
+  const cardKnow = run({
+    "lib/site.ts": SITE_OK,
+    "scripts/og.ps1": '$g.DrawString("Founder & CEO at Know Computer", $f, $b, 80, 330);\n',
+  });
+  assert.equal(cardKnow.code, 1, "lo script delle card deve fallire anche su Know Computer");
+  assert.match(cardKnow.stderr, /scripts\/og\.ps1:1: the card script must not name the retired brand "Know Computer"/);
+  PASS("the card script fails on the retired Know Computer identity even without a role phrase");
 
   const docs = run({ "lib/site.ts": SITE_OK, "design/README.md": "| `og.png` | card della home di Payle |\n" });
   assert.equal(docs.code, 1, "i design docs devono fallire sul nome vecchio");

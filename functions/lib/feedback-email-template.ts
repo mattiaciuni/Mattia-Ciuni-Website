@@ -96,7 +96,7 @@ Thanks for taking the time. Most visitors browse; you wrote.
 
 Mattia Ciuni
 
-Founder & CEO, Know Computer
+Building To Minds
 
 m@knowcomputer.com
 
@@ -141,7 +141,7 @@ Thanks for taking the time. Most visitors browse; you wrote.
 
 Mattia Ciuni
 
-Founder & CEO, Know Computer
+Building To Minds
 
 m@knowcomputer.com
 

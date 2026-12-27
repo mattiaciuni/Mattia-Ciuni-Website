@@ -1,6 +1,6 @@
 # Travail | Mattia Ciuni
 
-> Le fil conducteur est le contexte et la continuité : aider les ordinateurs et l'IA à comprendre ce qui compte pour que les personnes avancent.
+> Le focus actuel est To Minds. Les projets antérieurs, dont Celeste, Payle, Ceilya, Noesia et Know Computer, restent dans l'archive publique des travaux.
 
 - URL: https://mattiaciuni.com/fr/work
 - Type: Page

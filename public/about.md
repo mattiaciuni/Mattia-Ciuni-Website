@@ -1,6 +1,6 @@
-# About Mattia Ciuni | Founder & CEO of Know Computer | Mattia Ciuni
+# About Mattia Ciuni | Building To Minds | Mattia Ciuni
 
-> Mattia Ciuni is an Italian founder and the founder and CEO of Know Computer, building a personal context layer for the AI era.
+> Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy. Earlier work includes Celeste.
 
 - URL: https://mattiaciuni.com/about
 - Type: Page

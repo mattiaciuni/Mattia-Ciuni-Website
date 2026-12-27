@@ -1,6 +1,6 @@
 # Arbeit | Mattia Ciuni
 
-> Der rote Faden ist Kontext und Kontinuität: Computern und KI helfen zu verstehen, was wichtig ist, damit Menschen weitermachen können.
+> Der aktuelle Fokus ist To Minds. Frühere Projekte, darunter Celeste, Payle, Ceilya, Noesia und Know Computer, bleiben im öffentlichen Arbeitsarchiv.
 
 - URL: https://mattiaciuni.com/de/work
 - Type: Page

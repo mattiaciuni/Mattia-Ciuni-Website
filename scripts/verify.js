@@ -86,8 +86,8 @@ if (builtFor !== SITE_ORIGIN) {
 check("post: canonical", post.includes(`rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/"`));
 check("index: og:image absolute", index.includes(`og:image" content="${PROD}/og.png"`));
 check("index: og:site_name", index.includes('og:site_name" content="Mattia Ciuni"'));
-check("index: title uses entity and topic", index.includes("Mattia Ciuni | Founder &amp; CEO at Know Computer"));
-check("index: role links bold Know Computer", index.includes("Founder &amp; CEO at") && index.includes('href="https://knowcomputer.com"') && index.includes(">Know Computer</a>"));
+check("index: title uses entity and current role", index.includes("Mattia Ciuni | Building To Minds"));
+check("index: role links bold To Minds", index.includes("Building") && index.includes('href="/work/to-minds/"') && index.includes(">To Minds</a>"));
 check("index: WebSite identity", !!ldJson(index).find((j) => j["@type"] === "WebSite" && j.name === "Mattia Ciuni" && j.url === PROD));
 check("post: og:type article", post.includes('og:type" content="article"'));
 check("post: article:published_time", post.includes("article:published_time"));
@@ -102,9 +102,9 @@ check("index: theme-color", index.includes('name="theme-color" content="#FCFCFC"
 check("index: Google Search Console verification", index.includes('name="google-site-verification" content="2Yp93wGXnpI1i5vhC09zwHdmGr1vY6rFCZIXptWOITI"'));
 
 const person = ldJson(index).find((j) => j["@type"] === "Person");
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.worksFor.name === "Know Computer" && person.sameAs.length === 5);
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Building To Minds" && !person.worksFor && person.sameAs.length === 5);
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
-check("index: Know Computer Organization JSON-LD valid", !!organization && organization.name === "Know Computer" && organization.founder?.["@id"]?.endsWith("/#mattia-ciuni"));
+check("index: no Organization JSON-LD for unverified entities", !organization);
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);
 const crumb = ldJson(post).find((j) => j["@type"] === "BreadcrumbList");
@@ -469,7 +469,9 @@ const machineReadable = [
   // chat risponde anche dicendo dove sta una cosa.
   "rag/index.json",
 ];
-const leakedAdmin = machineReadable.filter((file) => read(file).toLowerCase().includes("admin"));
+// Standalone "admin" (a path or a label), not the ordinary English words
+// "administer" / "administrator" that appear in published essays.
+const leakedAdmin = machineReadable.filter((file) => /(^|[^a-z])admin($|[^a-z])/i.test(read(file)));
 check(
   `admin: absent from every machine-readable index (${machineReadable.length} files)`,
   leakedAdmin.length === 0,

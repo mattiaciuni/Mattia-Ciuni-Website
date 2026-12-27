@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   keywords: [
     "Mattia Ciuni videos",
     "founder videos",
-    "building Know Computer",
+    "building To Minds",
     "AI agents",
     "startup founder",
   ],

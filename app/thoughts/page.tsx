@@ -9,13 +9,13 @@ import { languageAlternates } from "@/lib/seo";
 
 // La card di questa sezione, dichiarata come su tutte le altre pagine: misure,
 // tipo e alt compresi (un'anteprima non indovina niente da sola).
-const pageTitle = "Thoughts on AI agents and payments | Mattia Ciuni";
+const pageTitle = "Thoughts on intelligence networks and AI | Mattia Ciuni";
 const card = socialImages("/thoughts/og.png", "Thoughts | Mattia Ciuni");
 
 export const metadata: Metadata = {
-  title: "Thoughts on context and AI",
+  title: "Thoughts on intelligence networks and AI",
   description:
-    "Thoughts by Mattia Ciuni on context, AI and building Know Computer: memory, permissions and the personal context layer.",
+    "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public. Earlier essays cover Know Computer and agent payments.",
   alternates: {
     canonical: "/thoughts/",
     types: { "text/markdown": "/thoughts.md" },
@@ -27,14 +27,14 @@ export const metadata: Metadata = {
     siteName: "Mattia Ciuni",
     title: pageTitle,
     description:
-      "Thoughts by Mattia Ciuni on context, AI and building Know Computer.",
+      "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public.",
     images: card.og,
   },
   twitter: {
     card: "summary_large_image",
     title: pageTitle,
     description:
-      "Thoughts by Mattia Ciuni on context, AI and building Know Computer.",
+      "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public.",
     images: card.twitter,
   },
 };
@@ -69,8 +69,8 @@ export default function BlogIndex() {
           Thoughts
         </h1>
         <p className="m-0 max-w-[600px] text-text-paragraph">
-          Thoughts on context, AI and building in public. Short, no fluff.
-          written for myself, public by default.
+          Thoughts on intelligence networks, AI and building in public. Short,
+          no fluff. Written for myself, public by default.
         </p>
       </div>
 

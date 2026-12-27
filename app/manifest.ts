@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
+import { site } from "@/lib/site";
+import { identity } from "@/lib/identity";
 
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mattia Ciuni | Founder & CEO at Know Computer",
+    name: identity.homeTitle,
     short_name: "Mattia",
-    description:
-      "Founder & CEO of Know Computer, a personal context layer for the AI era.",
+    description: site.description,
     start_url: "/",
     display: "standalone",
     background_color: "#FCFCFC",

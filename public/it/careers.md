@@ -1,4 +1,4 @@
-# Lavora con me — Know Computer | Mattia Ciuni
+# Lavora con me — Mattia Ciuni | Mattia Ciuni
 
 > Lavora con me. Segui il lavoro nel Sunday log.
 

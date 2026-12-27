@@ -1,6 +1,6 @@
-# Know Computer, une couche de contexte personnelle pour l'ère de l'IA | Mattia Ciuni
+# To Minds, un Intelligence Network pour la Human Intelligence Economy | Mattia Ciuni
 
-> Founder & CEO at Know Computer, une couche de contexte personnelle pour l'ère de l'IA.
+> Founder building To Minds, un Intelligence Network qui explore la Human Intelligence Economy.
 
 - URL: https://mattiaciuni.com/fr
 - Type: Page

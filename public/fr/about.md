@@ -1,6 +1,6 @@
 # À propos | Mattia Ciuni
 
-> Un fondateur italien qui travaille sur le contexte, la mémoire et les autorisations pour aider les ordinateurs à comprendre votre travail.
+> Un fondateur italien qui construit To Minds, un Intelligence Network en développement autour de la connaissance humaine et du consentement.
 
 - URL: https://mattiaciuni.com/fr/about
 - Type: Page

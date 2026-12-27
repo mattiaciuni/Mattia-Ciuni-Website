@@ -1,6 +1,6 @@
-# Work by Mattia Ciuni | Know Computer, Celeste, Payle, Ceilya, Noesia | Mattia Ciuni
+# Work by Mattia Ciuni | To Minds and earlier projects | Mattia Ciuni
 
-> The work of Mattia Ciuni: building Know Computer, a personal context layer for the AI era, with Celeste and earlier payment work for AI agents.
+> The work of Mattia Ciuni: building To Minds, an Intelligence Network, with earlier projects including Celeste, Payle, Ceilya, Noesia and Know Computer.
 
 - URL: https://mattiaciuni.com/work
 - Type: Page

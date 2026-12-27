@@ -1,6 +1,6 @@
 # Réflexions | Mattia Ciuni
 
-> Réflexions sur le contexte, l'IA et la construction de Know Computer.
+> Essais sur les intelligence networks, l'IA et le fait de construire en public.
 
 - URL: https://mattiaciuni.com/fr/thoughts
 - Type: Page

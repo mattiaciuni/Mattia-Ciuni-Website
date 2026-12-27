@@ -1,4 +1,4 @@
-# Carrières — Know Computer | Mattia Ciuni
+# Carrières — Mattia Ciuni | Mattia Ciuni
 
 > Carrières. Suivez le travail dans le Sunday log.
 

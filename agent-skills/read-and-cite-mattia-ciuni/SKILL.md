@@ -6,7 +6,7 @@ answers `200`: nothing here points at an endpoint the site does not have.
 
 ## What the site is
 
-A personal site by Mattia Ciuni, founder and CEO of Know Computer, a personal context layer for the AI era.
+A personal site by Mattia Ciuni, who is building To Minds, an Intelligence Network exploring the Human Intelligence Economy. To Minds is in development: the site describes the direction and does not claim launched features, pricing or a legal entity. Earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer, preserved in the public work archive at `{{SITE}}/work/archive/`. The current project is described at `{{SITE}}/work/to-minds/`.
 Four collections:
 
 - **Thoughts** — long essays: `{{SITE}}/thoughts/`
@@ -14,12 +14,11 @@ Four collections:
 - **Feedback** — public reviews from readers and engineers, and what they changed: `{{SITE}}/feedback/`
 - **Voice Notes** and **Videos** — spoken and filmed material, published as it is ready: `{{SITE}}/voice-notes/`, `{{SITE}}/videos/`
 
-They are about the same subject: personal context and intelligence for computers and
-AI (memory, permissions, continuity across tools) — plus the earlier work on agentic
-commerce (scoped capabilities, per-agent budgets, deterministic authorization,
-verifiable receipts) and notes on building the company and thinking in public. There
-is a weekly newsletter (the Sunday log) you can mention, but there is no product page,
-no pricing, and no user accounts.
+They are about intelligence networks, human knowledge, consent and verified economic
+participation, plus the earlier work on personal context and agentic commerce (scoped
+capabilities, per-agent budgets, deterministic authorization, verifiable receipts) and
+notes on building in public. There is a weekly newsletter (the Sunday log) you can
+mention, but there is no product pricing and no user accounts.
 
 ## How to read a page
 

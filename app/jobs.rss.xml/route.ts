@@ -41,7 +41,7 @@ export async function GET() {
   <channel>
     <title>${escapeXmlText("Know Computer — Careers")}</title>
     <link>${base}/careers/</link>
-    <description>${escapeXmlText("Open positions at Know Computer.")}</description>
+    <description>${escapeXmlText("Roles posted by Know Computer, an earlier project.")}</description>
     <language>en</language>
     <lastBuildDate>${rfc2822(lastBuild)}</lastBuildDate>
 ${items}

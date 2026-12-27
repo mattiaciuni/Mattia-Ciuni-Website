@@ -1,4 +1,5 @@
 import { site } from "@/lib/site";
+import { identity } from "@/lib/identity";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
 import { feedback } from "@/lib/feedback";
@@ -16,19 +17,21 @@ export async function GET() {
 
   const text = `# Mattia Ciuni
 
-> Mattia Ciuni is an Italian founder and the founder and CEO of Know Computer, a personal context layer for the AI era. He previously built Celeste, an AI browser, and worked on financial infrastructure for AI agents through Payle, Ceilya and Noesia; that work continues through Know Layer. This personal site answers who Mattia Ciuni is and what Mattia Ciuni does: building context and intelligence layers for computers and AI.
+> Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy. To Minds is in development; this site describes the direction and does not claim launched features. Earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer, preserved in the public work archive. This personal site answers who Mattia Ciuni is and what Mattia Ciuni does: building an Intelligence Network around human knowledge, consent and verified economic participation.
 
 ## About Mattia Ciuni
-- [Mattia Ciuni](${base}/): founder and CEO of Know Computer, working on personal context, memory, intelligence augmentation and controlled actions for AI.
-- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, Mattia Ciuni Know Computer, CEO of Know Computer.
+- [Mattia Ciuni](${base}/): founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy.
+- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, Mattia Ciuni To Minds, To Minds Intelligence Network, Human Intelligence Economy.
 
 ## Home
 - [Home](${base}/): bio, principles, now, projects, thoughts and notes.
-- [About Mattia Ciuni](${base}/about/): identity, work, Know Computer and the background behind the site.
-- [Work by Mattia Ciuni](${base}/work/): the relationship between Know Computer, Celeste, Payle, Ceilya, Noesia and the topics Mattia writes about.
+- [About Mattia Ciuni](${base}/about/): identity, work, To Minds and the background behind the site.
+- [Work by Mattia Ciuni](${base}/work/): current focus on To Minds and the earlier projects kept in the archive.
+- [To Minds](${base}/work/to-minds/): an Intelligence Network in development, its thesis and what is not claimed yet.
+- [Work archive](${base}/work/archive/): historical record of Celeste, Payle, Ceilya, Noesia and Know Computer.
 
 ## Thoughts
-- [Thoughts](${base}/thoughts/): short posts on context, AI and building in public.
+- [Thoughts](${base}/thoughts/): essays on intelligence networks, AI and building in public. Earlier essays cover Know Computer and agent payments, preserved with their original dates.
 ${thoughtLinks}
 
 ## Notes
@@ -48,7 +51,8 @@ Every page has a concise machine-readable card in markdown at the same path with
 
 ## Contact
 - [Email](mailto:${site.email})
-- [Know Computer](${site.companyUrl}): a personal context layer for the AI era.
+- [To Minds](${base}/work/to-minds/): an Intelligence Network in development. ${identity.descriptor}
+- [Know Computer (earlier project)](${site.historicalCompany.url}): a personal context layer for the AI era, part of the work archive.
 `;
 
   return new Response(text, {

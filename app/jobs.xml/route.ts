@@ -36,7 +36,7 @@ export async function GET() {
     <referenceno>${cdata(job.slug)}</referenceno>
     <url>${cdata(url)}</url>
     <company>${cdata("Know Computer")}</company>
-    <companyurl>${cdata(site.companyUrl)}</companyurl>
+    <companyurl>${cdata(site.historicalCompany.url)}</companyurl>
     <city>${cdata(job.location)}</city>
     <country>${cdata("Remote")}</country>
     <description>${cdata(jobDescriptionHtml(job))}</description>
@@ -50,7 +50,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <source>
   <publisher>${escapeXmlText("Know Computer")}</publisher>
-  <publisherUrl>${escapeXmlText(site.companyUrl)}</publisherUrl>
+  <publisherUrl>${escapeXmlText(site.historicalCompany.url)}</publisherUrl>
   <lastBuildDate>${rfc2822(lastBuild)}</lastBuildDate>
 ${entries}
 </source>`;

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
+import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import Script from "next/script";
 import { DeferredNewsletter } from "@/components/DeferredNewsletter";
@@ -42,7 +43,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 // La card della home, dichiarata una volta e usata da Open Graph e Twitter.
-const homeCard = socialImages("/og.png", "Mattia Ciuni | Founder & CEO at Know Computer");
+const homeCard = socialImages("/og.png", identity.homeTitle);
 
 // WebMCP è una capability opzionale del browser. Lo script è deferred e
 // statico, così gli agenti trovano strumenti reali senza bloccare l'LCP.
@@ -50,10 +51,9 @@ const homeCard = socialImages("/og.png", "Mattia Ciuni | Founder & CEO at Know C
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    // Il titolo della home: il prefisso resta "Mattia Ciuni | Founder & CEO at
-    // Know Computer" (è il contratto che `verify.js` controlla), più la query che il
-    // sito vuole presidiare.
-    default: "Mattia Ciuni | Founder & CEO at Know Computer, context for AI",
+    // Il titolo della home: "Mattia Ciuni — building To Minds" è la formulazione
+    // della carica proposta e messa in scena da `scripts/verify.js`.
+    default: identity.homeTitle,
     // Un solo divisore, sempre il trattino: mai puntini o punti di sospensione.
     template: "%s | Mattia Ciuni",
   },
@@ -63,14 +63,12 @@ export const metadata: Metadata = {
     "Mattia Ciuni",
     "who is Mattia Ciuni",
     "what does Mattia Ciuni do",
-    "Mattia Ciuni Know Computer",
-    "CEO of Know Computer",
-    "Know Computer founder",
-    "Know Computer CEO",
+    "Mattia Ciuni To Minds",
+    "To Minds",
+    "To Minds Intelligence Network",
+    "Human Intelligence Economy",
+    "Intelligence Network",
     "Know Computer",
-    "personal context layer",
-    "context for AI",
-    "AI memory",
     "Italian founder",
   ],
   authors: [{ name: "Mattia Ciuni", url: site.url }],
@@ -89,7 +87,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "Mattia Ciuni",
-    title: "Mattia Ciuni | Founder & CEO at Know Computer, context for AI",
+    title: identity.homeTitle,
     description: site.description,
     locale: site.locale,
     images: homeCard.og,
@@ -97,7 +95,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     creator: "@mattiaciuni",
-    title: "Mattia Ciuni | Founder & CEO at Know Computer, context for AI",
+    title: identity.homeTitle,
     description: site.description,
     images: homeCard.twitter,
   },
