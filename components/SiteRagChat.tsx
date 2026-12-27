@@ -6,6 +6,8 @@ import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/cha
 import { savePersonalization, loadPersonalization } from "@/lib/local-memory";
 import { processDocument } from "@/lib/document-processor";
 import { TopicDotArt } from "@/components/TopicDotArt";
+import BrainEntity, { type BrainState } from "@/components/BrainEntity";
+import MindCursor from "@/components/MindCursor";
 import { AVAILABLE_MODELS } from "@/lib/model-registry";
 import { EnergyVAD } from "@/lib/local-vad";
 import { startPrivacyMonitor } from "@/lib/privacy-check";
@@ -54,8 +56,14 @@ function capabilities() {
 export function SiteRagChat() {
   const [view, setView] = useState<View>("profile");
   const [expanded, setExpanded] = useState(false);
+  const [brainState, setBrainState] = useState<BrainState>("idle");
+  const [mindCursor, setMindCursor] = useState<{ x: number; y: number; visible: boolean }>({ x: 0, y: 0, visible: false });
+  const [scrollBlurred, setScrollBlurred] = useState(false);
+  const lastScrollRef = useRef(0);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [path, setPath] = useState("/");
   const [pageContext, setPageContext] = useState<string>("");
@@ -64,6 +72,14 @@ export function SiteRagChat() {
   const [voiceMessageUrl, setVoiceMessageUrl] = useState<string | null>(null);
   const [voiceMessageDuration, setVoiceMessageDuration] = useState(0);
   const [isPlayingVoice, setIsPlayingVoice] = useState(false);
+
+  // Update brain state based on activity
+  useEffect(() => {
+    if (recording) setBrainState("recording");
+    else if (busy) setBrainState("thinking");
+    else if (expanded) setBrainState("focused");
+    else setBrainState("idle");
+  }, [busy, recording, expanded]);
   const [callActive, setCallActive] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const [transcript, setTranscript] = useState("");
@@ -120,6 +136,7 @@ export function SiteRagChat() {
     else if (p === "/about") setPageContext("Context · About");
     else setPageContext("Current page");
     void loadChatMessages().then((saved) => { if (saved.length) setMessages(saved); });
+    try { const se = sessionStorage.getItem("mind-expanded"); if (se === "true") setExpanded(true); } catch {}
     void loadPersonalization().then((p) => { if (p) setPersonalization(p); });
     loadKnowledgeIndex()
       .then((entries) => { setKnowledge(entries); setKnowledgeLoaded(true); })
@@ -137,10 +154,37 @@ export function SiteRagChat() {
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
 
+  // Scroll-aware presence: blur on fast scroll
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let lastTime = Date.now();
+    const onScroll = () => {
+      // Don't blur during active interactions
+      if (expanded || recording || busy) return;
+      const now = Date.now();
+      const dy = Math.abs(window.scrollY - lastY);
+      const dt = now - lastTime;
+      const speed = dt > 0 ? dy / dt : 0;
+      if (speed > 2) {
+        setScrollBlurred(true);
+        if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = setTimeout(() => setScrollBlurred(false), 300);
+      }
+      lastY = window.scrollY;
+      lastTime = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [expanded, recording, busy]);
+
   useEffect(() => {
     if (!messages.length) return;
     void saveChatMessages(messages);
   }, [messages]);
+
+  useEffect(() => {
+    try { sessionStorage.setItem("mind-expanded", String(expanded)); } catch {}
+  }, [expanded]);
 
   useEffect(() => {
     if (!callActive) return;
@@ -158,6 +202,7 @@ export function SiteRagChat() {
     setMessages((current) => [...current, { role: "user", text: trimmed || "(attachment)" }]);
     setBusy(true);
     setStreamingText("");
+    setBrainState("generating");
     abortRef.current = new AbortController();
 
     // Check tools first
@@ -305,6 +350,7 @@ export function SiteRagChat() {
       mediaRecorderRef.current = mr;
       mr.start();
       setRecording(true);
+      setBrainState("listening");
     }).catch(() => {
       alert("Microphone access denied.");
     });
@@ -454,6 +500,7 @@ export function SiteRagChat() {
                 }
                 setMessages((current) => [...current, { role: "user", text }, { role: "assistant", text: answer, sources: sourceList }]);
                 setCallStatus("speaking");
+                setBrainState("speaking");
                 speakWithBargeIn(answer);
                 const checkSpeech = setInterval(() => {
                   if (!window.speechSynthesis?.speaking) { clearInterval(checkSpeech); setCallStatus("idle"); }
@@ -541,13 +588,53 @@ export function SiteRagChat() {
     return null;
   }
 
+  // Agentic navigation: scroll to element and highlight
+  function guideToElement(selector: string, highlightText?: string) {
+    const el = document.querySelector(selector);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      setMindCursor({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, visible: true });
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (highlightText) {
+        // Use CSS Custom Highlight API if available
+        try {
+          const range = document.createRange();
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let node: Node | null;
+          while ((node = walker.nextNode())) {
+            const idx = node.textContent?.indexOf(highlightText) ?? -1;
+            if (idx >= 0) {
+              range.setStart(node, idx);
+              range.setEnd(node, idx + highlightText.length);
+              const highlight = new (window as any).Highlight(range);
+              (CSS as any).highlights?.set("mind-highlight", highlight);
+              break;
+            }
+          }
+        } catch {}
+      }
+      setBrainState("highlighting");
+      setTimeout(() => {
+        setMindCursor((c) => ({ ...c, visible: false }));
+        setBrainState("idle");
+      }, 3000);
+    }
+  }
+
+  // Dismiss highlight
+  function dismissHighlight() {
+    try { (CSS as any).highlights?.delete("mind-highlight"); } catch {}
+    setMindCursor((c) => ({ ...c, visible: false }));
+  }
+
   if (path.startsWith("/admin")) return null;
 
   // ---- Collapsed ----
   if (!expanded) {
     return (
-      <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
+      <div className={`fixed top-4 left-1/2 z-40 -translate-x-1/2 transition-opacity duration-300 ${scrollBlurred ? "opacity-30 blur-sm" : "opacity-100"}`}>
         <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-gray-300 bg-preview-bg px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
+          <BrainEntity state={brainState} size={24} amplitude={0} />
           <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-1000 hover:text-gray-1200">
             <input type="file" className="hidden" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.ogg" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
@@ -618,11 +705,12 @@ export function SiteRagChat() {
 
   // ---- Expanded ----
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[min(440px,calc(100vw-2rem))]">
+    <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2 w-[min(440px,calc(100vw-2rem))]">
+      <MindCursor x={mindCursor.x} y={mindCursor.y} visible={mindCursor.visible} />
       <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-300 bg-preview-bg shadow-[0_18px_70px_rgba(0,0,0,0.18)]" style={{ height: "min(680px, calc(100dvh - 2rem))" }}>
         <header className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-3">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-[#398ED5]" />
+            <BrainEntity state={brainState} size={32} amplitude={0} />
             <div>
               <p className="font-serif text-lg leading-none">Mattia Ciuni</p>
               <p className="mt-0.5 text-[10px] text-gray-1000">AI representation · based on public knowledge</p>

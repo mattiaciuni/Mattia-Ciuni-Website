@@ -515,3 +515,12 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
     filter: brightness(1.03);
   }
 }
+
+/* Mind highlight - CSS Custom Highlight API */
+::highlight(mind-highlight) {
+  background-color: rgba(57, 142, 213, 0.25);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #398ED5;
+  text-underline-offset: 3px;
+}
