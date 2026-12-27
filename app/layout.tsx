@@ -10,6 +10,7 @@ import { DeferredAnalytics } from "@/components/DeferredAnalytics";
 import { UmamiAnalytics } from "@/components/UmamiAnalytics";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
+import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 // Ask Mattia Ciuni AI is intentionally disabled for now. Keep the component
 // import commented so it can be re-enabled without rebuilding the feature.
@@ -51,7 +52,7 @@ const homeCard = socialImages("/og.png", identity.homeTitle);
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    // Il titolo della home: "Mattia Ciuni — building To Minds" è la formulazione
+    // Il titolo della home: "Mattia Ciuni — Founder & CEO of ToMinds" è la formulazione
     // della carica proposta e messa in scena da `scripts/verify.js`.
     default: identity.homeTitle,
     // Un solo divisore, sempre il trattino: mai puntini o punti di sospensione.
@@ -63,9 +64,9 @@ export const metadata: Metadata = {
     "Mattia Ciuni",
     "who is Mattia Ciuni",
     "what does Mattia Ciuni do",
-    "Mattia Ciuni To Minds",
-    "To Minds",
-    "To Minds Intelligence Network",
+    "Mattia Ciuni ToMinds",
+    "ToMinds",
+    "ToMinds Intelligence Network",
     "Human Intelligence Economy",
     "Intelligence Network",
     "Know Computer",
@@ -136,7 +137,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="bg-gray-background font-sans text-base leading-relaxed text-gray-1200">
+      <body className="font-sans text-base leading-relaxed text-gray-1200">
+        <GenerativeDots />
         <Script id="webmcp-tools" src="/webmcp.js" strategy="afterInteractive" />
         <DeferredAnalytics />
         {/* Umami non è dietro il consenso: non conserva niente sul dispositivo. */}

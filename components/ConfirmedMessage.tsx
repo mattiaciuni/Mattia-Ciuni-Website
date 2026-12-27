@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { confirmationForSlug } from "@/lib/careers/confirmation";
 
 // Il messaggio di conferma è per ruolo, ma la pagina è esportata statica
 // (niente searchParams lato server). Lo slug arriva dal redirect dell'endpoint
 // di verifica (?job=slug) e si legge lato client: la pagina è noindex, il
 // contenuto di default è quello generico.
-export function ConfirmedMessage() {
-  const [confirmation, setConfirmation] = useState(() => confirmationForSlug(null));
+const subscribe = () => () => {};
+const getJobSlug = () => new URLSearchParams(window.location.search).get("job");
+const getServerJobSlug = () => null;
 
-  useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("job");
-    setConfirmation(confirmationForSlug(slug));
-  }, []);
+export function ConfirmedMessage() {
+  const slug = useSyncExternalStore(subscribe, getJobSlug, getServerJobSlug);
+  const confirmation = confirmationForSlug(slug);
 
   return (
     <>

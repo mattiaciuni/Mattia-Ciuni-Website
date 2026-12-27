@@ -29,14 +29,15 @@ const base = site.url.replace(/\/$/, "");
 
 // The home page describes one person. No Organization node is emitted for
 // Know Computer (it is earlier work, not a current affiliation) and none for
-// To Minds (its legal entity and public domain are unverified).
+// ToMinds (its legal entity and public domain are unverified).
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": `${base}/#mattia-ciuni`,
   name: identity.person,
-  alternateName: ["Mattia Ciuni, founder building To Minds"],
+  alternateName: ["Mattia Ciuni, founder & CEO of ToMinds"],
   jobTitle: identity.role,
+  worksFor: { "@id": `${base}/#organization` },
   url: site.url,
   mainEntityOfPage: { "@type": "WebPage", "@id": `${base}/#webpage` },
   knowsAbout: [
@@ -57,6 +58,25 @@ const personJsonLd = {
     addressLocality: "Milan",
     addressCountry: "IT",
   },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${base}/#organization`,
+  name: identity.currentProject,
+  alternateName: "ToMinds — Intelligence Network",
+  description: identity.descriptor,
+  slogan: identity.tagline,
+  url: `${base}${identity.currentProjectPath}`,
+  founder: { "@id": `${base}/#mattia-ciuni` },
+  knowsAbout: [
+    "Intelligence Networks",
+    "Human Intelligence Economy",
+    "Human Knowledge Networks",
+    "Human Agency",
+    "Future of Work",
+  ],
 };
 
 const websiteJsonLd = {
@@ -81,6 +101,10 @@ export default function Home() {
       />
       <script
         type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
 
@@ -97,12 +121,12 @@ export default function Home() {
         />
         <h1 className="m-0 font-serif text-lg font-semibold">Mattia Ciuni</h1>
         <p className="m-0 w-full text-sm text-gray-1000 sm:w-auto sm:text-base">
-          {identity.role.split(" ").slice(0, -2).join(" ")}{" "}
+          {identity.role.split(" ").slice(0, -1).join(" ")}{" "}
           <Link
             href={site.currentProjectPath}
             className="font-semibold text-gray-1200 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-1200"
           >
-            {identity.role.split(" ").slice(-2).join(" ")}
+            {identity.currentProject}
           </Link>
         </p>
       </header>
@@ -113,12 +137,15 @@ export default function Home() {
         <p className="m-0">
           {identity.intro}
         </p>
+        <p className="m-0 font-serif text-lg italic text-gray-1100">
+          {identity.tagline}
+        </p>
         <p className="m-0">
-          My earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer. These projects remain part of my{" "}
+          Explore my previous work in the{" "}
           <Link href={site.archivePath} className="article-underline">
-            public work archive
+            public archive
           </Link>
-          . My current focus is To Minds.
+          .
         </p>
         <p className="m-0">
           I build in public, test what I ship, and care more about working systems than impressive demos. Reach me at <CopyEmail /> or on{" "}
@@ -191,10 +218,10 @@ export default function Home() {
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
         <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
-          Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network in development. The ambition is a Human Intelligence Economy: a network that makes human knowledge, experience and capability more accessible, and creates sustainable economic opportunities for the people behind it.
+          Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable, not less, as AI advances. Building intelligence. Staying human.
         </p>
         <p className="mt-4 m-0 text-text-paragraph">
-          What does Mattia Ciuni do? His earlier work includes Celeste, an AI browser, and financial infrastructure for AI agents through Payle, Ceilya and Noesia. Most recently he built Know Computer, a personal context layer for the AI era. Those projects remain part of his public work archive; his current focus is To Minds.
+          What does Mattia Ciuni do? He leads ToMinds, whose long-term thesis is that the next economic revolution should not make human intelligence economically irrelevant, but should make it more valuable. ToMinds is in development; this site separates its vision from verified product evidence.
         </p>
       </section>
 
@@ -242,7 +269,7 @@ export default function Home() {
               href={site.currentProjectPath}
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
-              <span className="font-medium">To Minds</span>
+              <span className="font-medium">ToMinds</span>
               <span className="text-gray-1000">An Intelligence Network exploring the Human Intelligence Economy. In development.</span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -252,8 +279,8 @@ export default function Home() {
               href={site.archivePath}
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
-              <span className="font-medium">Work archive</span>
-              <span className="text-gray-1000">Earlier projects: Celeste, Payle, Ceilya, Noesia and Know Computer.</span>
+              <span className="font-medium">Public archive</span>
+              <span className="text-gray-1000">Previous work in the public archive.</span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
             </Link>
           </li>

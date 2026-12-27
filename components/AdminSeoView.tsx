@@ -71,10 +71,10 @@ export function AdminSeoView({
             <Table
               headers={["From", "To", "Status", ""]}
               rows={redirects.map((item) => [
-                <span className="font-mono text-[12px]">{String(item.data.from || "—")}</span>,
-                <span className="break-all font-mono text-[12px]">{String(item.data.to || "—")}</span>,
-                <Pill>{Number(item.data.status || 301)}</Pill>,
-                <InlineButton onClick={() => onEdit(item)}>Edit</InlineButton>,
+                <span key={`from-${item.id}`} className="font-mono text-[12px]">{String(item.data.from || "—")}</span>,
+                <span key={`to-${item.id}`} className="break-all font-mono text-[12px]">{String(item.data.to || "—")}</span>,
+                <Pill key={`status-${item.id}`}>{Number(item.data.status || 301)}</Pill>,
+                <InlineButton key={`edit-${item.id}`} onClick={() => onEdit(item)}>Edit</InlineButton>,
               ])}
             />
           ) : (
@@ -90,10 +90,10 @@ export function AdminSeoView({
               rows={pages.map((item) => {
                 const locales = Array.isArray(item.data.locales) ? (item.data.locales as string[]) : ["en"];
                 return [
-                  <span className="truncate">{item.title || item.slug}</span>,
-                  <span className="font-mono text-[12px]">{locales.join(", ")}</span>,
-                  item.data.noindex ? <Pill tone="warn">no</Pill> : <Pill tone="good">yes</Pill>,
-                  <InlineButton onClick={() => onEdit(item)}>Edit</InlineButton>,
+                  <span key={`title-${item.id}`} className="truncate">{item.title || item.slug}</span>,
+                  <span key={`locales-${item.id}`} className="font-mono text-[12px]">{locales.join(", ")}</span>,
+                  item.data.noindex ? <Pill key={`index-${item.id}`} tone="warn">no</Pill> : <Pill key={`index-${item.id}`} tone="good">yes</Pill>,
+                  <InlineButton key={`edit-page-${item.id}`} onClick={() => onEdit(item)}>Edit</InlineButton>,
                 ];
               })}
             />

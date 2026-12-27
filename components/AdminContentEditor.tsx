@@ -124,12 +124,17 @@ export function AdminContentEditor({
     const target = items.find((item) => item.id === focusId);
     onFocusHandled?.();
     if (!target) return;
-    setFilter(target.kind);
-    setSelectedId(target.id);
-    setDraft(structuredClone(target));
-    setDataText(dataTextOf(target.data));
-    setDataError("");
-    setNotice(null);
+    // Deferred one tick: the selection sync is a reaction to a prop change, not
+    // a render-phase cascade.
+    const timer = window.setTimeout(() => {
+      setFilter(target.kind);
+      setSelectedId(target.id);
+      setDraft(structuredClone(target));
+      setDataText(dataTextOf(target.data));
+      setDataError("");
+      setNotice(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [focusId, items, onFocusHandled]);
 
   useEffect(() => {
@@ -137,10 +142,13 @@ export function AdminContentEditor({
     if (!visible.length) return;
     if (selectedId && visible.some((item) => item.id === selectedId)) return;
     const first = visible[0];
-    setSelectedId(first.id);
-    setDraft(structuredClone(first));
-    setDataText(dataTextOf(first.data));
-    setDataError("");
+    const timer = window.setTimeout(() => {
+      setSelectedId(first.id);
+      setDraft(structuredClone(first));
+      setDataText(dataTextOf(first.data));
+      setDataError("");
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [visible, selectedId, focusId]);
 
   function choose(item: AdminContentItem) {
@@ -380,7 +388,7 @@ export function AdminContentEditor({
               <Field label="Name"><TextInput value={String(draft.data.name || "")} onChange={(value) => updateData({ name: value })} /></Field>
               <Field label="Role" hint="The line under the name on the home."><TextInput value={String(draft.data.role || "")} onChange={(value) => updateData({ role: value })} /></Field>
               <Field label="Email" hint="Feeds the contact link and the NDA page."><TextInput value={String(draft.data.email || "")} onChange={(value) => updateData({ email: value })} /></Field>
-              <Field label="Current project path" hint="Internal path, e.g. /work/to-minds/."><TextInput value={String(draft.data.currentProjectPath || "")} onChange={(value) => updateData({ currentProjectPath: value })} /></Field>
+              <Field label="Current project path" hint="Internal path, e.g. /work/tominds/."><TextInput value={String(draft.data.currentProjectPath || "")} onChange={(value) => updateData({ currentProjectPath: value })} /></Field>
               <Field label="Archive path" hint="Internal path, e.g. /work/archive/."><TextInput value={String(draft.data.archivePath || "")} onChange={(value) => updateData({ archivePath: value })} /></Field>
               <div className="sm:col-span-2">
                 <Field label="SEO description" hint="Around 155 characters. An empty field falls back to the one in code.">

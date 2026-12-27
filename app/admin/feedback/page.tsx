@@ -190,12 +190,6 @@ export default function FeedbackAdminPage() {
   }, []);
 
   useEffect(() => {
-    // `loadConfig` è definita sotto e cambia a ogni render: la reference mantiene
-    // `load` stabile, che è la dipendenza di questo effetto.
-    loadConfigRef.current = loadConfig;
-  });
-
-  useEffect(() => {
     // Revalidate the HttpOnly session after a refresh. An unauthenticated 401 is
     // expected here and stays quiet; an existing session restores the queue
     // without asking for the token or TOTP again.
@@ -368,6 +362,12 @@ export default function FeedbackAdminPage() {
       setConfig(null);
     }
   }
+
+  useEffect(() => {
+    // `loadConfig` cambia a ogni render: la reference mantiene `load` stabile,
+    // che è la dipendenza dell'effetto di revalidate qui sopra.
+    loadConfigRef.current = loadConfig;
+  });
 
   async function moderate(id: string, action: "publish" | "reject") {
     setLoading(true);

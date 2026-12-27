@@ -15,7 +15,7 @@ const card = socialImages("/thoughts/og.png", "Thoughts | Mattia Ciuni");
 export const metadata: Metadata = {
   title: "Thoughts on intelligence networks and AI",
   description:
-    "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public. Earlier essays cover Know Computer and agent payments.",
+    "Thoughts by Mattia Ciuni on ToMinds, intelligence networks, AI and building in public. Earlier essays cover Know Computer and agent payments.",
   alternates: {
     canonical: "/thoughts/",
     types: { "text/markdown": "/thoughts.md" },
@@ -27,14 +27,14 @@ export const metadata: Metadata = {
     siteName: "Mattia Ciuni",
     title: pageTitle,
     description:
-      "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public.",
+      "Thoughts by Mattia Ciuni on ToMinds, intelligence networks, AI and building in public.",
     images: card.og,
   },
   twitter: {
     card: "summary_large_image",
     title: pageTitle,
     description:
-      "Thoughts by Mattia Ciuni on To Minds, intelligence networks, AI and building in public.",
+      "Thoughts by Mattia Ciuni on ToMinds, intelligence networks, AI and building in public.",
     images: card.twitter,
   },
 };

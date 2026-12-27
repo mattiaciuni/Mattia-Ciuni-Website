@@ -102,8 +102,8 @@ const ard = {
       type: "text/markdown",
       url: `${base}/thoughts.md`,
       representativeQueries: [
-        "What is Mattia Ciuni building with To Minds?",
-        "Find Mattia's essays about To Minds, intelligence networks and earlier work on Know Computer",
+        "What is Mattia Ciuni building with ToMinds?",
+        "Find Mattia's essays about ToMinds, intelligence networks and earlier work on Know Computer",
       ],
     },
     {

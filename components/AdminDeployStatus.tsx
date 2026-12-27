@@ -81,9 +81,12 @@ export function DeployStatusLine({
   }, []);
 
   useEffect(() => {
-    void read(pendingSince);
+    const kickoff = window.setTimeout(() => void read(pendingSince), 0);
     const timer = window.setInterval(() => void read(pendingSince), pendingSince ? PENDING_INTERVAL : IDLE_INTERVAL);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(kickoff);
+      window.clearInterval(timer);
+    };
   }, [read, pendingSince]);
 
   // L'orologio locale serve solo a far scorrere i secondi fra una lettura e

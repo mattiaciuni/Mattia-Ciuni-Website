@@ -23,7 +23,7 @@ import { TwitterIcon } from "@/components/ui/twitter";
 // Il contenuto è corto e lo è apposta: profilo, icone dei profili, e i pochi
 // posti che valgono un tocco.
 const description =
-  "Everywhere Mattia Ciuni is: To Minds, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
+  "Everywhere Mattia Ciuni is: ToMinds, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
 const card = socialImages("/og.png", identity.homeTitle);
 
 export const metadata: Metadata = {
@@ -168,7 +168,7 @@ export default function Page() {
               href={site.currentProjectPath}
               className="font-semibold underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-1200"
             >
-              To Minds
+              ToMinds
             </Link>
             , an Intelligence Network exploring the Human Intelligence Economy.
           </p>
@@ -193,14 +193,14 @@ export default function Page() {
       <div className="mt-8 flex flex-col gap-2">
         <Row
           href={site.currentProjectPath}
-          label="To Minds"
+          label="ToMinds"
           note="Current focus · in development"
           icon={<GlobeIcon size={19} />}
         />
         <Row
           href={site.archivePath}
-          label="Work archive"
-          note="Celeste, Payle, Ceilya, Noesia and Know Computer"
+          label="Public archive"
+          note="Previous work, kept as history"
           icon={<LinkIcon size={19} />}
         />
         <Row

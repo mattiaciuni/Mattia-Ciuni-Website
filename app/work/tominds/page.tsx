@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   title: copy.title,
   description: copy.description,
   alternates: {
-    canonical: "/work/to-minds/",
-    types: { "text/markdown": "/work/to-minds.md" },
-    languages: languageAlternates("/work/to-minds/"),
+    canonical: "/work/tominds/",
+    types: { "text/markdown": "/work/tominds.md" },
+    languages: languageAlternates("/work/tominds/"),
   },
   openGraph: {
     type: "website",
-    url: "/work/to-minds/",
+    url: "/work/tominds/",
     siteName: "Mattia Ciuni",
     title: copy.title,
     description: copy.description,

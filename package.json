@@ -40,6 +40,8 @@
     "test:careers": "tsx scripts/test-careers.mjs",
     "test:job-feeds": "tsx scripts/test-job-feeds.mjs",
     "test:visual": "playwright test",
+    "gen:visuals": "tsx scripts/generate-visuals.mts",
+    "check:dots": "node scripts/check-dots-engineering.mjs",
     "test:cms": "tsx scripts/test-cms.mjs",
     "test:media": "tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs",
     "test:admin-actions": "tsx scripts/test-admin-actions.mjs",

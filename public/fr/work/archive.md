@@ -1,6 +1,6 @@
-# Archive — Celeste, Payle, Ceilya, Noesia, Know Computer | Mattia Ciuni
+# Archive publique — travaux antérieurs | Mattia Ciuni
 
-> Archive historique des projets antérieurs de Mattia Ciuni : Celeste, Payle, Ceilya, Noesia et Know Computer. Travaux passés, pas le focus actuel.
+> L'archive publique de Mattia Ciuni : les projets antérieurs Celeste Browser, Know Computer et Payle, conservés pour le contexte historique.
 
 - URL: https://mattiaciuni.com/fr/work/archive
 - Type: Page

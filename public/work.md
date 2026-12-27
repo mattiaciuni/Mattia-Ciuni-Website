@@ -1,6 +1,6 @@
-# Work by Mattia Ciuni | To Minds and earlier projects | Mattia Ciuni
+# Work — Founder & CEO of ToMinds | Mattia Ciuni
 
-> The work of Mattia Ciuni: building To Minds, an Intelligence Network, with earlier projects including Celeste, Payle, Ceilya, Noesia and Know Computer.
+> Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/work
 - Type: Page

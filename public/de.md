@@ -1,6 +1,6 @@
-# To Minds, ein Intelligence Network für die Human Intelligence Economy | Mattia Ciuni
+# Founder & CEO von ToMinds | Mattia Ciuni
 
-> Founder building To Minds, ein Intelligence Network, das die Human Intelligence Economy erkundet.
+> Founder & CEO von ToMinds, ein Intelligence Network, das die Human Intelligence Economy erkundet. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/de
 - Type: Page

@@ -50,6 +50,10 @@ const root = process.cwd();
 // "CEO at Noesia"). Bare mentions of the old names are history and pass:
 // "Before Know, I built ... Payle, Ceilya and Noesia" is the truth, not a miss.
 const retired = [
+  // definitive ToMinds brand spelling (27 December 2026)
+  "To Minds",
+  "Building ToMinds",
+  "Founder building ToMinds",
   // current-role claims for Know Computer (retired as a current identity on 27
   // December 2026; it remains earlier work in the public archive)
   "CEO at Know Computer",
@@ -97,7 +101,7 @@ const retired = [
 // The brand the site answers to right now. Verified against lib/site.ts below:
 // after the next rename, whoever updates `retired` and forgets this gets a hard
 // failure instead of a guard that confidently checks the wrong string.
-const current = { name: "To Minds", domain: "mattiaciuni.com" };
+const current = { name: "ToMinds", domain: "mattiaciuni.com" };
 const historicalHost = "knowcomputer.com";
 const siteConfig = "lib/site.ts";
 // The panel can republish site settings, and `withSiteSettings` prefers a
@@ -118,7 +122,7 @@ const hostRules = [
   // Know Computer keeps its exact historical host for preserved links and the
   // retained contact address; it is no longer a current brand host.
   { token: "knowcomputer", host: "knowcomputer.com", era: "historical" },
-  // No To Minds domain is verified yet. Any host carrying the token is blocked
+  // No ToMinds domain is verified yet. Any host carrying the token is blocked
   // until control of a domain is verified and this rule is updated on purpose.
   { token: "tominds", host: "mattiaciuni.com", era: "current" },
   { token: "noesia", host: "withnoesia.com", era: "historical" },
@@ -134,6 +138,8 @@ const quoted = new Map([
   ["docs/SEO-LIVE-AUDIT.md", ["CEO at Noesia", "CEO of Noesia", "Building Know Computer"]],
   // The migration record names the unverified domain only to say it is not linked.
   ["docs/identity-migration.md", ["tominds.co"]],
+  ["app/work/tominds/page.tsx", ["tominds.md"]],
+  ["app/[locale]/work/tominds/page.tsx", ["tominds.md"]],
 ]);
 
 // Preserved content and its generated seed keep the words of their own date.
@@ -294,6 +300,10 @@ for (const file of trackedFiles()) {
         failures.add(`${file}:${lineOf(masked, match.index)} still claims the stale identity "${phrase}"`);
       }
     }
+    // Case-sensitive spelling guard: ToMinds is one word, capital T and M.
+    for (const match of masked.matchAll(/\bTominds\b|(?<![\/\w.@-])tominds(?![\w\/-])/g)) {
+      failures.add(`${file}:${lineOf(masked, match.index)} spells the brand "${match[0]}" - write "ToMinds"`);
+    }
   }
 
   // Stricter rule for the sources that draw identity into artifacts the sweep
@@ -394,12 +404,12 @@ if (existsSync(join(root, panelSettings))) {
   if (settings && typeof settings === "object") {
     const legacy = typeof settings.companyUrl === "string" ? settings.companyUrl.trim() : "";
     if (legacy) {
-      failures.add(`${panelSettings} companyUrl: no longer used; To Minds has no verified company URL`);
+      failures.add(`${panelSettings} companyUrl: no longer used; ToMinds has no verified company URL`);
     }
     const roleOverride = typeof settings.role === "string" ? settings.role.trim() : "";
     if (roleOverride) {
-      if (!/To Minds/i.test(roleOverride)) {
-        failures.add(`${panelSettings} role: "${roleOverride}" must name To Minds`);
+      if (!/ToMinds/i.test(roleOverride)) {
+        failures.add(`${panelSettings} role: "${roleOverride}" must name ToMinds`);
       }
       for (const phrase of retired) {
         if (new RegExp(escapeRegExp(phrase), "i").test(roleOverride)) {
@@ -408,8 +418,8 @@ if (existsSync(join(root, panelSettings))) {
       }
     }
     const projectOverride = typeof settings.currentProjectPath === "string" ? settings.currentProjectPath.trim() : "";
-    if (projectOverride && projectOverride !== "/work/to-minds/") {
-      failures.add(`${panelSettings} currentProjectPath: "${projectOverride}" must be /work/to-minds/`);
+    if (projectOverride && projectOverride !== "/work/tominds/") {
+      failures.add(`${panelSettings} currentProjectPath: "${projectOverride}" must be /work/tominds/`);
     }
   }
 }

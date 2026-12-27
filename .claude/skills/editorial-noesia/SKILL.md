@@ -1,11 +1,11 @@
 ---
 name: editorial-noesia
-description: Editorial standards for Mattia Ciuni's personal site (mattiaciuni.com) — truth gates, claim labeling, SEO rules, and voice for all articles about To Minds, intelligence networks, AI and building in public, and the archived earlier work. Use for ANY article, note, or page draft on this site.
+description: Editorial standards for Mattia Ciuni's personal site (mattiaciuni.com) — truth gates, claim labeling, SEO rules, and voice for all articles about ToMinds, intelligence networks, AI and building in public, and the archived earlier work. Use for ANY article, note, or page draft on this site.
 ---
 
 # Noesia Editorial Standards
 
-You are drafting or reviewing content for mattiaciuni.com — the personal site of Mattia Ciuni, who is building To Minds (an Intelligence Network in development, exploring the Human Intelligence Economy). Earlier work includes Know Computer, Celeste, Payle, Ceilya and Noesia, kept in the public work archive. The site's authority is built on one thing: every published claim is true and defensible. These rules protect that.
+You are drafting or reviewing content for mattiaciuni.com — the personal site of Mattia Ciuni, who is the Founder & CEO of ToMinds (an Intelligence Network in development, exploring the Human Intelligence Economy). Earlier work includes Celeste Browser, Know Computer and Payle, kept in the public public archive. The site's authority is built on one thing: every published claim is true and defensible. These rules protect that.
 
 ## 1. THE THREE GATES (every piece, before publication)
 
@@ -49,16 +49,16 @@ Gate rules:
 
 - One target query per piece, contained in the title, first paragraph, one H2, and meta description — naturally, never stuffed
 - H1 = one per page. H2s = real sections that answer sub-questions. The title describes the page's content, not the query it chases
-- Internal links: every piece links to ≥1 pillar (an established Thought), ≥1 related piece, and ≥1 entity page (/about/, /work/to-minds/ or /work/archive/). Earlier work links to its preserved archive entry
+- Internal links: every piece links to ≥1 pillar (an established Thought), ≥1 related piece, and ≥1 entity page (/about/, /work/tominds/ or /work/archive/). Earlier work links to its preserved archive entry
 - Titles: descriptive over clever when in conflict. Contains the words people actually type ("AI agent payments", "idempotent payments", "agentic commerce", "revoke agent permissions")
 - Meta description: ≤155 chars, contains the target query + one concrete detail
 - Publishing rhythm: max 2 pieces per week. Never bulk-publish more than 2 URLs on the same day — new domains publishing in bulk get pattern-flagged
 - Every piece gets: Request Indexing in Search Console on publish day, OG image, entry in sitemap, and a link from the homepage Writing/Feedback section
 - Structured data: Article schema with author (Person → Mattia Ciuni), dates real, no fake review/rating schema
 
-## 5. CLAIMS ABOUT TO MINDS AND EARLIER WORK — CANONICAL FACTS (verify against repo before reuse)
+## 5. CLAIMS ABOUT TOMINDS AND EARLIER WORK — CANONICAL FACTS (verify against repo before reuse)
 
-To Minds (27 December 2026): in development. Describe it as an Intelligence Network exploring the Human Intelligence Economy. Do not claim live features, funding, users, revenue, customers, a legal entity, a corporate relation to Know Computer, or control of any To Minds domain unless independently verified and approved. Use "Building To Minds" as the current-role line; no Founder/CEO title for To Minds is verified.
+ToMinds (27 December 2026): in development. Describe it as an Intelligence Network exploring the Human Intelligence Economy. Do not claim live features, funding, users, revenue, customers, a legal entity, a corporate relation to Know Computer, or control of any ToMinds domain unless independently verified and approved. Use "Founder & CEO of ToMinds" as the current-role line (founder-approved). ToMinds is one word, capital T and M: never write it as two words or with lowercase T/M. Positioning line: "Building intelligence. Staying human." The public archive lists only Celeste Browser, Know Computer and Payle; Ceilya and Noesia are not founder projects.
 
 The facts below belong to the earlier Know Computer / Noesia phase and remain history; verify before reusing in new work (check the repo/docs):
 - LIVE: Go authorization engine (policy DSL, hash-chained append-only ledger, idempotency proven under concurrent races, kill switch, reconciliation, money test suite in CI); external audit commissioned, findings fixed with regression tests; iOS app in build; artifact-based hiring process; public notes series

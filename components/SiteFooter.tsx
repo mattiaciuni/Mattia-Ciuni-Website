@@ -7,6 +7,8 @@ import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
 import { SpotifyIcon, YoutubeIcon } from "@/components/ui/static-icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AmbientToggle } from "@/components/AmbientToggle";
+import { DottedLogo } from "@/components/DottedLogo";
 import { copy, isLocale, type Locale } from "@/lib/i18n";
 import { cmsPageIndex } from "@/lib/generated/cms-copy";
 import { site } from "@/lib/site";
@@ -34,7 +36,7 @@ export function SiteFooter() {
         <a href="/feed.xml" className="flex items-center gap-1.5">
           {text.feed} <ArrowUpRightIcon size={15} className="inline-flex shrink-0" />
         </a>
-        <span>© 2026 Mattia Ciuni</span>
+        <span>© 2026 Mattia Ciuni · Founder &amp; CEO of ToMinds · Building intelligence. Staying human.</span>
         <ForAICard />
       </div>
       {/*
@@ -81,8 +83,10 @@ export function SiteFooter() {
         <LanguageSwitcher currentLocale={locale} label={text.language} />
         <span aria-hidden="true" className="text-gray-400">·</span>
         <ThemeToggle />
+        <span aria-hidden="true" className="text-gray-400">·</span>
+        <AmbientToggle locale={locale} />
       </div>
-      <div aria-hidden="true" className="site-signature mx-auto mt-16" />
+      <DottedLogo className="mx-auto mt-16" />
     </footer>
   );
 }

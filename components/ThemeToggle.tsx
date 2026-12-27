@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * Il toggle del tema nel footer.
@@ -11,20 +11,29 @@ import { useEffect, useState } from "react";
  * inline in app/layout.tsx prima del primo paint) e una volta che la persona
  * sceglie, la sua scelta vince e resta in localStorage.
  *
- * Il valore si legge dopo il mount per non rompere l'idratazione: lo script
- * inline ha già messo la classe su <html>, qui si legge solo per disegnare
- * l'icona giusta. Al click si scrive localStorage, si toggla la classe e si
- * aggiorna `color-scheme` (scrollbar, form controls, `100vh` su mobile).
+ * Lo stato vive sulla classe di <html>: useSyncExternalStore lo legge dopo
+ * l'idratazione (null sul server, così il primo paint resta stabile) e si
+ * aggiorna con un MutationObserver. Al click si scrive localStorage, si toggla
+ * la classe e si aggiorna `color-scheme`.
  */
-export function ThemeToggle() {
-  const [dark, setDark] = useState<boolean | null>(null);
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot(): null {
+  return null;
+}
+
+export function ThemeToggle() {
+  const dark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   function choose(next: boolean) {
-    setDark(next);
     const root = document.documentElement;
     root.classList.toggle("dark", next);
     root.style.colorScheme = next ? "dark" : "light";

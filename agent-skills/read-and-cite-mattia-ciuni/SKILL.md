@@ -6,7 +6,7 @@ answers `200`: nothing here points at an endpoint the site does not have.
 
 ## What the site is
 
-A personal site by Mattia Ciuni, who is building To Minds, an Intelligence Network exploring the Human Intelligence Economy. To Minds is in development: the site describes the direction and does not claim launched features, pricing or a legal entity. Earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer, preserved in the public work archive at `{{SITE}}/work/archive/`. The current project is described at `{{SITE}}/work/to-minds/`.
+A personal site by Mattia Ciuni, who is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. ToMinds is in development: the site describes the direction and does not claim launched features, pricing or a legal entity. Earlier work includes Celeste Browser, Know Computer and Payle, preserved in the public archive at `{{SITE}}/work/archive/`. The current project is described at `{{SITE}}/work/tominds/`.
 Four collections:
 
 - **Thoughts** — long essays: `{{SITE}}/thoughts/`

@@ -26,3 +26,15 @@
 
 # (Il runtime di Pages legge questo file solo nel deploy: `next dev` non lo vede,
 # per provarlo serve `npx wrangler pages dev out`.)
+
+# Old /work/to-minds/ paths -> definitive /work/tominds/ brand route
+/work/to-minds/ /work/tominds/ 301
+/work/to-minds /work/tominds/ 301
+/it/work/to-minds/ /it/work/tominds/ 301
+/it/work/to-minds /it/work/tominds/ 301
+/fr/work/to-minds/ /fr/work/tominds/ 301
+/fr/work/to-minds /fr/work/tominds/ 301
+/es/work/to-minds/ /es/work/tominds/ 301
+/es/work/to-minds /es/work/tominds/ 301
+/de/work/to-minds/ /de/work/tominds/ 301
+/de/work/to-minds /de/work/tominds/ 301

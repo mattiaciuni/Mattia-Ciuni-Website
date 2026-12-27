@@ -120,7 +120,6 @@ body {
      Careers smettevano di restare agganciati). `clip` taglia l'eccesso
      orizzontale senza creare un contenitore di scroll. */
   overflow-x: clip;
-  background: rgb(var(--tc-background));
 
   flex-direction: column;
   /* In dark il testo senza classe esplicita, incluse le icone che usano
@@ -326,23 +325,32 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
   }
 }
 
-/* Footer: logo riempito con la sfumatura. La mask usa il file SVG, così i
-   ~30KB di path non vengono duplicati nell'HTML di ogni pagina. */
-.site-signature {
-  width: 7rem;
-  height: 7rem;
-  background: linear-gradient(#6f6f6f, #585858 46%, #454545);
-  -webkit-mask: url("/logo.svg") no-repeat center / contain;
-  mask: url("/logo.svg") no-repeat center / contain;
+/* Global generative dots: one fixed Canvas 2D layer behind every page.
+   Negative z-index keeps it under all content without touching layout or
+   stacking of headers, menus, dialogs or the sticky TOC. */
+.generative-dots {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
 }
-.dark .site-signature {
-  background: linear-gradient(#a8a8a8, #909090 46%, #787878);
+.generative-dots canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-@media (min-width: 640px) {
-  .site-signature {
-    width: 9rem;
-    height: 9rem;
+/* Footer: the personal logo as a generative square-dot halftone. */
+.dotted-logo {
+  width: 11.5rem;
+  height: auto;
+  aspect-ratio: 248 / 110;
+}
+@media (max-width: 480px) {
+  .dotted-logo {
+    width: 8.5rem;
   }
 }
 

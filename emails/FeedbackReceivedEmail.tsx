@@ -250,7 +250,7 @@ export function FeedbackReceivedEmail({
                   Mattia Ciuni
                 </Text>
                 <Text className="email-ink m-0 mt-1 font-serif text-[16px] leading-6 text-ink">
-                  Building To Minds
+                  Founder & CEO of ToMinds
                 </Text>
                 <Text
                   className="email-ink m-0 mt-2 text-[12px] leading-5 text-ink"

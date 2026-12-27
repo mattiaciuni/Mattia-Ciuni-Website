@@ -1,37 +1,39 @@
 /**
  * The single public fact source for the current identity.
  *
- * Verified public facts only (27 December 2026):
- * - Mattia Ciuni's current project direction is To Minds.
- * - To Minds is described as an Intelligence Network in development, exploring
- *   the Human Intelligence Economy. No launch, pricing, live capability, legal
- *   entity or corporate relation to Know Computer is claimed here.
- * - `tominds.co` is deliberately absent: its control and launch status were
- *   not verified, so the site does not link it or assert ownership.
- * - The contact email stays `m@knowcomputer.com` until an approved replacement
- *   exists. It is a contact detail, not a current-role statement.
- * - Know Computer, Celeste, Payle, Ceilya and Noesia are archived history.
+ * Founder-approved identity (27 December 2026):
+ * - Mattia Ciuni is the Founder & CEO of ToMinds.
+ * - ToMinds is one word, capital T and capital M, in every language.
+ * - ToMinds is an Intelligence Network exploring the Human Intelligence Economy.
+ * - Positioning line: "Building intelligence. Staying human."
  *
- * Update this file (and `docs/identity-migration.md`) when a fact changes.
+ * Deliberately not claimed: funding, incorporation details, legal
+ * registrations, revenue, users, investors, partnerships, launch dates or live
+ * product capabilities. No ToMinds domain is linked: control and launch
+ * status of any candidate domain are not verified. The contact address stays m@knowcomputer.com until
+ * an approved replacement exists. Previous work lives in the public archive.
  */
 export const identity = {
   person: "Mattia Ciuni",
-  role: "Building To Minds",
-  currentProject: "To Minds",
+  role: "Founder & CEO of ToMinds",
+  currentProject: "ToMinds",
   category: "Intelligence Network",
   vision: "Human Intelligence Economy",
+  tagline: "Building intelligence. Staying human.",
   status: "in development",
-  homeTitle: "Mattia Ciuni | Building To Minds",
+  homeTitle: "Mattia Ciuni | Founder & CEO of ToMinds",
   profileDescriptor:
-    "Founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy.",
+    "Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   descriptor:
-    "To Minds is an Intelligence Network in development, built around human knowledge, consent and verified economic participation.",
+    "ToMinds is an Intelligence Network in development, exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+  thesis:
+    "The next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable.",
   intro:
-    "I'm building To Minds, an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.",
+    "I'm the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.",
   historicalNote:
-    "My earlier work includes Celeste, Payle, Ceilya, Noesia and Know Computer. These projects remain part of my public work archive. My current focus is To Minds.",
-  history:
-    "Earlier work includes Celeste, an AI browser, and financial infrastructure for AI agents through Payle, Ceilya and Noesia. Most recently I built Know Computer, a personal context layer for the AI era. Those projects remain part of my public work archive; my current focus is To Minds.",
-  currentProjectPath: "/work/to-minds/",
+    "I'm the Founder & CEO of ToMinds. You can explore my previous work in the public archive.",
+  previousWorkNote:
+    "Explore my previous work in the public archive.",
+  currentProjectPath: "/work/tominds/",
   archivePath: "/work/archive/",
 } as const;

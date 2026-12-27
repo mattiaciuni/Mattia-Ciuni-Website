@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { CoverImage } from "@/components/CoverImage";
@@ -192,7 +194,18 @@ export default async function Note({
           </h1>
           <div className="flex flex-col">
             {note.content.map((b, i) => (
-              <RenderBlock key={i} block={b} />
+              <Fragment key={i}>
+                <RenderBlock block={b} />
+                {i === 1 ? (
+                  <figure className="my-10 w-full min-w-0 max-w-full">
+                    <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
+                      <div className="overflow-hidden rounded-xl border border-gray-400 bg-preview-bg">
+                        <Image src={`/notes/${note.slug}/illustration.png`} alt={`Generative square-dot illustration inspired by ${note.title}`} width={1600} height={900} loading="lazy" className="block h-auto w-full max-w-full select-none" />
+                      </div>
+                    </div>
+                  </figure>
+                ) : null}
+              </Fragment>
             ))}
           </div>
         </div>

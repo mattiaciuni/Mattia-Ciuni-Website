@@ -1,6 +1,6 @@
 # Arbeit | Mattia Ciuni
 
-> Der aktuelle Fokus ist To Minds. Frühere Projekte, darunter Celeste, Payle, Ceilya, Noesia und Know Computer, bleiben im öffentlichen Arbeitsarchiv.
+> Mattia Ciuni ist Founder & CEO von ToMinds. Frühere Arbeiten stehen im öffentlichen Archiv.
 
 - URL: https://mattiaciuni.com/de/work
 - Type: Page

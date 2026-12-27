@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -120,7 +121,7 @@ function RenderBlock({ block }: { block: Block }) {
   );
 }
 
-function BlockFlow({ blocks }: { blocks: Block[] }) {
+function BlockFlow({ blocks, illustration }: { blocks: Block[]; illustration?: { src: string; alt: string } }) {
   const flowing = new Set(["p", "list", "quote"]);
   return (
     <div className="flex flex-col">
@@ -130,6 +131,15 @@ function BlockFlow({ blocks }: { blocks: Block[] }) {
         return (
           <Fragment key={i}>
             <RenderBlock block={b} />
+            {illustration && i === 2 ? (
+              <figure className="my-10 w-full min-w-0 max-w-full">
+                <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
+                  <div className="overflow-hidden rounded-xl border border-gray-400 bg-preview-bg">
+                    <Image src={illustration.src} alt={illustration.alt} width={1600} height={900} loading="lazy" className="block h-auto w-full max-w-full select-none" />
+                  </div>
+                </div>
+              </figure>
+            ) : null}
             {hasBreak ? <br /> : null}
           </Fragment>
         );
@@ -251,12 +261,12 @@ export default async function BlogPost({
           >
             {post.title}
           </h1>
-          <BlockFlow blocks={post.content} />
+          <BlockFlow blocks={post.content} illustration={{ src: `/thoughts/${post.slug}/illustration.png`, alt: `Generative square-dot illustration inspired by ${post.title}` }} />
           {post.slug === "finding-ghassen-the-co-founder-question-answered-in-three-weeks" ? <GhassenLinks /> : null}
                     <p className="mt-12 w-full text-text-paragraph">
-            Building{" "}
+            I&apos;m the Founder &amp; CEO of{" "}
             <Link href={site.currentProjectPath} className="article-underline">
-              To Minds
+              ToMinds
             </Link>
             , an Intelligence Network exploring the Human Intelligence Economy. Reply via{" "}
             <a

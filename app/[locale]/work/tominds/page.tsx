@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: copy.title,
     description: copy.description,
-    alternates: { canonical: `/${locale}/work/to-minds/`, languages: languageAlternates("/work/to-minds/") },
-    openGraph: { type: "website", url: `/${locale}/work/to-minds/`, siteName: "Mattia Ciuni", title: copy.title, description: copy.description, images: card.og },
+    alternates: { canonical: `/${locale}/work/tominds/`, languages: languageAlternates("/work/tominds/") },
+    openGraph: { type: "website", url: `/${locale}/work/tominds/`, siteName: "Mattia Ciuni", title: copy.title, description: copy.description, images: card.og },
     twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: card.twitter },
   };
 }

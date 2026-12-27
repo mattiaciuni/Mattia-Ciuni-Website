@@ -114,8 +114,7 @@ const sections: LegalSection[] = [
       <p>
         Articles and notes are personal writing for information and discussion. They are not financial, legal,
         investment or tax advice, and nothing here is an offer to buy or sell anything. This is my personal site: the
-        opinions are mine, and my earlier work includes Know Computer, Celeste, Payle, Ceilya and Noesia, which remain
-        part of my public work archive. My current focus is To Minds, an Intelligence Network in development. Nothing here
+        opinions are mine, my earlier work is in the public archive, and my current focus is ToMinds, an Intelligence Network in development. Nothing here
         is a company statement or a commitment on behalf of any company. Links to other sites are provided for context and those sites have their own
         terms.
       </p>

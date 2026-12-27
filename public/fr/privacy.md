@@ -1,6 +1,6 @@
 # Politique de confidentialité | Mattia Ciuni
 
-> Founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy.
+> Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/fr/privacy
 - Type: Page

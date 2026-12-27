@@ -6,9 +6,9 @@ import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 
-const pageTitle = "About Mattia Ciuni | Building To Minds";
+const pageTitle = "About — Founder & CEO of ToMinds";
 const description =
-  "Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy. Earlier work includes Celeste.";
+  "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
 const card = socialImages("/og.png", pageTitle);
 
 export const metadata: Metadata = {
@@ -31,27 +31,28 @@ export const metadata: Metadata = {
   },
 };
 
-const personId = `${site.url.replace(/\/$/, "")}/#mattia-ciuni`;
+const base = site.url.replace(/\/$/, "");
 const profileJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   name: pageTitle,
-  url: `${site.url.replace(/\/$/, "")}/about/`,
+  url: `${base}/about/`,
   mainEntity: {
     "@type": "Person",
-    "@id": personId,
+    "@id": `${base}/#mattia-ciuni`,
     name: identity.person,
     url: site.url,
     jobTitle: identity.role,
+    worksFor: { "@id": `${base}/#organization` },
     description: site.description,
     sameAs: Object.values(site.social),
     knowsAbout: [
-      "Intelligence networks",
+      "Intelligence Networks",
       "Human Intelligence Economy",
-      "consent and data rights",
-      "AI agents",
-      "agentic commerce",
-      "software engineering",
+      "Human Knowledge Networks",
+      "Human Agency",
+      "Future of Work",
+      "AI that amplifies people",
     ],
   },
 };
@@ -66,35 +67,46 @@ export default function AboutPage() {
       </header>
 
       <section aria-labelledby="about-title" className="mb-16 sm:mb-24">
-        <h1 id="about-title" className="max-w-[600px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
-          Mattia Ciuni is building To Minds.
+        <h1 id="about-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+          Mattia Ciuni is the Founder &amp; CEO of ToMinds.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">
-          Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network in development. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.
+          ToMinds is an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.
         </p>
+        <p className="mt-5 font-serif text-xl italic text-gray-1100">{identity.tagline}</p>
       </section>
 
       <section aria-labelledby="work-title" className="mb-16 sm:mb-24">
         <h2 id="work-title" className="mb-4 font-serif text-2xl font-medium">What Mattia Ciuni does</h2>
         <div className="space-y-4 text-text-paragraph">
-          <p>He is building To Minds, an Intelligence Network exploring the Human Intelligence Economy. The focus is human knowledge, consent and verified economic participation. To Minds is in development; this site describes the direction, not launched features.</p>
-          <p>Earlier work includes Celeste, an AI browser, and financial infrastructure for AI agents through Payle, Ceilya and Noesia. Most recently he built Know Computer, a personal context layer for the AI era. Those projects remain part of his public work archive; the current focus is To Minds.</p>
-          <p>He writes about intelligence networks, the Human Intelligence Economy and the decisions behind building in public.</p>
+          <p>
+            Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network in development. ToMinds is not a traditional social network, an ordinary chatbot or just another AI assistant. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
+          </p>
+          <p>
+            The core thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable. ToMinds communicates this as a vision and does not present unimplemented features as established facts.
+          </p>
+          <p>
+            Mattia writes about intelligence networks, the Human Intelligence Economy, founders, technology and building in public.
+          </p>
+          <p>
+            {identity.previousWorkNote.replace("public archive", "")}{" "}
+            <Link href={site.archivePath} className="article-underline">public archive</Link>.
+          </p>
         </div>
       </section>
 
       <nav aria-label="Explore Mattia Ciuni's work" className="border-t border-gray-300">
-        <Link href="/work/to-minds/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">To Minds</span>
+        <Link href={site.currentProjectPath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
+          <span className="font-serif text-lg">ToMinds</span>
           <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">An Intelligence Network in development →</span>
         </Link>
         <Link href="/work/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Work</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Current focus and earlier projects →</span>
+          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Current focus and previous work →</span>
         </Link>
-        <Link href="/work/archive/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Work archive</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Celeste, Payle, Ceilya, Noesia and Know Computer →</span>
+        <Link href={site.archivePath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
+          <span className="font-serif text-lg">Public archive</span>
+          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Previous work in the public archive →</span>
         </Link>
         <Link href="/thoughts/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Thoughts</span>

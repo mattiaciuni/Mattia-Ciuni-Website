@@ -32,8 +32,8 @@ export async function GET() {
       changeFrequency: "monthly",
       priority: "0.6",
     })),
-    ...["to-minds", "archive"].map((path) => ({
-      loc: `${base}/${locale}/work/${path}/`,
+    ...["toMinds", "archive"].map((rawPath) => ({
+      loc: `${base}/${locale}/work/${rawPath.toLowerCase()}/`,
       lastmod: IDENTITY_LASTMOD,
       changeFrequency: "monthly",
       priority: "0.7",
@@ -100,7 +100,7 @@ export async function GET() {
       priority: "0.8",
     },
     {
-      loc: `${base}/work/to-minds/`,
+      loc: `${base}/work/tominds/`,
       lastmod: IDENTITY_LASTMOD,
       changeFrequency: "monthly",
       priority: "0.8",

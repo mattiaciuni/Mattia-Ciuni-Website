@@ -1,6 +1,6 @@
 # Chi sono | Mattia Ciuni
 
-> Un founder italiano che costruisce To Minds, una Intelligence Network in sviluppo, tra conoscenza umana, consenso e partecipazione economica verificata.
+> Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/it/about
 - Type: Page

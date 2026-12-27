@@ -86,8 +86,9 @@ if (builtFor !== SITE_ORIGIN) {
 check("post: canonical", post.includes(`rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/"`));
 check("index: og:image absolute", index.includes(`og:image" content="${PROD}/og.png"`));
 check("index: og:site_name", index.includes('og:site_name" content="Mattia Ciuni"'));
-check("index: title uses entity and current role", index.includes("Mattia Ciuni | Building To Minds"));
-check("index: role links bold To Minds", index.includes("Building") && index.includes('href="/work/to-minds/"') && index.includes(">To Minds</a>"));
+check("index: title uses entity and current role", index.includes("Mattia Ciuni | Founder &amp; CEO of ToMinds") || index.includes("Mattia Ciuni | Founder & CEO of ToMinds"));
+check("index: role links bold ToMinds", (index.includes("Founder &amp; CEO of") || index.includes("Founder & CEO of")) && index.includes('href="/work/tominds/"') && index.includes(">ToMinds</a>"));
+check("index: tagline present", index.includes("Building intelligence. Staying human."));
 check("index: WebSite identity", !!ldJson(index).find((j) => j["@type"] === "WebSite" && j.name === "Mattia Ciuni" && j.url === PROD));
 check("post: og:type article", post.includes('og:type" content="article"'));
 check("post: article:published_time", post.includes("article:published_time"));
@@ -102,9 +103,10 @@ check("index: theme-color", index.includes('name="theme-color" content="#FCFCFC"
 check("index: Google Search Console verification", index.includes('name="google-site-verification" content="2Yp93wGXnpI1i5vhC09zwHdmGr1vY6rFCZIXptWOITI"'));
 
 const person = ldJson(index).find((j) => j["@type"] === "Person");
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Building To Minds" && !person.worksFor && person.sameAs.length === 5);
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
-check("index: no Organization JSON-LD for unverified entities", !organization);
+const worksForId = person?.worksFor?.["@id"] || person?.worksFor?.url;
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder & CEO of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 5);
+check("index: Organization JSON-LD valid", !!organization && organization.name === "ToMinds" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);
 const crumb = ldJson(post).find((j) => j["@type"] === "BreadcrumbList");
@@ -1404,7 +1406,7 @@ check(
 check(
   "index: footer + logo signature",
   index.includes("© 2026 Mattia Ciuni") &&
-    index.includes('class="site-signature') &&
+    (index.includes('data-dotted-logo') || index.includes('class="site-signature')) &&
     fs.existsSync(path.join(__dirname, "..", "public", "logo.svg"))
 );
 

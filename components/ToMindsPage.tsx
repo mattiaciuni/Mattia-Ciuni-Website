@@ -15,13 +15,28 @@ export function ToMindsPage({ locale }: { locale: Locale }) {
 
   return (
     <main id="content" className="mx-auto max-w-[692px] px-6 py-12 leading-relaxed sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "ToMinds",
+            description: copy.description,
+            slogan: "Building intelligence. Staying human.",
+            founder: { "@type": "Person", name: "Mattia Ciuni", jobTitle: "Founder & CEO of ToMinds" },
+            knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks"],
+          }),
+        }}
+      />
       <header className="mb-16 flex items-center gap-4 sm:mb-24">
         <HistoryBackButton fallbackHref={locale === "en" ? "/work/" : `/${locale}/work/`} fallbackLabel="Go back" />
         <span className="text-sm text-gray-1000">{copy.eyebrow}</span>
       </header>
+      <p className="mb-10 font-serif text-xl italic text-gray-1100">Building intelligence. Staying human.</p>
 
-      <section aria-labelledby="to-minds-title" className="mb-16 sm:mb-24">
-        <h1 id="to-minds-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+      <section aria-labelledby="tominds-title" className="mb-16 sm:mb-24">
+        <h1 id="tominds-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
           {copy.h1}
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">{copy.lead}</p>
@@ -29,8 +44,8 @@ export function ToMindsPage({ locale }: { locale: Locale }) {
       </section>
 
       {copy.sections.map((section, index) => (
-        <section key={section.heading} aria-labelledby={`to-minds-section-${index}`} className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
-          <h2 id={`to-minds-section-${index}`} className="mb-4 font-serif text-2xl font-medium">{section.heading}</h2>
+        <section key={section.heading} aria-labelledby={`tominds-section-${index}`} className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
+          <h2 id={`tominds-section-${index}`} className="mb-4 font-serif text-2xl font-medium">{section.heading}</h2>
           <div className="space-y-4 text-text-paragraph">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph} className="m-0">{paragraph}</p>

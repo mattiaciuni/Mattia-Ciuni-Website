@@ -1,6 +1,6 @@
-# About Mattia Ciuni | Building To Minds | Mattia Ciuni
+# About — Founder & CEO of ToMinds | Mattia Ciuni
 
-> Mattia Ciuni is an Italian founder building To Minds, an Intelligence Network exploring the Human Intelligence Economy. Earlier work includes Celeste.
+> Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/about
 - Type: Page

@@ -144,7 +144,7 @@ function New-HomeCard($outPath) {
   $subFont   = New-Object System.Drawing.Font("Segoe UI", 40)
   $smallFont = New-Object System.Drawing.Font("Segoe UI", 28)
   $g.DrawString("Mattia Ciuni", $titleFont, [System.Drawing.SolidBrush]::new($Ink), 76, 180)
-  $g.DrawString("Building To Minds", $subFont, [System.Drawing.SolidBrush]::new($Ink60), 80, 330)
+  $g.DrawString("Founder & CEO of ToMinds", $subFont, [System.Drawing.SolidBrush]::new($Ink60), 80, 330)
   $g.DrawString("An Intelligence Network in development", $smallFont, [System.Drawing.SolidBrush]::new($Ink40), 80, 440)
   Save-Og $bmp $g $outPath
 }

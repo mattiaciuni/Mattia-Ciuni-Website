@@ -3,13 +3,13 @@ import { withSiteSettings } from "./cms-settings";
 import { identity } from "./identity";
 
 const siteDefaults = {
+  // Current brand: ToMinds (one word, capital T and M).
   name: "Mattia Ciuni",
-  // Current public role. "Founder building To Minds" is a role statement the
-  // founder approved for staging; no legal title (Founder/CEO) is claimed until
-  // it is separately verified.
+  // Definitive founder-approved identity.
   role: identity.role,
+  tagline: identity.tagline,
   currentProject: identity.currentProject,
-  currentProjectPath: "/work/to-minds/",
+  currentProjectPath: "/work/tominds/",
   archivePath: "/work/archive/",
   // Archived earlier company: kept for preserved articles, job feeds and the
   // archive pages. It is never presented as the current company.
