@@ -1,6 +1,4 @@
-import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
-import { LinkedinIcon } from "@/components/ui/linkedin";
-import { MailCheckIcon } from "@/components/ui/mail-check";
+import { ArrowUpRightIcon, LinkedinIcon, MailCheckIcon } from "@/components/ui/static-icons";
 
 export function GhassenLinks() {
   return (

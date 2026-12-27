@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { LinkIcon } from "@/components/ui/static-icons";
 import { Check } from "./icons";
-import { LinkIcon } from "@/components/ui/link";
 import { copyText } from "@/lib/copy";
 import { track } from "@/lib/analytics";
 

@@ -1,6 +1,6 @@
 # Mattia Ciuni — personal website
 
-Minimal developer site (stile jakub.kr), tema chiaro fisso `#FCFCFC`, colonna 692px, font Inter + Instrument Serif (self-hosted via `next/font`). **Next.js 16 App Router (Turbopack) + React 19** con **static export** → deploy su **Cloudflare Pages** (progetto collegato a GitHub, cartella `out/`, più una Pages Function per la negoziazione markdown: `functions/_middleware.ts`). Librerie aggiuntive: `motion` (runtime delle icone animate) + `@animateicons/react` + Tailwind in build.
+Minimal developer site (stile jakub.kr), tema chiaro fisso `#FCFCFC`, colonna 692px, font Inter + Instrument Serif (self-hosted via `next/font`). **Next.js 16 App Router (Turbopack) + React 19** con **static export** → deploy su **Cloudflare Pages** (progetto collegato a GitHub, cartella `out/`, più una Pages Function per la negoziazione markdown: `functions/_middleware.ts`). Icone inline in SVG e CSS nativo, Tailwind in build.
 
 ## Documentazione
 
@@ -25,8 +25,7 @@ Tre file, e sono il contratto del sito — non si scrive un articolo senza il se
 - `components/NowSection.tsx` (client) — sezione "Now" della home con riga discreta "Last updated: <mese anno>" che si aggiorna da sola a ogni visita (data corrente client-side)
 - `components/MilanClock.tsx` (client) — orario in tempo reale Milan (timezone `Europe/Rome`, aggiornato ogni secondo), in cima alla bio della home (accetta `className`) con icone globe+clock
 - `components/icons.tsx` — icone SVG geometriche fatte a mano (mark, arrow-up-left, chevron, chain-link, check); `components/CopyPostLink.tsx` (client) — bottone circolare copia-link articolo
-- `components/ui/*.tsx` — icone animate **stile @animateicons/react** (twitter, mail-check, linkedin, github, crunchbase, arrow-up-left, arrow-up-right, link, copy, clock, globe), componenti locali con il template del pacchetto `@animateicons/react`, root sempre `<span>` (HTML valido inline dentro `<a>`/`<p>`), usate per email/social/feed/back-home/link-ancora/copia/clock. Richiedono `motion` e `cn` in `lib/utils.ts`. Nota: `crunchbase` è un fill-icon (silhouette Simple Icons, path ufficiale) mentre le altre sono stroke
-- `components.json` — config shadcn minima (nessuna registry icone: si usa il template `@animateicons/react` copiato in `components/ui/`)
+- `components/ui/static-icons.tsx` — icone SVG inline, server component senza runtime client; l’animazione hover è in CSS (`app/globals.css`).
 - `lib/slug.ts` — `slugify` condivisa: unica fonte degli anchor di sezione (heading + TOC)
 - `lib/posts.ts` — **unico file dove scrivere articoli** (niente MDX, niente dipendenze). Campo `category` mostrato come tag; `*testo*` renderizzato come `em` in Instrument Serif
 - `lib/notes.ts` — **unico file dove scrivere le note** (niente MDX): `slug`, `title`, `description`, `date`, `keywords`, `content` (paragrafi + h2 con `*em*`)
@@ -214,7 +213,7 @@ Pubblicati perché **descrivono solo quello che esiste**: `/auth.md` (cosa serve
 
 ## Note SEO/performance
 
-- Font: solo **Inter + Instrument Serif** in tutto il progetto (stack `font-sans`/`font-serif`), entrambi **self-hosted** con `next/font`. La sezione globale **Sundays** usa una sola form client-side, con form inline su desktop e stacked su mobile, senza dipendenze esterne. Il serif arrivava da `fonts.googleapis.com` con un `<link rel="stylesheet">` nella `<head>`: una richiesta che **blocca il rendering** verso un altro dominio (~200ms prima di disegnare il testo), due `preconnect` e ~249KB di woff2 da `fonts.gstatic.com`. Ora è servito dallo stesso host della pagina: verificato in browser, **zero richieste a domini terzi** e `document.fonts.check('16px "Instrument Serif"')` vero. JS client: click-to-copy + icone animate (`motion`, con `LazyMotion`/`domMin`: solo le feature che servono). Zero immagini decorative, e l'unica immagine vera (l'avatar) è 0,8KB.
+- Font: solo **Inter + Instrument Serif** in tutto il progetto (stack `font-sans`/`font-serif`), entrambi **self-hosted** con `next/font`. La sezione globale **Sundays** usa una sola form client-side, con form inline su desktop e stacked su mobile, senza dipendenze esterne. Il serif arrivava da `fonts.googleapis.com` con un `<link rel="stylesheet">` nella `<head>`: una richiesta che **blocca il rendering** verso un altro dominio (~200ms prima di disegnare il testo), due `preconnect` e ~249KB di woff2 da `fonts.gstatic.com`. Ora è servito dallo stesso host della pagina: verificato in browser, **zero richieste a domini terzi** e `document.fonts.check('16px "Instrument Serif"')` vero. JS client: click-to-copy e piccoli componenti interattivi; le icone sono SVG statici con hover in CSS. Zero immagini decorative, e l'unica immagine vera (l'avatar) è 0,8KB.
 - `browserslist` in `package.json` dichiara il target (**chrome/edge/firefox 111, safari 16.4**): è il motivo per cui il codice del progetto non viene retro-compilato oltre il necessario. Il blocco di polyfill che resta in `_next/` è dentro guardie `||` (si neutra su un browser moderno) e il chunk `nomodule` da 110KB non viene **nemmeno scaricato** dai browser attuali.
 - `rel="me"` sui social per verifica identità; canonical + OG `article:*` su ogni post; `theme-color` #FCFCFC.
 
@@ -226,5 +225,4 @@ Pubblicati perché **descrivono solo quello che esiste**: `/auth.md` (cosa serve
 - `output: "export"` richiede `export const dynamic = "force-static"` su `robots.ts`, `sitemap.ts`, `manifest.ts`, `feed.xml/route.ts`.
 - `trailingSlash: true` (in `next.config.mjs`): le pagine escono come `out/<path>/index.html`, che è la forma che Pages serve senza reindirizzare. Con i file `.html` Pages risponde 200 su `/thoughts/<slug>` e fa **308** su `/thoughts/<slug>/`, cioè l'opposto di ogni canonical del sito — misurato con `wrangler pages dev`, non dedotto.
 - Build Turbopack: la CSS finisce in `_next/static/chunks/*.css` (non più `_next/static/css/`) → `scripts/verify.js` scansiona ricorsivamente `_next/static` per `.css`/`.js`.
-- icone animate: nei file `components/ui/*` la root del template `@animateicons/react` è `m.div` → convertita in `m.span` (HTML valido inline dentro `<a>`/`<p>`, evita hydration mismatch); tipi dell'evento importati come `MouseEvent` da react (niente `React.` globale, niente `any`).
 - `next dev` rigenera `AGENTS.md`/`CLAUDE.md` (agent rules) a ogni avvio; disabilita con `agentRules: false` in `next.config.mjs`.

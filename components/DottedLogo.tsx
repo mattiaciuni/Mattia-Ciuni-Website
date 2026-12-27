@@ -74,7 +74,7 @@ export function DottedLogo({ className = "" }: { className?: string }) {
       canvas.dataset.drawn = "true";
       (canvas as HTMLCanvasElement & { __cleanup?: () => void }).__cleanup = () => observer.disconnect();
     };
-    image.src = "/logo.svg";
+    image.src = "/logo-mask.png";
 
     return () => {
       cancelled = true;

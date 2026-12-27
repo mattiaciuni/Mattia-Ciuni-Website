@@ -6,17 +6,8 @@ import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 import { ChevronRight } from "@/components/icons";
-import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
-import { CrunchbaseIcon } from "@/components/ui/crunchbase";
-import { GithubIcon } from "@/components/ui/github";
-import { GlobeIcon } from "@/components/ui/globe";
-import { InstagramIcon } from "@/components/ui/instagram";
-import { LinkIcon } from "@/components/ui/link";
 import { NewsletterSection } from "@/components/NewsletterSection";
-import { SpotifyIcon, YoutubeIcon } from "@/components/ui/static-icons";
-import { LinkedinIcon } from "@/components/ui/linkedin";
-import { MailCheckIcon } from "@/components/ui/mail-check";
-import { TwitterIcon } from "@/components/ui/twitter";
+import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon, CrunchbaseIcon, GithubIcon, GlobeIcon, InstagramIcon, LinkIcon, LinkedinIcon, MailCheckIcon, TwitterIcon } from "@/components/ui/static-icons";
 
 // Una pagina per i link in bio: la si apre da un telefono, dopo un profilo
 // social, quindi sta da sola, non ha breadcrumb e non ha un indice da leggere.

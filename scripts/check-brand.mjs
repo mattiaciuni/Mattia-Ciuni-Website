@@ -276,6 +276,10 @@ for (const file of trackedFiles()) {
     derivedSkipped += 1;
     continue;
   }
+  if (!existsSync(file)) {
+    skipped += 1;
+    continue;
+  }
   let text;
   try {
     text = readText(file);

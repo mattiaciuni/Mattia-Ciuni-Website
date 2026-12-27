@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClockIcon, GlobeIcon, WalletIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
@@ -7,9 +8,6 @@ import { careerMeta, inlineCareerText } from "@/lib/careers/format";
 import { site } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 import { careersUi } from "@/lib/careers/ui";
-import { ClockIcon } from "@/components/ui/clock";
-import { GlobeIcon } from "@/components/ui/globe";
-import { WalletIcon } from "@/components/ui/wallet";
 import SectionCopyLink from "@/components/SectionCopyLink";
 import TableOfContents, { MobileTableOfContents, type TocItem } from "@/components/TableOfContents";
 import { slugify } from "@/lib/slug";

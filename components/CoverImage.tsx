@@ -2,7 +2,7 @@ import Image from "next/image";
 
 /**
  * L'immagine che sta in pagina sopra il titolo: la copertina dell'articolo
- * (`cover.png`, la stessa card social ma **senza il logo** e col testo centrato),
+ * (`cover-800.webp`, la stessa card social ma **senza il logo** e col testo centrato),
  * dentro il riquadro delle anteprime — angoli tondi, bordo sottile, ombra leggera.
  *
  * `p-1` è il padding di 4px del riquadro: 4px fra il bordo esterno e l'immagine.
@@ -17,8 +17,8 @@ export function CoverImage({ src }: { src: string }) {
           <Image
             src={src}
             alt=""
-            width={1200}
-            height={630}
+            width={800}
+            height={420}
             priority
             className="block h-auto w-full max-w-full select-none"
           />

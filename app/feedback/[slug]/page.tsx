@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { GithubIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
-import { GithubIcon } from "@/components/ui/github";
 import { InlineText } from "@/components/RichText";
 import SectionCopyLink from "@/components/SectionCopyLink";
 import { site } from "@/lib/site";

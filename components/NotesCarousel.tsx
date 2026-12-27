@@ -99,7 +99,7 @@ export function NotesCarousel({ notes }: { notes: Pick<Note, "slug" | "title" | 
             <Link href={`/notes/${note.slug}/`} className="group block">
               <div className="overflow-hidden rounded-lg border border-gray-300 bg-preview-bg">
                 <Image
-                  src={`/notes/${note.slug}/cover-small.png`}
+                  src={`/notes/${note.slug}/cover-small.webp`}
                   alt=""
                   width={504}
                   height={265}

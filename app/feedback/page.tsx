@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { GithubIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
-import { GithubIcon } from "@/components/ui/github";
 import { site } from "@/lib/site";
 import { feedback } from "@/lib/feedback";
 import { socialImages } from "@/lib/social";

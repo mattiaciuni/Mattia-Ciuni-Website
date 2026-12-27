@@ -1,8 +1,8 @@
 "use client";
 
 import { site } from "@/lib/site";
+import { MailCheckIcon } from "@/components/ui/static-icons";
 import { track } from "@/lib/analytics";
-import { MailCheckIcon } from "@/components/ui/mail-check";
 
 export default function CopyEmail() {
   return (

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ForAICard } from "@/components/ForAICard";
-import { ArrowUpRightIcon } from "@/components/ui/arrow-up-right";
-import { SpotifyIcon, YoutubeIcon } from "@/components/ui/static-icons";
+import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon } from "@/components/ui/static-icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AmbientToggle } from "@/components/AmbientToggle";

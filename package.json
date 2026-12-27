@@ -40,20 +40,16 @@
     "test:careers": "tsx scripts/test-careers.mjs",
     "test:job-feeds": "tsx scripts/test-job-feeds.mjs",
     "test:visual": "playwright test",
-    "gen:visuals": "tsx scripts/generate-visuals.mts",
+    "gen:visuals": "tsx scripts/generate-visuals.mts && node scripts/optimize-images.mjs",
     "check:dots": "node scripts/check-dots-engineering.mjs",
     "test:cms": "tsx scripts/test-cms.mjs",
     "test:media": "tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs",
     "test:admin-actions": "tsx scripts/test-admin-actions.mjs",
-    "test:admin-panel": "node scripts/check-heading-sizes.mjs && tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs && tsx scripts/test-admin-actions.mjs"
+    "test:admin-panel": "node scripts/check-heading-sizes.mjs && tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs && tsx scripts/test-admin-actions.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
-    "@animateicons/react": "^0.5.0",
-    "@types/qrcode": "^1.5.6",
     "d3-geo": "^3.1.1",
-    "flag-icons": "^7.5.0",
-    "lenis": "^1.3.26",
-    "motion": "^13.4.0",
     "next": "^16.3.5",
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
@@ -76,6 +72,7 @@
     "postcss": "8.4.38",
     "tailwindcss": "3.4.4",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/qrcode": "^1.5.6"
   }
 }

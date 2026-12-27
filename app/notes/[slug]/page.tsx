@@ -186,7 +186,7 @@ export default async function Note({
         {toc.length > 0 ? <TableOfContents items={toc} /> : null}
         <MobileTableOfContents items={toc} />
         <div data-article-content className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
-          <CoverImage src={`/notes/${note.slug}/cover.png`} />
+          <CoverImage src={`/notes/${note.slug}/cover-800.webp`} />
           <h1
             className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
           >
@@ -200,7 +200,7 @@ export default async function Note({
                   <figure className="my-10 w-full min-w-0 max-w-full">
                     <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
                       <div className="overflow-hidden rounded-xl border border-gray-400 bg-preview-bg">
-                        <Image src={`/notes/${note.slug}/illustration.png`} alt={`Generative square-dot illustration inspired by ${note.title}`} width={1600} height={900} loading="lazy" className="block h-auto w-full max-w-full select-none" />
+                        <Image src={`/notes/${note.slug}/illustration-800.webp`} alt={`Generative square-dot illustration inspired by ${note.title}`} width={800} height={450} loading="lazy" className="block h-auto w-full max-w-full select-none" />
                       </div>
                     </div>
                   </figure>

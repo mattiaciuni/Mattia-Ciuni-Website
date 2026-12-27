@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MailCheckIcon } from "@/components/ui/static-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -10,7 +11,6 @@ import { RelatedList } from "@/components/RelatedList";
 import { InlineText } from "@/components/RichText";
 import { ChevronRight } from "@/components/icons";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
-import { MailCheckIcon } from "@/components/ui/mail-check";
 import { AudioPlayer } from "@/components/MediaPlayers";
 import SectionCopyLink from "@/components/SectionCopyLink";
 import TableOfContents, {
@@ -135,7 +135,7 @@ function BlockFlow({ blocks, illustration }: { blocks: Block[]; illustration?: {
               <figure className="my-10 w-full min-w-0 max-w-full">
                 <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
                   <div className="overflow-hidden rounded-xl border border-gray-400 bg-preview-bg">
-                    <Image src={illustration.src} alt={illustration.alt} width={1600} height={900} loading="lazy" className="block h-auto w-full max-w-full select-none" />
+                    <Image src={illustration.src} alt={illustration.alt} width={800} height={450} loading="lazy" className="block h-auto w-full max-w-full select-none" />
                   </div>
                 </div>
               </figure>
@@ -254,14 +254,14 @@ export default async function BlogPost({
         {toc.length > 0 ? <TableOfContents items={toc} locale={locale} /> : null}
         <MobileTableOfContents items={toc} locale={locale} />
         <div data-article-content className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
-          <CoverImage src={`/thoughts/${post.slug}/cover.png`} />
+          <CoverImage src={`/thoughts/${post.slug}/cover-800.webp`} />
           <h1
             id={post.slug}
             className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
           >
             {post.title}
           </h1>
-          <BlockFlow blocks={post.content} illustration={{ src: `/thoughts/${post.slug}/illustration.png`, alt: `Generative square-dot illustration inspired by ${post.title}` }} />
+          <BlockFlow blocks={post.content} illustration={{ src: `/thoughts/${post.slug}/illustration-800.webp`, alt: `Generative square-dot illustration inspired by ${post.title}` }} />
           {post.slug === "finding-ghassen-the-co-founder-question-answered-in-three-weeks" ? <GhassenLinks /> : null}
                     <p className="mt-12 w-full text-text-paragraph">
             I&apos;m the Founder &amp; CEO of{" "}

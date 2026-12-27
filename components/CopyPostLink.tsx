@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CopyIcon } from "@/components/ui/static-icons";
 import { Check } from "./icons";
-import { CopyIcon } from "@/components/ui/copy";
 import { track } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import { articleUi } from "@/lib/article-ui";

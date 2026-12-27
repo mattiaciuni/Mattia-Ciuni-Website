@@ -319,7 +319,46 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
   }
 }
 
+/* Hover motion for the inline UI icons. At rest every icon is the same SVG. */
+[data-icon] {
+  transition: transform 0.22s ease;
+}
+@media (hover: hover) {
+  a:hover > [data-icon],
+  button:hover > [data-icon],
+  [data-icon]:hover {
+    transform: translateY(-1px);
+  }
+  a:hover > [data-icon="arrow-up-right"],
+  [data-icon="arrow-up-right"]:hover {
+    transform: translate(2px, -2px);
+  }
+  a:hover > [data-icon="arrow-up-left"],
+  [data-icon="arrow-up-left"]:hover {
+    transform: translate(-2px, -2px);
+  }
+  a:hover > [data-icon="copy"],
+  button:hover > [data-icon="copy"],
+  [data-icon="copy"]:hover {
+    transform: translate(-2px, -2px) rotate(-8deg);
+  }
+  a:hover > [data-icon="globe"],
+  [data-icon="globe"]:hover {
+    transform: rotate(12deg);
+  }
+  a:hover > [data-icon="clock"],
+  [data-icon="clock"]:hover {
+    transform: rotate(-10deg);
+  }
+  [data-icon="link"]:hover,
+  a:hover > [data-icon="link"] {
+    transform: rotate(-12deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  [data-icon] {
+    transition: none;
+  }
   html {
     scroll-behavior: auto;
   }
@@ -457,17 +496,3 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
   }
 }
 
-/* Lenis: smooth scroll globale */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
