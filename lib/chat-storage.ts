@@ -4,7 +4,11 @@ const DB_NAME = "tominds-site";
 const STORE = "chat";
 const LS_KEY = "mattia-ciuni-ai-chat";
 
-export type ChatMessage = { role: "user" | "assistant"; text: string; sources?: { title: string; url: string }[] };
+export type ChatMessage = {
+  role: "user" | "assistant";
+  text: string;
+  sources?: { title: string; url: string; passage?: string }[];
+};
 
 function openDb(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {

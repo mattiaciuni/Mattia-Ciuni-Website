@@ -524,3 +524,18 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
   text-decoration-color: #398ED5;
   text-underline-offset: 3px;
 }
+
+@keyframes mind-underline {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe\:animate-\[mind-underline_320ms_ease-out_1\] {
+    animation: none;
+  }
+}
