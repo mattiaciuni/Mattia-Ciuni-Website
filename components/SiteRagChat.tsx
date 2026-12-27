@@ -1,28 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
+import { bm25Retrieve, loadKnowledgeIndex, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
+import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
+import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-stt";
 
 type Source = { title: string; url: string };
 type ChatMessage = import("@/lib/chat-storage").ChatMessage;
-
 type View = "profile" | "chat" | "call";
-
-const promptsByPath: Record<string, string[]> = {
-  "/": ["Who is Mattia Ciuni?", "What is ToMinds?", "Show me the latest Notes"],
-  "/thoughts/": ["What is Mattia building?", "Show me the latest Thought"],
-  "/notes/": ["What are the Notes about?", "Show me the latest Note"],
-  "/feedback/": ["What is the Feedback series?", "How do I send feedback?", "Show me the latest exchange"],
-};
-
-function initialPrompts(path: string) {
-  if (promptsByPath[path]) return promptsByPath[path];
-  if (path.startsWith("/thoughts/")) return ["Summarize this Thought", "Show me related Thoughts"];
-  if (path.startsWith("/notes/")) return ["Summarize this Note", "Show me related Notes"];
-  if (path.startsWith("/feedback/")) return ["What changed thanks to this feedback?", "Show me the Feedback index"];
-  return ["Who is Mattia Ciuni?", "What is ToMinds?"];
-}
 
 const TOPICS = [
   "ToMinds",
@@ -35,25 +22,69 @@ const TOPICS = [
   "Open source",
 ];
 
+function initialPrompts(path: string) {
+  if (path.startsWith("/thoughts/")) return ["Summarize this Thought", "Show me related Thoughts"];
+  if (path.startsWith("/notes/")) return ["Summarize this Note", "Show me related Notes"];
+  if (path.startsWith("/feedback/")) return ["What changed thanks to this feedback?", "Show me the Feedback index"];
+  return ["Who is Mattia Ciuni?", "What is ToMinds?", "Show me the latest Notes"];
+}
+
+function formatTime(s: number) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2, "0")}`;
+}
+
+function capabilities() {
+  return {
+    webgpu: typeof (navigator as any).gpu !== "undefined",
+    wasm: typeof WebAssembly !== "undefined",
+    speechSynthesis: typeof window !== "undefined" && "speechSynthesis" in window,
+    mediaRecorder: typeof MediaRecorder !== "undefined",
+    indexedDB: typeof indexedDB !== "undefined",
+  };
+}
+
 export function SiteRagChat() {
   const [view, setView] = useState<View>("profile");
   const [expanded, setExpanded] = useState(false);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [typingIndex, setTypingIndex] = useState<number | null>(null);
   const [path, setPath] = useState("/");
   const [recording, setRecording] = useState(false);
   const [callActive, setCallActive] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const [transcript, setTranscript] = useState("");
+  const [knowledge, setKnowledge] = useState<RagEntry[]>([]);
+  const [knowledgeLoaded, setKnowledgeLoaded] = useState(false);
+  const [llmStatus, setLlmStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [llmProgress, setLlmProgress] = useState(0);
+  const [llmError, setLlmError] = useState("");
+  const [sttStatus, setSttStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [sttProgress, setSttProgress] = useState(0);
+  const [consentLLM, setConsentLLM] = useState(false);
+  const [consentSTT, setConsentSTT] = useState(false);
+  const [attachmentText, setAttachmentText] = useState("");
+  const [attachmentName, setAttachmentName] = useState("");
+  const [streamingText, setStreamingText] = useState("");
+  const [muted, setMuted] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const callTimerRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+  const caps = useMemo(() => capabilities(), []);
 
+  // Load knowledge index on mount
   useEffect(() => {
     setPath(window.location.pathname.replace(/\/$/, "") || "/");
     void loadChatMessages().then((saved) => { if (saved.length) setMessages(saved); });
+    loadKnowledgeIndex()
+      .then((entries) => { setKnowledge(entries); setKnowledgeLoaded(true); })
+      .catch(() => setKnowledgeLoaded(false));
   }, []);
 
   useEffect(() => {
@@ -69,68 +100,145 @@ export function SiteRagChat() {
 
   const prompts = useMemo(() => initialPrompts(path), [path]);
 
-  async function ask(value: string) {
+  async function ask(value: string, attachment?: string) {
     const trimmed = value.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed && !attachment) return;
+    const fullQuestion = attachment ? `${trimmed}\n\n[Attached document: ${attachmentName}]\n${attachment}` : trimmed;
     setQuestion("");
-    setMessages((current) => [...current, { role: "user", text: trimmed }]);
+    setMessages((current) => [...current, { role: "user", text: trimmed || "(attachment)" }]);
     setBusy(true);
+    setStreamingText("");
+    abortRef.current = new AbortController();
+
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed, path }),
-      });
-      const data = (await response.json()) as { answer?: string; sources?: Source[]; navigateTo?: string | null };
-      if (!response.ok) throw new Error(data.answer || "The site guide is unavailable right now.");
-      const answer = data.answer || "I could not find that in the site's published content.";
-      setMessages((current) => [...current, { role: "assistant", text: answer, sources: data.sources }]);
-      setTypingIndex(messages.length + 1);
-      if (data.navigateTo) {
-        window.setTimeout(() => {
-          if (data.navigateTo?.startsWith("/")) window.location.assign(data.navigateTo);
-        }, 250);
+      // Local retrieval
+      const sources = bm25Retrieve(knowledge, fullQuestion, 4);
+      const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
+
+      if (!isLLMLoaded() || !consentLLM) {
+        // Extractive answer (no LLM)
+        const answer = extractiveAnswer(fullQuestion, sources);
+        setMessages((current) => [...current, { role: "assistant", text: answer, sources: sourceList }]);
+        setBusy(false);
+        return;
       }
+
+      // LLM generation with RAG context
+      const context = sources.map((s, i) => `SOURCE ${i + 1}\nTITLE: ${s.title}\nURL: ${s.url}\nCONTENT: ${s.content.slice(0, 500)}`).join("\n\n");
+      const system = `You are the private site guide for Mattia Ciuni's personal website. Answer only from the provided sources. Be concise, warm, and cite sources. If the sources do not answer, say so.`;
+      const prompt = `${system}\n\nQUESTION: ${trimmed}\n\nSITE SOURCES:\n${context || "No matching source."}\n\nANSWER:`;
+
+      let accumulated = "";
+      const answer = await generateText(prompt, (token) => {
+        accumulated = token;
+        setStreamingText(token);
+      }, abortRef.current.signal);
+      const finalAnswer = answer || accumulated || extractiveAnswer(fullQuestion, sources);
+      setMessages((current) => [...current, { role: "assistant", text: finalAnswer, sources: sourceList }]);
+      setStreamingText("");
     } catch (error) {
-      setMessages((current) => [...current, { role: "assistant", text: error instanceof Error ? error.message : "Something went wrong. Try again." }]);
+      if (error instanceof Error && error.message === "aborted") {
+        setMessages((current) => [...current, { role: "assistant", text: "Stopped." }]);
+      } else {
+        const sources = bm25Retrieve(knowledge, fullQuestion, 4);
+        const answer = extractiveAnswer(fullQuestion, sources);
+        setMessages((current) => [...current, { role: "assistant", text: answer, sources: sources.map((s) => ({ title: s.title, url: s.url })) }]);
+      }
+      setStreamingText("");
     } finally {
       setBusy(false);
+      abortRef.current = null;
     }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void ask(question);
+    void ask(question, attachmentText || undefined);
   }
 
   function clearConversation() {
     setMessages([]);
-    setTypingIndex(null);
     void clearChatMessages();
   }
 
+  function stopGeneration() {
+    abortRef.current?.abort();
+  }
+
+  // Capability detection + consent
+  async function enableLLM() {
+    setConsentLLM(true);
+    setLlmStatus("loading");
+    setLlmProgress(0);
+    const ok = await loadLLM((pct, status) => {
+      setLlmProgress(pct);
+      if (status.startsWith("error")) setLlmError(status);
+    });
+    setLlmStatus(ok ? "ready" : "error");
+  }
+
+  async function enableSTT() {
+    setConsentSTT(true);
+    setSttStatus("loading");
+    setSttProgress(0);
+    const ok = await loadSTT((pct) => setSttProgress(pct));
+    setSttStatus(ok ? "ready" : "error");
+  }
+
+  // Voice recording
   function startRecording() {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { alert("Speech recognition not supported in this browser."); return; }
-    const rec = new SR();
-    rec.lang = "en-US";
-    rec.interimResults = true;
-    rec.onresult = (e: any) => {
-      let t = "";
-      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      setQuestion(t);
-    };
-    rec.onend = () => setRecording(false);
-    recognitionRef.current = rec;
-    rec.start();
-    setRecording(true);
+    if (!caps.mediaRecorder) { alert("Recording not supported."); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      const mr = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        if (isSTTLoaded()) {
+          const text = await transcribeAudio(blob);
+          setQuestion(text);
+        } else {
+          // Fallback: just show that recording happened
+          setQuestion("(voice recorded; enable local STT for transcription)");
+        }
+        setRecording(false);
+      };
+      mediaRecorderRef.current = mr;
+      mr.start();
+      setRecording(true);
+    }).catch(() => {
+      alert("Microphone access denied.");
+    });
   }
 
   function stopRecording() {
-    recognitionRef.current?.stop();
-    setRecording(false);
+    mediaRecorderRef.current?.stop();
   }
 
+  // Attachment handling
+  function handleAttachment(file: File) {
+    if (file.size > 2 * 1024 * 1024) { alert("File too large (max 2MB)."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      setAttachmentText(text.slice(0, 50000));
+      setAttachmentName(file.name);
+    };
+    if (file.type === "application/pdf") {
+      // PDF not supported without pdf.js; disable gracefully
+      alert("PDF support requires additional library. Supported: TXT, MD, CSV, JSON.");
+      return;
+    }
+    reader.readAsText(file);
+  }
+
+  function clearAttachment() {
+    setAttachmentText("");
+    setAttachmentName("");
+  }
+
+  // Call controls
   function startCall() {
     setCallActive(true);
     setCallSeconds(0);
@@ -140,35 +248,64 @@ export function SiteRagChat() {
   function endCall() {
     setCallActive(false);
     if (callTimerRef.current) window.clearInterval(callTimerRef.current);
+    // cleanup mic if any
   }
 
-  function formatTime(s: number) {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${m}:${sec.toString().padStart(2, "0")}`;
+  function speakText(text: string) {
+    if (!caps.speechSynthesis || muted) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    window.speechSynthesis.speak(u);
+  }
+
+  // Tools
+  function tryTool(q: string): string | null {
+    // Calculator
+    const calcMatch = q.match(/calculate\s+(.+)/i) || q.match(/what is\s+([\d\s+\-*/().]+)/i);
+    if (calcMatch) {
+      try {
+        const expr = calcMatch[1].replace(/[^0-9+\-*/().\s]/g, "");
+        // eslint-disable-next-line no-eval
+        const result = Function(`"use strict"; return (${expr})`)();
+        return `Result: ${result}`;
+      } catch {}
+    }
+    // Navigation
+    if (/\b(go to|open|show)\s+(thoughts|notes|feedback|home)/i.test(q)) {
+      const m = q.match(/\b(thoughts|notes|feedback|home)\b/i);
+      if (m) {
+        const map: Record<string, string> = { thoughts: "/thoughts/", notes: "/notes/", feedback: "/feedback/", home: "/" };
+        const url = map[m[1].toLowerCase()];
+        if (url) { window.location.assign(url); return `Navigating to ${url}`; }
+      }
+    }
+    return null;
   }
 
   if (path.startsWith("/admin")) return null;
 
-  // Collapsed composer
+  // ---- Collapsed ----
   if (!expanded) {
     return (
       <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
-        <form
-          onSubmit={submit}
-          className="flex items-center gap-2 rounded-full border border-gray-300 bg-preview-bg px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur"
-        >
-          <button type="button" aria-label="Attach file" className="flex h-8 w-8 items-center justify-center rounded-full text-gray-1000 hover:text-gray-1200">
+        <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-gray-300 bg-preview-bg px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
+          <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-1000 hover:text-gray-1200">
+            <input type="file" className="hidden" accept=".txt,.md,.csv,.json" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
-          </button>
+          </label>
           <input
             ref={inputRef}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask Mattia Ciuni anything..."
-            className="min-w-[200px] max-w-[320px] bg-transparent text-sm outline-none placeholder:text-gray-1000/60 sm:min-w-[280px]"
+            className="min-w-[180px] max-w-[300px] bg-transparent text-sm outline-none placeholder:text-gray-1000/60 sm:min-w-[260px]"
             disabled={busy}
           />
+          {attachmentName && (
+            <button type="button" onClick={clearAttachment} className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] text-gray-1000">
+              {attachmentName} ×
+            </button>
+          )}
           <button
             type="button"
             onClick={recording ? stopRecording : startRecording}
@@ -177,27 +314,25 @@ export function SiteRagChat() {
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="23" /><line x1="8" y1="23" x2="16" y2="23" /></svg>
           </button>
-          {question.trim() ? (
-            <button type="submit" disabled={busy} aria-label="Send" className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-1200 text-gray-background transition-opacity disabled:opacity-25">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
+          {question.trim() || attachmentText ? (
+            <button type="submit" disabled={busy} aria-label="Send" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#398ED5] text-white transition-opacity disabled:opacity-25">
+              {busy ? "■" : "↑"}
             </button>
           ) : (
-            <button type="button" onClick={() => setExpanded(true)} aria-label="Voice call" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#398ED5] text-white transition-opacity hover:opacity-80">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+            <button type="button" onClick={() => setExpanded(true)} aria-label="Open Mind" className="flex h-8 w-8 items-center justify-center rounded-full bg-[#398ED5] text-white transition-opacity hover:opacity-80">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
             </button>
           )}
-          <button type="button" onClick={() => setExpanded(true)} aria-label="Expand" className="ml-1 text-[10px] text-gray-1000/60">
-            ToMinds
-          </button>
+          <button type="button" onClick={() => setExpanded(true)} className="ml-1 text-[10px] text-gray-1000/60">ToMinds</button>
         </form>
       </div>
     );
   }
 
-  // Expanded widget
+  // ---- Expanded ----
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[min(420px,calc(100vw-2rem))]">
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-300 bg-preview-bg shadow-[0_18px_70px_rgba(0,0,0,0.18)]" style={{ height: "min(640px, calc(100dvh - 2rem))" }}>
+    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[min(440px,calc(100vw-2rem))]">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-300 bg-preview-bg shadow-[0_18px_70px_rgba(0,0,0,0.18)]" style={{ height: "min(680px, calc(100dvh - 2rem))" }}>
         <header className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-3">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-full bg-[#398ED5]" />
@@ -235,6 +370,44 @@ export function SiteRagChat() {
                   Building intelligence. Staying human. A personal context layer for the AI era.
                 </p>
               </div>
+
+              {/* LLM enable */}
+              <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs font-medium text-gray-1200">Local AI model</p>
+                <p className="mt-1 text-[11px] text-gray-1000">
+                  {llmStatus === "ready" ? "Ready. Runs on your device." :
+                   llmStatus === "loading" ? `Downloading... ${llmProgress}%` :
+                   llmStatus === "error" ? `Error: ${llmError}` :
+                   "Not loaded. Enable for generative answers."}
+                </p>
+                {llmStatus !== "ready" && llmStatus !== "loading" && (
+                  <button type="button" onClick={enableLLM} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">
+                    Enable local AI (~2GB download)
+                  </button>
+                )}
+                {llmStatus === "loading" && (
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+                    <div className="h-full bg-[#398ED5] transition-all" style={{ width: `${llmProgress}%` }} />
+                  </div>
+                )}
+              </div>
+
+              {/* STT enable */}
+              <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs font-medium text-gray-1200">Local speech recognition</p>
+                <p className="mt-1 text-[11px] text-gray-1000">
+                  {sttStatus === "ready" ? "Ready." :
+                   sttStatus === "loading" ? `Downloading... ${sttProgress}%` :
+                   sttStatus === "error" ? "Error loading." :
+                   "Not loaded."}
+                </p>
+                {sttStatus !== "ready" && sttStatus !== "loading" && (
+                  <button type="button" onClick={enableSTT} className="mt-2 rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">
+                    Enable (~75MB download)
+                  </button>
+                )}
+              </div>
+
               <div>
                 <p className="mb-2 text-xs uppercase tracking-wider text-gray-1000">Ask me about</p>
                 <div className="flex flex-wrap gap-2">
@@ -250,9 +423,33 @@ export function SiteRagChat() {
                   ))}
                 </div>
               </div>
+
               <div>
                 <p className="mb-2 text-xs uppercase tracking-wider text-gray-1000">Perspectives</p>
-                <p className="text-sm text-gray-1000">Select a topic above to start a conversation.</p>
+                <p className="text-sm text-gray-1000">Select a topic above to start a conversation grounded in published content.</p>
+              </div>
+
+              {/* Capabilities */}
+              <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs font-medium text-gray-1200">Device capabilities</p>
+                <ul className="mt-1 space-y-0.5 text-[11px] text-gray-1000">
+                  <li>WebGPU: {caps.webgpu ? "yes" : "no"}</li>
+                  <li>WASM: {caps.wasm ? "yes" : "no"}</li>
+                  <li>Speech synthesis: {caps.speechSynthesis ? "yes" : "no"}</li>
+                  <li>MediaRecorder: {caps.mediaRecorder ? "yes" : "no"}</li>
+                  <li>Knowledge loaded: {knowledgeLoaded ? `${knowledge.length} pages` : "no"}</li>
+                </ul>
+              </div>
+
+              {/* Memory controls */}
+              <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs font-medium text-gray-1200">Memory & data</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" onClick={clearConversation} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Clear conversations</button>
+                  <button type="button" onClick={() => { unloadLLM(); setLlmStatus("idle"); setConsentLLM(false); }} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Remove model</button>
+                  <button type="button" onClick={() => { unloadSTT(); setSttStatus("idle"); setConsentSTT(false); }} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Remove STT</button>
+                </div>
+                <p className="mt-2 text-[10px] text-gray-1000/80">All data stays on this device. No audio or conversations are uploaded.</p>
               </div>
             </div>
           )}
@@ -263,6 +460,11 @@ export function SiteRagChat() {
                 <div className="pt-6 text-center">
                   <p className="font-serif text-xl">What would you like to know?</p>
                   <p className="mx-auto mt-2 max-w-[280px] text-sm text-gray-1000">Ask about Mattia, ToMinds, the Thoughts, the Notes, or anything published here.</p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {prompts.map((p) => (
+                      <button key={p} type="button" onClick={() => void ask(p)} className="rounded-full border border-gray-300 px-3 py-1.5 text-xs text-gray-1000 hover:border-gray-1200 hover:text-gray-1200">{p}</button>
+                    ))}
+                  </div>
                 </div>
               )}
               {messages.map((message, index) => (
@@ -278,16 +480,32 @@ export function SiteRagChat() {
                         ))}
                       </div>
                     ) : null}
+                    {message.role === "assistant" && (
+                      <div className="mt-2 flex gap-2">
+                        <button type="button" onClick={() => { navigator.clipboard?.writeText(message.text); }} className="text-[10px] text-gray-1000 hover:text-gray-1200">Copy</button>
+                        <button type="button" onClick={() => speakText(message.text)} className="text-[10px] text-gray-1000 hover:text-gray-1200">Speak</button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
-              {busy && <div className="flex items-center gap-1 text-gray-1000" aria-label="Thinking"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:120ms]" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" /></div>}
+              {streamingText && (
+                <div className="flex justify-start">
+                  <div className="max-w-[94%] text-[15px] leading-relaxed text-gray-1200">{streamingText}<span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-gray-1200" /></div>
+                </div>
+              )}
+              {busy && !streamingText && <div className="flex items-center gap-1 text-gray-1000" aria-label="Thinking"><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:120ms]" /><span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" /></div>}
+              {busy && (
+                <div className="flex justify-center">
+                  <button type="button" onClick={stopGeneration} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Stop</button>
+                </div>
+              )}
             </div>
           )}
 
           {view === "call" && (
             <div className="flex flex-col items-center justify-center space-y-6 py-8">
-              <div className="h-24 w-24 rounded-full bg-[#398ED5]/20" />
+              <div className={`h-24 w-24 rounded-full ${callActive ? "animate-pulse bg-[#398ED5]/40" : "bg-[#398ED5]/20"}`} />
               <p className="font-serif text-2xl">{callActive ? formatTime(callSeconds) : "Ready to talk"}</p>
               <p className="text-sm text-gray-1000">AI representation of Mattia Ciuni</p>
               {transcript && <p className="max-w-[280px] text-center text-sm text-gray-1000">{transcript}</p>}
@@ -296,11 +514,18 @@ export function SiteRagChat() {
                   <button type="button" onClick={startCall} className="rounded-full bg-[#398ED5] px-6 py-2.5 text-sm text-white">Start call</button>
                 ) : (
                   <>
+                    <button type="button" onClick={() => setMuted(!muted)} className="rounded-full border border-gray-300 px-4 py-2.5 text-sm text-gray-1000">{muted ? "Unmute" : "Mute"}</button>
                     <button type="button" onClick={endCall} className="rounded-full bg-red-500 px-6 py-2.5 text-sm text-white">End call</button>
                   </>
                 )}
               </div>
-              <p className="text-xs text-gray-1000/80">Voice calls use browser speech APIs. No audio is uploaded.</p>
+              <p className="text-xs text-gray-1000/80">
+                {caps.speechSynthesis ? "TTS uses local browser voices." : "Speech synthesis not available."}
+                {" "}Voice calls use local processing where available.
+              </p>
+              {!caps.speechSynthesis && (
+                <p className="text-xs text-red-500">Speech synthesis unavailable on this device.</p>
+              )}
             </div>
           )}
         </div>
@@ -314,11 +539,11 @@ export function SiteRagChat() {
               className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-1000/60"
               disabled={busy}
             />
-            <button type="submit" disabled={busy || !question.trim()} aria-label="Send" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-1200 text-sm text-gray-background transition-opacity disabled:opacity-25">
+            <button type="submit" disabled={busy || (!question.trim() && !attachmentText)} aria-label="Send" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-1200 text-sm text-gray-background transition-opacity disabled:opacity-25">
               ↑
             </button>
           </form>
-          <p className="mt-2 text-center text-[10px] text-gray-1000/80">AI representation of Mattia Ciuni. Answers come from published content.</p>
+          <p className="mt-2 text-center text-[10px] text-gray-1000/80">AI representation of Mattia Ciuni. Answers from published content. Local processing.</p>
         </div>
       </div>
     </div>
