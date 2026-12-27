@@ -149,6 +149,7 @@ const historicalContent = new Set([
   "lib/notes.ts",
   "lib/feedback.ts",
   "lib/generated/cms-seed.ts",
+  "content/visual-specs/index.json",
 ]);
 const isHistoricalContent = (file) => historicalContent.has(file) || file.startsWith("content/cms/job/");
 

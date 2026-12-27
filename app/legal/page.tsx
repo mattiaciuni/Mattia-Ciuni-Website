@@ -49,6 +49,18 @@ const sections: LegalSection[] = [
           </Link>
           <span className="text-gray-1000"> · every value stored in your browser, listed by its real name</span>
         </li>
+        <li>
+          <Link href="/ai-transparency/" className="article-underline">
+            AI Transparency
+          </Link>
+          <span className="text-gray-1000"> · how AI is used on this site</span>
+        </li>
+        <li>
+          <Link href="/accessibility/" className="article-underline">
+            Accessibility
+          </Link>
+          <span className="text-gray-1000"> · accessibility information</span>
+        </li>
       </ul>
     ),
   },

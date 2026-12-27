@@ -115,6 +115,7 @@ export function SiteRagChat() {
             <div>
               <p className="font-serif text-xl leading-none">Ask Mattia Ciuni AI</p>
               <p className="mt-1 text-xs text-gray-1000">Only this site</p>
+              <p className="mt-1 text-[10px] leading-tight text-gray-1000/80">AI representation of Mattia Ciuni, based on his public knowledge and perspectives. Not Mattia himself.</p>
             </div>
             <div className="flex items-center gap-1">
               {messages.length > 0 && <button type="button" onClick={clearConversation} className="rounded-full px-2.5 py-1.5 text-xs text-gray-1000 transition-colors hover:text-gray-1200" aria-label="Start a new chat">New chat</button>}
@@ -127,6 +128,7 @@ export function SiteRagChat() {
               <div className="pt-8 text-center">
                 <p className="font-serif text-2xl">What would you like to know?</p>
                 <p className="mx-auto mt-2 max-w-[260px] text-sm leading-relaxed text-gray-1000">Ask about Mattia, ToMinds, the Thoughts, the Notes, the Feedback or anything else published here.</p>
+            <p className="mx-auto mt-3 max-w-[260px] text-[11px] leading-relaxed text-gray-1000/80">You are interacting with an AI representation of Mattia Ciuni, based on his public knowledge and perspectives. It is not Mattia personally responding.</p>
               </div>
             )}
             {messages.map((message, index) => (
