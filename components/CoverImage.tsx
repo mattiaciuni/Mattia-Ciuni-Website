@@ -20,7 +20,7 @@ export function CoverImage({ src }: { src: string }) {
             width={800}
             height={420}
             priority
-            className="block h-auto w-full max-w-full select-none"
+            className="editorial-illustration block h-auto w-full max-w-full select-none"
           />
         </div>
       </div>

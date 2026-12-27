@@ -58,6 +58,8 @@ type CardSpec = {
   concept: DotConcept;
   seed: number;
   variant: DotVariant;
+  layout?: "identity" | "mirror-x" | "mirror-y" | "swap" | "rotate-180";
+  densityScale?: number;
   logo?: boolean;
 };
 
@@ -81,7 +83,7 @@ function findBrowser(): string | undefined {
 
 function makeSpecs(): CardSpec[] {
   const specs: CardSpec[] = [];
-  const pushOg = (out: string, title: string, concept: DotConcept, seedKey: string, explicitCta?: string) => {
+  const pushOg = (out: string, title: string, concept: DotConcept, seedKey: string, explicitCta?: string, layout?: CardSpec["layout"], densityScale?: number) => {
     specs.push({
       out,
       width: W,
@@ -93,6 +95,8 @@ function makeSpecs(): CardSpec[] {
       seed: seedFor(seedKey),
       variant: "og",
       logo: true,
+      layout,
+      densityScale,
     });
   };
 
@@ -115,8 +119,11 @@ function makeSpecs(): CardSpec[] {
         : primary;
     const seed = seedFor(baseKey);
     const cta = pickCta(`${title} ${description}`);
+    const layouts = ["identity", "mirror-x", "mirror-y", "swap", "rotate-180"] as const;
+    const layout = layouts[seed % layouts.length];
+    const densityScale = 0.85 + ((seed >> 3) % 31) / 100;
     if (only && slug !== only) return;
-    pushOg(`public/${kind}/${slug}/og.png`, title, concept, baseKey, cta);
+    pushOg(`public/${kind}/${slug}/og.png`, title, concept, baseKey, cta, layout, densityScale);
     if (!ogOnly) {
       const coverConcept: DotConcept =
         concept === "exchange" ? "convergence" : concept === "fragmentation" ? "collective" : concept;
@@ -125,9 +132,11 @@ function makeSpecs(): CardSpec[] {
         width: W,
         height: H,
         kind: "cover",
-        concept: coverConcept === concept ? concept : concept,
+        concept: coverConcept,
         seed: seed + 101,
         variant: "cover",
+        layout,
+        densityScale,
       });
       if (!skipIllustration) {
         const altConcept = DOT_CONCEPTS[(DOT_CONCEPTS.indexOf(concept) + 3) % DOT_CONCEPTS.length];
@@ -139,6 +148,8 @@ function makeSpecs(): CardSpec[] {
           concept: altConcept,
           seed: seed + 211,
           variant: "illustration",
+          layout,
+          densityScale,
         });
       }
     }
@@ -309,6 +320,8 @@ async function main() {
       seed: spec.seed,
       concept: spec.concept,
       variant: spec.variant,
+      layout: spec.layout,
+      densityScale: spec.densityScale,
     });
     await page.setViewportSize({ width: spec.width, height: spec.height });
     await page.evaluate(

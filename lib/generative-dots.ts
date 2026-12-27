@@ -346,6 +346,8 @@ export type OgDot = {
   heat: number;
 };
 
+export type DotLayout = "identity" | "mirror-x" | "mirror-y" | "swap" | "rotate-180";
+
 export type BuildDotsOptions = {
   width: number;
   height: number;
@@ -354,6 +356,8 @@ export type BuildDotsOptions = {
   variant?: DotVariant;
   cell?: number;
   time?: number;
+  layout?: DotLayout;
+  densityScale?: number;
 };
 
 /**
@@ -368,6 +372,8 @@ export function buildDots({
   variant = "og",
   cell,
   time = 0,
+  layout = "identity",
+  densityScale = 1,
 }: BuildDotsOptions): OgDot[] {
   const grid = cell ?? (variant === "illustration" ? 12 : variant === "cover" ? 11 : 11);
   const cols = Math.ceil(width / grid);
@@ -380,6 +386,19 @@ export function buildDots({
     for (let col = 0; col < cols; col++) {
       const u = (col + 0.5) / cols;
       const edge = Math.min(u, 1 - u);
+
+      // Layout transform applied to the field input coordinates only, so the
+      // spatial envelope (where dots may appear) stays stable while the pattern
+      // inside varies per article.
+      let fu = u;
+      let fv = v;
+      switch (layout) {
+        case "mirror-x": fu = 1 - u; break;
+        case "mirror-y": fv = 1 - v; break;
+        case "swap": { const tmp = fu; fu = fv; fv = tmp; break; }
+        case "rotate-180": { fu = 1 - u; fv = 1 - v; break; }
+        default: break;
+      }
 
       let envelope: number;
       if (rich) {
@@ -401,8 +420,8 @@ export function buildDots({
       }
 
       if (envelope < 0.035) continue;
-      const field = dotFieldPoint(concept, u, v, time, seed);
-      const raw = envelope * (0.3 + 0.95 * field.intensity);
+      const field = dotFieldPoint(concept, fu, fv, time, seed);
+      const raw = envelope * densityScale * (0.3 + 0.95 * field.intensity);
       if (raw < 0.055) continue;
       const intensity = clamp01(raw);
       const size = grid * (0.13 + 0.44 * intensity);

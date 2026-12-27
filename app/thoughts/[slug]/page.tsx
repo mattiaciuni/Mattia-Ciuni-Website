@@ -135,7 +135,7 @@ function BlockFlow({ blocks, illustration }: { blocks: Block[]; illustration?: {
               <figure className="my-10 w-full min-w-0 max-w-full">
                 <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
                   <div className="overflow-hidden rounded-xl border border-gray-400 bg-preview-bg">
-                    <Image src={illustration.src} alt={illustration.alt} width={800} height={450} loading="lazy" className="block h-auto w-full max-w-full select-none" />
+                    <Image src={illustration.src} alt={illustration.alt} width={800} height={450} loading="lazy" className="editorial-illustration block h-auto w-full max-w-full select-none" />
                   </div>
                 </div>
               </figure>

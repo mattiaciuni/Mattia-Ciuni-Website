@@ -44,7 +44,7 @@ function dotColorCss(heat,mode,alpha){ const [r,g,b]=dotColorRgb(heat,mode); ret
 // Worker state
 let canvas=null, ctx=null;
 let width=0,height=0,dpr=1,cell=13,count=0;
-let xArr=new Float32Array(0), yArr=new Float32Array(0), uArr=new Float32Array(0), vArr=new Float32Array(0), envArr=new Float32Array(0), curI=new Float32Array(0), curH=new Float32Array(0);
+let xArr=new Float32Array(0), yArr=new Float32Array(0), uArr=new Float32Array(0), vArr=new Float32Array(0), envArr=new Float32Array(0), curI=new Float32Array(0), curH=new Float32Array(0), dispX=new Float32Array(0), dispY=new Float32Array(0);
 let initialized=false;
 const buckets=Array.from({length:BUCKETS},()=>new Float32Array(MAX_DOTS*3));
 const counts=new Int32Array(BUCKETS);
@@ -102,7 +102,7 @@ function doResize(w,h,dp){
   }
   count=xs.length;
   xArr=Float32Array.from(xs); yArr=Float32Array.from(ys); uArr=Float32Array.from(us); vArr=Float32Array.from(vs); envArr=Float32Array.from(envs);
-  curI=new Float32Array(count); curH=new Float32Array(count); initialized=false;
+  curI=new Float32Array(count); curH=new Float32Array(count); dispX=new Float32Array(count); dispY=new Float32Array(count); initialized=false;
 }
 function computeTarget(i,t,out){
   const field=dotFieldPoint(route.concept,uArr[i],vArr[i],t,route.seed);
@@ -120,13 +120,22 @@ function renderFrame(t,animate,dt){
   const ease = animate ? 1-Math.exp(-dt*1.15) : 1;
   counts.fill(0);
   const out={i:0,h:0};
+  const pointerActive = finePointer && pointer.active;
+  const RADIUS = 150, STRENGTH = 20, spring = 0.16;
   for(let i=0;i<count;i++){
     computeTarget(i,t,route,out);
     if(!initialized){ curI[i]=out.i; curH[i]=out.h; }
     else { curI[i]+=(out.i-curI[i])*ease; curH[i]+=(out.h-curH[i])*ease; }
-    const intensity=curI[i];
+    let targetDx=0, targetDy=0, prox=0;
+    if(pointerActive){
+      const dx=xArr[i]-pointer.x; const dy=yArr[i]-pointer.y; const dist=Math.hypot(dx,dy);
+      if(dist<RADIUS && dist>0.001){ prox=1-dist/RADIUS; const falloff=prox*prox; targetDx=(dx/dist)*falloff*STRENGTH; targetDy=(dy/dist)*falloff*STRENGTH; }
+    }
+    if(!initialized){ dispX[i]=targetDx; dispY[i]=targetDy; }
+    else { dispX[i]+=(targetDx-dispX[i])*spring; dispY[i]+=(targetDy-dispY[i])*spring; }
+    const intensity=Math.min(1, curI[i] + (pointerActive ? prox*0.22 : 0));
     if(intensity<0.055) continue;
-    const size=cell*(0.14+0.42*intensity);
+    const size=cell*(0.14+0.42*intensity)*(pointerActive ? 1+prox*0.4 : 1);
     if(size<1.1) continue;
     let hb=(curH[i]*HEAT_BUCKETS)|0;
     if(hb>HEAT_BUCKETS-1) hb=HEAT_BUCKETS-1; else if(hb<0) hb=0;
@@ -135,7 +144,8 @@ function renderFrame(t,animate,dt){
     const b=hb*ALPHA_BUCKETS+ab;
     const n=counts[b]++;
     const arr=buckets[b]; const o=n*3; const half=size/2;
-    arr[o]=xArr[i]-half; arr[o+1]=yArr[i]-half; arr[o+2]=size;
+    const rx=xArr[i]+dispX[i]; const ry=yArr[i]+dispY[i];
+    arr[o]=rx-half; arr[o+1]=ry-half; arr[o+2]=size;
   }
   initialized=true;
   ctx.clearRect(0,0,width,height);

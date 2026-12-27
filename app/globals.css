@@ -504,3 +504,14 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
     navigation: auto;
   }
 }
+
+/* Subtle hover interaction for editorial illustrations. */
+@media (prefers-reduced-motion: no-preference) {
+  img.editorial-illustration {
+    transition: transform 400ms ease, filter 400ms ease;
+  }
+  img.editorial-illustration:hover {
+    transform: scale(1.015);
+    filter: brightness(1.03);
+  }
+}

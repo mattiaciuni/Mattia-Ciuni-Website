@@ -126,6 +126,9 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
   let envArr = new Float32Array(0);
   let curI = new Float32Array(0);
   let curH = new Float32Array(0);
+  // Pointer-driven displacement (spring-interpolated, recovers when pointer leaves).
+  let dispX = new Float32Array(0);
+  let dispY = new Float32Array(0);
   let initialized = false;
 
   // 12 reusable buckets: x, y, size triples.
@@ -224,6 +227,8 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
     envArr = Float32Array.from(envs);
     curI = new Float32Array(count);
     curH = new Float32Array(count);
+    dispX = new Float32Array(count);
+    dispY = new Float32Array(count);
     initialized = false;
   }
 
@@ -248,6 +253,10 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
     counts.fill(0);
     const out = { i: 0, h: 0 };
 
+    const pointerActive = finePointer && pointer.active;
+    const RADIUS = 150;
+    const STRENGTH = 20;
+    const spring = 0.16;
     for (let i = 0; i < count; i++) {
       computeTarget(i, t, route, out);
       if (!initialized) {
@@ -257,9 +266,31 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
         curI[i] += (out.i - curI[i]) * ease;
         curH[i] += (out.h - curH[i]) * ease;
       }
-      const intensity = curI[i];
+      // Pointer displacement: repulsion with smooth falloff, spring recovery.
+      let targetDx = 0;
+      let targetDy = 0;
+      let prox = 0;
+      if (pointerActive) {
+        const dx = xArr[i] - pointer.x;
+        const dy = yArr[i] - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < RADIUS && dist > 0.001) {
+          prox = 1 - dist / RADIUS;
+          const falloff = prox * prox;
+          targetDx = (dx / dist) * falloff * STRENGTH;
+          targetDy = (dy / dist) * falloff * STRENGTH;
+        }
+      }
+      if (!initialized) {
+        dispX[i] = targetDx;
+        dispY[i] = targetDy;
+      } else {
+        dispX[i] += (targetDx - dispX[i]) * spring;
+        dispY[i] += (targetDy - dispY[i]) * spring;
+      }
+      const intensity = Math.min(1, curI[i] + (pointerActive ? prox * 0.22 : 0));
       if (intensity < 0.055) continue;
-      const size = cell * (0.14 + 0.42 * intensity);
+      const size = cell * (0.14 + 0.42 * intensity) * (pointerActive ? 1 + prox * 0.4 : 1);
       if (size < 1.1) continue;
       let hb = (curH[i] * HEAT_BUCKETS) | 0;
       if (hb > HEAT_BUCKETS - 1) hb = HEAT_BUCKETS - 1;
@@ -272,8 +303,10 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
       const arr = buckets[b];
       const o = n * 3;
       const half = size / 2;
-      arr[o] = xArr[i] - half;
-      arr[o + 1] = yArr[i] - half;
+      const rx = xArr[i] + dispX[i];
+      const ry = yArr[i] + dispY[i];
+      arr[o] = rx - half;
+      arr[o + 1] = ry - half;
       arr[o + 2] = size;
     }
     initialized = true;
