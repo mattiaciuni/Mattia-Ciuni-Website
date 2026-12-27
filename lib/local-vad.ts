@@ -18,11 +18,29 @@ export class EnergyVAD {
 
   async start(stream: MediaStream): Promise<void> {
     this.audioContext = new AudioContext();
-    this.analyser = this.audioContext.createAnalyser();
-    this.analyser.fftSize = 512;
-    this.source = this.audioContext.createMediaStreamSource(stream);
-    this.source.connect(this.analyser);
-    this.detect();
+    try {
+      await this.audioContext.audioWorklet.addModule("/vad-worklet.js");
+      this.source = this.audioContext.createMediaStreamSource(stream);
+      const worklet = new AudioWorkletNode(this.audioContext, "vad-processor");
+      worklet.port.onmessage = (e) => {
+        if (e.data.speaking && !this.speaking) {
+          this.speaking = true;
+          this.callback(true);
+        } else if (!e.data.speaking && this.speaking) {
+          this.speaking = false;
+          this.callback(false);
+        }
+      };
+      this.source.connect(worklet);
+      worklet.connect(this.audioContext.destination);
+    } catch {
+      // Fallback to analyser-based VAD
+      this.analyser = this.audioContext.createAnalyser();
+      this.analyser.fftSize = 512;
+      this.source = this.audioContext.createMediaStreamSource(stream);
+      this.source.connect(this.analyser);
+      this.detect();
+    }
   }
 
   private detect() {

@@ -4,8 +4,14 @@ export type ProgressCallback = (pct: number, status: string) => void;
 
 let pipeline: any = null;
 let loadingPromise: Promise<any> | null = null;
+let currentModelId = "Xenova/TinyLlama-1.1B-Chat-v1.0";
 
-export async function loadLLM(onProgress?: ProgressCallback): Promise<boolean> {
+export async function loadLLM(onProgress?: ProgressCallback, modelId?: string): Promise<boolean> {
+  if (modelId && modelId !== currentModelId) {
+    pipeline = null;
+    loadingPromise = null;
+    currentModelId = modelId;
+  }
   if (pipeline) return true;
   if (loadingPromise) {
     await loadingPromise;
@@ -21,7 +27,7 @@ export async function loadLLM(onProgress?: ProgressCallback): Promise<boolean> {
         env.backends.onnx.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/";
       }
       onProgress?.(0, "downloading model...");
-      const p = await createPipeline("text-generation", "Xenova/TinyLlama-1.1B-Chat-v1.0", {
+      const p = await createPipeline("text-generation", currentModelId, {
         progress_callback: (data: any) => {
           if (data?.progress != null) onProgress?.(Math.round(data.progress), data.status || "downloading");
         },

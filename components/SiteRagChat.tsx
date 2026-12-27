@@ -4,7 +4,10 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
 import { savePersonalization, loadPersonalization } from "@/lib/local-memory";
+import { processDocument } from "@/lib/document-processor";
 import { TopicDotArt } from "@/components/TopicDotArt";
+import { AVAILABLE_MODELS } from "@/lib/model-registry";
+import { EnergyVAD } from "@/lib/local-vad";
 import { startPrivacyMonitor } from "@/lib/privacy-check";
 import { bm25Retrieve, loadKnowledgeIndex, loadEmbeddings, hybridRetrieve, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
 import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
@@ -61,12 +64,15 @@ export function SiteRagChat() {
   const [transcript, setTranscript] = useState("");
   const [callStatus, setCallStatus] = useState<"idle" | "listening" | "thinking" | "speaking">("idle");
   const [callTranscript, setCallTranscript] = useState("");
+  const [handsFree, setHandsFree] = useState(false);
+  const vadRef = useRef<EnergyVAD | null>(null);
   const [knowledge, setKnowledge] = useState<RagEntry[]>([]);
   const [knowledgeLoaded, setKnowledgeLoaded] = useState(false);
   const [embeddings, setEmbeddings] = useState<any>(null);
   const [llmStatus, setLlmStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [llmProgress, setLlmProgress] = useState(0);
   const [llmError, setLlmError] = useState("");
+  const [selectedModel, setSelectedModel] = useState(AVAILABLE_MODELS[0].id);
   const [sttStatus, setSttStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [sttProgress, setSttProgress] = useState(0);
   const [consentLLM, setConsentLLM] = useState(false);
@@ -208,7 +214,7 @@ export function SiteRagChat() {
     const ok = await loadLLM((pct, status) => {
       setLlmProgress(pct);
       if (status.startsWith("error")) setLlmError(status);
-    });
+    }, selectedModel);
     setLlmStatus(ok ? "ready" : "error");
   }
 
@@ -271,37 +277,17 @@ export function SiteRagChat() {
   }
 
   // Attachment handling
-  function handleAttachment(file: File) {
-    if (file.size > 2 * 1024 * 1024) { alert("File too large (max 2MB)."); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = String(reader.result || "");
-      setAttachmentText(text.slice(0, 50000));
-      setAttachmentName(file.name);
-    };
-    if (file.type === "application/pdf") {
-      // Use pdfjs-dist for local PDF text extraction
-      (async () => {
-        try {
-          const pdfjs = await import("pdfjs-dist");
-          pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs";
-          const buf = await file.arrayBuffer();
-          const doc = await pdfjs.getDocument({ data: buf }).promise;
-          let text = "";
-          for (let i = 1; i <= Math.min(doc.numPages, 50); i++) {
-            const page = await doc.getPage(i);
-            const content = await page.getTextContent();
-            text += content.items.map((it: any) => it.str).join(" ") + "\n";
-          }
-          setAttachmentText(text.slice(0, 50000));
-          setAttachmentName(file.name);
-        } catch (e) {
-          alert("Failed to read PDF: " + (e instanceof Error ? e.message : String(e)));
-        }
-      })();
+  async function handleAttachment(file: File) {
+    if (file.size > 10 * 1024 * 1024) { alert("File too large (max 10MB)."); return; }
+    setAttachmentName(file.name + " (reading...)");
+    const result = await processDocument(file);
+    if (result.error) {
+      alert("Failed to read file: " + result.error);
+      setAttachmentName("");
       return;
     }
-    reader.readAsText(file);
+    setAttachmentText(result.text);
+    setAttachmentName(file.name);
   }
 
   function clearAttachment() {
@@ -328,6 +314,7 @@ export function SiteRagChat() {
     if (callRecorderRef.current && callRecorderRef.current.state !== "inactive") {
       callRecorderRef.current.stop();
     }
+    if (vadRef.current) { vadRef.current.stop(); vadRef.current = null; }
     if (callStreamRef.current) {
       callStreamRef.current.getTracks().forEach((t) => t.stop());
       callStreamRef.current = null;
@@ -397,6 +384,65 @@ export function SiteRagChat() {
     }
   }
 
+  async function startHandsFree() {
+    if (!caps.mediaRecorder) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      callStreamRef.current = stream;
+      const vad = new EnergyVAD(0.015, (speaking) => {
+        if (speaking) {
+          // Start recording
+          if (!callRecorderRef.current || callRecorderRef.current.state === "inactive") {
+            const mr = new MediaRecorder(stream);
+            callChunksRef.current = [];
+            mr.ondataavailable = (e) => { if (e.data.size > 0) callChunksRef.current.push(e.data); };
+            mr.onstop = async () => {
+              const blob = new Blob(callChunksRef.current, { type: "audio/webm" });
+              setCallStatus("thinking");
+              try {
+                let text = "";
+                if (isSTTLoaded()) text = await transcribeAudio(blob);
+                else text = "(enable STT)";
+                setCallTranscript(text);
+                const sources = await hybridRetrieve(knowledge, text, embeddings, 4);
+                const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
+                let answer = "";
+                if (isLLMLoaded() && consentLLM) {
+                  const context = sources.map((s, i) => `SOURCE ${i + 1}\nTITLE: ${s.title}\nCONTENT: ${s.content.slice(0, 500)}`).join("\n\n");
+                  const prompt = `You are Mattia Ciuni's AI. Answer concisely.\n\nQUESTION: ${text}\n\nSOURCES:\n${context}\n\nANSWER:`;
+                  answer = await generateText(prompt);
+                } else {
+                  answer = extractiveAnswer(text, sources);
+                }
+                setMessages((current) => [...current, { role: "user", text }, { role: "assistant", text: answer, sources: sourceList }]);
+                setCallStatus("speaking");
+                speakText(answer);
+                const checkSpeech = setInterval(() => {
+                  if (!window.speechSynthesis?.speaking) { clearInterval(checkSpeech); setCallStatus("idle"); }
+                }, 200);
+              } catch { setCallStatus("idle"); }
+            };
+            callRecorderRef.current = mr;
+            mr.start();
+            setCallStatus("listening");
+          }
+        } else {
+          // Stop recording after silence
+          if (callRecorderRef.current && callRecorderRef.current.state !== "inactive") {
+            callRecorderRef.current.stop();
+          }
+        }
+      });
+      vadRef.current = vad;
+      await vad.start(stream);
+      setCallActive(true);
+      setCallSeconds(0);
+      setCallStatus("idle");
+    } catch (e) {
+      alert("Microphone access denied.");
+    }
+  }
+
   function speakText(text: string) {
     if (!caps.speechSynthesis || muted) return;
     const u = new SpeechSynthesisUtterance(text);
@@ -436,7 +482,7 @@ export function SiteRagChat() {
       <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
         <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-gray-300 bg-preview-bg px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
           <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-1000 hover:text-gray-1200">
-            <input type="file" className="hidden" accept=".txt,.md,.csv,.json,.pdf" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
+            <input type="file" className="hidden" accept=".txt,.md,.csv,.json,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.ogg" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
           </label>
           <input
@@ -528,9 +574,16 @@ export function SiteRagChat() {
                    "Not loaded. Enable for generative answers."}
                 </p>
                 {llmStatus !== "ready" && llmStatus !== "loading" && (
-                  <button type="button" onClick={enableLLM} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">
-                    Enable local AI (~2GB download)
-                  </button>
+                  <>
+                    <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} className="mt-2 w-full rounded-lg border border-gray-300 bg-transparent px-2 py-1 text-xs text-gray-1200">
+                      {AVAILABLE_MODELS.map((m) => (
+                        <option key={m.id} value={m.id}>{m.name} ({m.size}, {m.languages})</option>
+                      ))}
+                    </select>
+                    <button type="button" onClick={enableLLM} className="mt-2 rounded-full bg-[#398ED5] px-3 py-1 text-xs text-white">
+                      Enable local AI
+                    </button>
+                  </>
                 )}
                 {llmStatus === "loading" && (
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
@@ -726,7 +779,7 @@ export function SiteRagChat() {
               {transcript && <p className="max-w-[280px] text-center text-sm text-gray-1000">{transcript}</p>}
               <div className="flex gap-3">
                 {!callActive ? (
-                  <button type="button" onClick={startCall} className="rounded-full bg-[#398ED5] px-6 py-2.5 text-sm text-white">Start call</button>
+                  <button type="button" onClick={handsFree ? startHandsFree : startCall} className="rounded-full bg-[#398ED5] px-6 py-2.5 text-sm text-white">Start call</button>
                 ) : (
                   <>
                     {callStatus === "idle" && (
@@ -746,6 +799,10 @@ export function SiteRagChat() {
                 )}
               </div>
               {callStatus === "listening" && <p className="text-xs text-[#398ED5] animate-pulse">Listening...</p>}
+              <label className="flex items-center gap-2 text-xs text-gray-1000">
+                <input type="checkbox" checked={handsFree} onChange={(e) => setHandsFree(e.target.checked)} />
+                Hands-free (VAD)
+              </label>
               {callTranscript && <p className="max-w-[280px] text-center text-xs text-gray-1000">You: {callTranscript}</p>}
               <p className="text-xs text-gray-1000/80">
                 {caps.speechSynthesis ? "TTS uses local browser voices." : "Speech synthesis not available."}

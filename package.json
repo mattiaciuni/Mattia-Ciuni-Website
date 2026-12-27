@@ -53,13 +53,16 @@
   "dependencies": {
     "@xenova/transformers": "^2.17.2",
     "d3-geo": "^3.1.1",
+    "mammoth": "^1.13.1",
     "next": "^16.5.3",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "tesseract.js": "^7.0.0",
     "topojson-client": "^3.1.0",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
