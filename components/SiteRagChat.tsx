@@ -5,7 +5,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
 import { savePersonalization, loadPersonalization } from "@/lib/local-memory";
 import { TopicDotArt } from "@/components/TopicDotArt";
-import { bm25Retrieve, loadKnowledgeIndex, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
+import { startPrivacyMonitor } from "@/lib/privacy-check";
+import { bm25Retrieve, loadKnowledgeIndex, loadEmbeddings, hybridRetrieve, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
 import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
 import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-stt";
 
@@ -62,6 +63,7 @@ export function SiteRagChat() {
   const [callTranscript, setCallTranscript] = useState("");
   const [knowledge, setKnowledge] = useState<RagEntry[]>([]);
   const [knowledgeLoaded, setKnowledgeLoaded] = useState(false);
+  const [embeddings, setEmbeddings] = useState<any>(null);
   const [llmStatus, setLlmStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [llmProgress, setLlmProgress] = useState(0);
   const [llmError, setLlmError] = useState("");
@@ -74,6 +76,7 @@ export function SiteRagChat() {
   const [streamingText, setStreamingText] = useState("");
   const [muted, setMuted] = useState(false);
   const [online, setOnline] = useState(true);
+  const [privacyReport, setPrivacyReport] = useState<{ passed: boolean; violations: string[] } | null>(null);
   const [personalization, setPersonalization] = useState<Record<string, any> | null>(null);
   const [showPersonalize, setShowPersonalize] = useState(false);
   const [personalizeStep, setPersonalizeStep] = useState(0);
@@ -84,6 +87,9 @@ export function SiteRagChat() {
   const callTimerRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const waveformRef = useRef<number[]>([]);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const caps = useMemo(() => capabilities(), []);
 
@@ -95,6 +101,7 @@ export function SiteRagChat() {
     loadKnowledgeIndex()
       .then((entries) => { setKnowledge(entries); setKnowledgeLoaded(true); })
       .catch(() => setKnowledgeLoaded(false));
+    loadEmbeddings().then((e) => { if (e) setEmbeddings(e); });
     // Register service worker for offline caching
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -140,7 +147,7 @@ export function SiteRagChat() {
 
     try {
       // Local retrieval
-      const sources = bm25Retrieve(knowledge, fullQuestion, 4);
+      const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4);
       const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
 
       if (!isLLMLoaded() || !consentLLM) {
@@ -168,7 +175,7 @@ export function SiteRagChat() {
       if (error instanceof Error && error.message === "aborted") {
         setMessages((current) => [...current, { role: "assistant", text: "Stopped." }]);
       } else {
-        const sources = bm25Retrieve(knowledge, fullQuestion, 4);
+        const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4);
         const answer = extractiveAnswer(fullQuestion, sources);
         setMessages((current) => [...current, { role: "assistant", text: answer, sources: sources.map((s) => ({ title: s.title, url: s.url })) }]);
       }
@@ -217,6 +224,25 @@ export function SiteRagChat() {
   function startRecording() {
     if (!caps.mediaRecorder) { alert("Recording not supported."); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      // Set up analyser for waveform
+      const ctx = new AudioContext();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+      audioCtxRef.current = ctx;
+      analyserRef.current = analyser;
+      waveformRef.current = [];
+      const captureWaveform = () => {
+        if (!analyserRef.current) return;
+        const data = new Uint8Array(analyserRef.current.frequencyBinCount);
+        analyserRef.current.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        waveformRef.current.push(avg);
+        if (recording) requestAnimationFrame(captureWaveform);
+      };
+      captureWaveform();
+
       const mr = new MediaRecorder(stream);
       audioChunksRef.current = [];
       mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data); };
@@ -333,7 +359,7 @@ export function SiteRagChat() {
           setCallTranscript(text);
           setTranscript(text);
           // Generate response
-          const sources = bm25Retrieve(knowledge, text, 4);
+          const sources = await hybridRetrieve(knowledge, text, embeddings, 4);
           const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
           let answer = "";
           if (isLLMLoaded() && consentLLM) {
@@ -626,6 +652,19 @@ export function SiteRagChat() {
                   <button type="button" onClick={() => { unloadSTT(); setSttStatus("idle"); setConsentSTT(false); }} className="rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Remove STT</button>
                 </div>
                 <p className="mt-2 text-[10px] text-gray-1000/80">All data stays on this device. No audio or conversations are uploaded.</p>
+                <button type="button" onClick={() => {
+                  const monitor = startPrivacyMonitor();
+                  // Run a quick test: ask a question
+                  setTimeout(() => {
+                    const report = monitor.stop();
+                    setPrivacyReport(report);
+                  }, 2000);
+                }} className="mt-2 rounded-full border border-gray-300 px-3 py-1 text-xs text-gray-1000">Run privacy check</button>
+                {privacyReport && (
+                  <p className={`mt-1 text-[10px] ${privacyReport.passed ? "text-green-600" : "text-red-500"}`}>
+                    {privacyReport.passed ? "No violations detected." : `Violations: ${privacyReport.violations.join(", ")}`}
+                  </p>
+                )}
               </div>
             </div>
           )}

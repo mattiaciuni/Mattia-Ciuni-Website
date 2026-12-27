@@ -8,6 +8,26 @@ export type RagEntry = {
 
 export type ScoredEntry = RagEntry & { score: number };
 
+export type EmbeddingsData = {
+  model: string;
+  dim: number;
+  embeddings: number[][];
+};
+
+let cachedEmbeddings: EmbeddingsData | null = null;
+
+export async function loadEmbeddings(): Promise<EmbeddingsData | null> {
+  if (cachedEmbeddings) return cachedEmbeddings;
+  try {
+    const res = await fetch("/rag/embeddings.json");
+    if (!res.ok) return null;
+    cachedEmbeddings = await res.json();
+    return cachedEmbeddings;
+  } catch {
+    return null;
+  }
+}
+
 const STOP_WORDS = new Set([
   "what", "where", "when", "who", "does", "is", "the", "and", "for",
   "about", "tell", "me", "can", "you", "how", "this", "that", "with",
@@ -49,6 +69,47 @@ export async function loadKnowledgeIndex(): Promise<RagEntry[]> {
   if (!res.ok) throw new Error("knowledge_unavailable");
   const data = (await res.json()) as { entries: RagEntry[] };
   return data.entries || [];
+}
+
+function cosine(a: number[], b: number[]): number {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb) + 1e-8);
+}
+
+export async function hybridRetrieve(entries: RagEntry[], question: string, embeddings: EmbeddingsData | null, k = 4): Promise<ScoredEntry[]> {
+  const bm25Results = bm25Retrieve(entries, question, entries.length);
+  const bm25Map = new Map(bm25Results.map((r) => [r.url, r.score]));
+  const maxBm25 = Math.max(...bm25Results.map((r) => r.score), 1);
+
+  let semanticScores: number[] = [];
+  if (embeddings) {
+    try {
+      const { pipeline } = await import("@xenova/transformers");
+      const extractor = await pipeline("feature-extraction", embeddings.model);
+      const output = await extractor(question, { pooling: "mean", normalize: true });
+      const qEmb = Array.from(output.data) as number[];
+      semanticScores = embeddings.embeddings.map((e) => cosine(qEmb, e));
+    } catch {
+      semanticScores = [];
+    }
+  }
+
+  const scored = entries.map((entry, idx) => {
+    const bm25Norm = (bm25Map.get(entry.url) || 0) / maxBm25;
+    const semScore = semanticScores.length ? semanticScores[idx] : 0;
+    // Hybrid: 0.4 BM25 + 0.6 semantic
+    const score = semanticScores.length ? bm25Norm * 0.4 + semScore * 0.6 : bm25Norm;
+    return { ...entry, score };
+  });
+  return scored
+    .filter((e) => e.score > 0.05)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k);
 }
 
 export function extractiveAnswer(question: string, sources: ScoredEntry[]): string {
