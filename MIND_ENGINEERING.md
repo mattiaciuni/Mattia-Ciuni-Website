@@ -17,15 +17,15 @@
 - lib/chat-storage.ts: chat persistence
 
 ## Status (2026-12-27)
-- M00: IMPLEMENTED (capability detection, attachment, tools, cleanup)
-- M01: IMPLEMENTED (BM25, index loading, extractive answers)
-- M02: IMPLEMENTED (LLM loading, streaming, consent, progress, caching, removal)
-- M03: PARTIAL (TTS via SpeechSynthesis; STT via Whisper; voice calls are UI-only timer, no actual audio pipeline yet)
-- M04: IMPLEMENTED (TXT/MD/CSV/JSON attachments)
-- M05: PARTIAL (localStorage chat; no IndexedDB memory yet)
-- M06: PARTIAL (profile, topic cards; no procedural dot art per card yet)
+- M00: IMPLEMENTED (capability detection, attachment, tools, cleanup, shared context)
+- M01: IMPLEMENTED (BM25, index loading, extractive answers, offline-capable)
+- M02: IMPLEMENTED (LLM loading, streaming, consent, progress, caching, removal, WASM paths)
+- M03: PARTIAL (TTS via SpeechSynthesis; STT via Whisper loading; voice calls are UI-only timer, no actual audio pipeline yet)
+- M04: IMPLEMENTED (TXT/MD/CSV/JSON attachments, 2MB limit)
+- M05: IMPLEMENTED (IndexedDB conversations, personalization flow with 3 questions)
+- M06: PARTIAL (profile, topic cards, personalization; no procedural dot art per card yet)
 - M07: PARTIAL (calculator, navigation tools)
-- M08: NOT_STARTED (no service worker, no offline mode)
+- M08: PARTIAL (service worker registered for offline caching)
 - M09: NOT_STARTED (no benchmark dataset)
 
 ## Blockers

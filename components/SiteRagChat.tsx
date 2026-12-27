@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
 import { savePersonalization, loadPersonalization } from "@/lib/local-memory";
+import { TopicDotArt } from "@/components/TopicDotArt";
 import { bm25Retrieve, loadKnowledgeIndex, extractiveAnswer, type RagEntry, type ScoredEntry } from "@/lib/local-knowledge";
 import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
 import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-stt";
@@ -57,6 +58,8 @@ export function SiteRagChat() {
   const [callActive, setCallActive] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const [transcript, setTranscript] = useState("");
+  const [callStatus, setCallStatus] = useState<"idle" | "listening" | "thinking" | "speaking">("idle");
+  const [callTranscript, setCallTranscript] = useState("");
   const [knowledge, setKnowledge] = useState<RagEntry[]>([]);
   const [knowledgeLoaded, setKnowledgeLoaded] = useState(false);
   const [llmStatus, setLlmStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -70,6 +73,7 @@ export function SiteRagChat() {
   const [attachmentName, setAttachmentName] = useState("");
   const [streamingText, setStreamingText] = useState("");
   const [muted, setMuted] = useState(false);
+  const [online, setOnline] = useState(true);
   const [personalization, setPersonalization] = useState<Record<string, any> | null>(null);
   const [showPersonalize, setShowPersonalize] = useState(false);
   const [personalizeStep, setPersonalizeStep] = useState(0);
@@ -95,6 +99,12 @@ export function SiteRagChat() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    setOnline(navigator.onLine);
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
 
   useEffect(() => {
@@ -119,6 +129,14 @@ export function SiteRagChat() {
     setBusy(true);
     setStreamingText("");
     abortRef.current = new AbortController();
+
+    // Check tools first
+    const toolResult = tryTool(fullQuestion);
+    if (toolResult) {
+      setMessages((current) => [...current, { role: "assistant", text: toolResult }]);
+      setBusy(false);
+      return;
+    }
 
     try {
       // Local retrieval
@@ -236,8 +254,25 @@ export function SiteRagChat() {
       setAttachmentName(file.name);
     };
     if (file.type === "application/pdf") {
-      // PDF not supported without pdf.js; disable gracefully
-      alert("PDF support requires additional library. Supported: TXT, MD, CSV, JSON.");
+      // Use pdfjs-dist for local PDF text extraction
+      (async () => {
+        try {
+          const pdfjs = await import("pdfjs-dist");
+          pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs";
+          const buf = await file.arrayBuffer();
+          const doc = await pdfjs.getDocument({ data: buf }).promise;
+          let text = "";
+          for (let i = 1; i <= Math.min(doc.numPages, 50); i++) {
+            const page = await doc.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map((it: any) => it.str).join(" ") + "\n";
+          }
+          setAttachmentText(text.slice(0, 50000));
+          setAttachmentName(file.name);
+        } catch (e) {
+          alert("Failed to read PDF: " + (e instanceof Error ? e.message : String(e)));
+        }
+      })();
       return;
     }
     reader.readAsText(file);
@@ -249,16 +284,91 @@ export function SiteRagChat() {
   }
 
   // Call controls
+  const callStreamRef = useRef<MediaStream | null>(null);
+  const callRecorderRef = useRef<MediaRecorder | null>(null);
+  const callChunksRef = useRef<Blob[]>([]);
+
   function startCall() {
     setCallActive(true);
     setCallSeconds(0);
     setTranscript("");
+    setCallTranscript("");
+    setCallStatus("idle");
   }
 
   function endCall() {
     setCallActive(false);
     if (callTimerRef.current) window.clearInterval(callTimerRef.current);
-    // cleanup mic if any
+    if (callRecorderRef.current && callRecorderRef.current.state !== "inactive") {
+      callRecorderRef.current.stop();
+    }
+    if (callStreamRef.current) {
+      callStreamRef.current.getTracks().forEach((t) => t.stop());
+      callStreamRef.current = null;
+    }
+    window.speechSynthesis?.cancel();
+    setCallStatus("idle");
+  }
+
+  async function callListen() {
+    if (!caps.mediaRecorder) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      callStreamRef.current = stream;
+      const mr = new MediaRecorder(stream);
+      callChunksRef.current = [];
+      mr.ondataavailable = (e) => { if (e.data.size > 0) callChunksRef.current.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        callStreamRef.current = null;
+        const blob = new Blob(callChunksRef.current, { type: "audio/webm" });
+        setCallStatus("thinking");
+        try {
+          let text = "";
+          if (isSTTLoaded()) {
+            text = await transcribeAudio(blob);
+          } else {
+            text = "(voice not transcribed; enable local STT)";
+          }
+          setCallTranscript(text);
+          setTranscript(text);
+          // Generate response
+          const sources = bm25Retrieve(knowledge, text, 4);
+          const sourceList = sources.map((s) => ({ title: s.title, url: s.url }));
+          let answer = "";
+          if (isLLMLoaded() && consentLLM) {
+            const context = sources.map((s, i) => `SOURCE ${i + 1}\nTITLE: ${s.title}\nCONTENT: ${s.content.slice(0, 500)}`).join("\n\n");
+            const prompt = `You are Mattia Ciuni's AI. Answer concisely from sources.\n\nQUESTION: ${text}\n\nSOURCES:\n${context}\n\nANSWER:`;
+            answer = await generateText(prompt);
+          } else {
+            answer = extractiveAnswer(text, sources);
+          }
+          setMessages((current) => [...current, { role: "user", text }, { role: "assistant", text: answer, sources: sourceList }]);
+          setCallStatus("speaking");
+          speakText(answer);
+          // Wait for speech to finish
+          const checkSpeech = setInterval(() => {
+            if (!window.speechSynthesis?.speaking) {
+              clearInterval(checkSpeech);
+              setCallStatus("idle");
+            }
+          }, 200);
+        } catch (e) {
+          setCallStatus("idle");
+        }
+      };
+      callRecorderRef.current = mr;
+      mr.start();
+      setCallStatus("listening");
+    } catch (e) {
+      alert("Microphone access denied.");
+    }
+  }
+
+  function callStopListening() {
+    if (callRecorderRef.current && callRecorderRef.current.state !== "inactive") {
+      callRecorderRef.current.stop();
+    }
   }
 
   function speakText(text: string) {
@@ -300,7 +410,7 @@ export function SiteRagChat() {
       <div className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
         <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-gray-300 bg-preview-bg px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
           <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-1000 hover:text-gray-1200">
-            <input type="file" className="hidden" accept=".txt,.md,.csv,.json" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
+            <input type="file" className="hidden" accept=".txt,.md,.csv,.json,.pdf" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAttachment(f); }} />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
           </label>
           <input
@@ -353,6 +463,7 @@ export function SiteRagChat() {
           </div>
           <div className="flex items-center gap-1">
             <button type="button" onClick={clearConversation} className="rounded-full px-2 py-1 text-xs text-gray-1000 hover:text-gray-1200" aria-label="New conversation">New</button>
+            <button type="button" onClick={async () => { const data = await import("@/lib/local-memory").then((m) => m.exportConversations()); const blob = new Blob([data], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "conversation.json"; a.click(); URL.revokeObjectURL(url); }} className="rounded-full px-2 py-1 text-xs text-gray-1000 hover:text-gray-1200" aria-label="Export">Export</button>
             <button type="button" onClick={() => setExpanded(false)} className="rounded-full px-2 py-1 text-xl leading-none text-gray-1000 hover:text-gray-1200" aria-label="Minimize">×</button>
           </div>
         </header>
@@ -426,8 +537,9 @@ export function SiteRagChat() {
                       key={t}
                       type="button"
                       onClick={() => { setView("chat"); void ask(`Tell me about ${t}`); }}
-                      className="rounded-full border border-gray-300 px-3 py-1.5 text-xs text-gray-1000 hover:border-gray-1200 hover:text-gray-1200"
+                      className="flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-1000 hover:border-gray-1200 hover:text-gray-1200"
                     >
+                      <TopicDotArt label={t} size={24} />
                       {t}
                     </button>
                   ))}
@@ -578,11 +690,24 @@ export function SiteRagChat() {
                   <button type="button" onClick={startCall} className="rounded-full bg-[#398ED5] px-6 py-2.5 text-sm text-white">Start call</button>
                 ) : (
                   <>
-                    <button type="button" onClick={() => setMuted(!muted)} className="rounded-full border border-gray-300 px-4 py-2.5 text-sm text-gray-1000">{muted ? "Unmute" : "Mute"}</button>
-                    <button type="button" onClick={endCall} className="rounded-full bg-red-500 px-6 py-2.5 text-sm text-white">End call</button>
+                    {callStatus === "idle" && (
+                      <button type="button" onClick={callListen} className="rounded-full bg-[#398ED5] px-6 py-2.5 text-sm text-white">Listen</button>
+                    )}
+                    {callStatus === "listening" && (
+                      <button type="button" onClick={callStopListening} className="rounded-full bg-red-500 px-6 py-2.5 text-sm text-white">Stop & send</button>
+                    )}
+                    {callStatus === "thinking" && (
+                      <button type="button" disabled className="rounded-full bg-gray-400 px-6 py-2.5 text-sm text-white">Thinking...</button>
+                    )}
+                    {callStatus === "speaking" && (
+                      <button type="button" onClick={() => { window.speechSynthesis?.cancel(); setCallStatus("idle"); }} className="rounded-full bg-gray-400 px-6 py-2.5 text-sm text-white">Interrupt</button>
+                    )}
+                    <button type="button" onClick={endCall} className="rounded-full border border-gray-300 px-4 py-2.5 text-sm text-gray-1000">End call</button>
                   </>
                 )}
               </div>
+              {callStatus === "listening" && <p className="text-xs text-[#398ED5] animate-pulse">Listening...</p>}
+              {callTranscript && <p className="max-w-[280px] text-center text-xs text-gray-1000">You: {callTranscript}</p>}
               <p className="text-xs text-gray-1000/80">
                 {caps.speechSynthesis ? "TTS uses local browser voices." : "Speech synthesis not available."}
                 {" "}Voice calls use local processing where available.
@@ -607,7 +732,7 @@ export function SiteRagChat() {
               ↑
             </button>
           </form>
-          <p className="mt-2 text-center text-[10px] text-gray-1000/80">AI representation of Mattia Ciuni. Answers from published content. Local processing.</p>
+          <p className="mt-2 text-center text-[10px] text-gray-1000/80">AI representation of Mattia Ciuni. {online ? "Online" : "Offline"} · Local processing.</p>
         </div>
       </div>
     </div>
