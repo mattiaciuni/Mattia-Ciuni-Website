@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { LOCALES, isLocale, localeMeta, localizedPath, saveLanguageChoice, type Locale } from "@/lib/i18n";
 
@@ -56,23 +56,20 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
     return query ? `${href}${query}` : href;
   }
   const [open, setOpen] = useState(false);
+  const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
+  // Native Popover API handles light-dismiss and Escape; we only sync state.
   useEffect(() => {
-    if (!open) return;
-    function closeOnOutside(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
+    const menu = document.getElementById(menuId);
+    if (!menu) return;
+    const onToggle = (event: Event) => {
+      const state = (event as ToggleEvent).newState;
+      setOpen(state === "open");
     };
-  }, [open]);
+    menu.addEventListener("toggle", onToggle);
+    return () => menu.removeEventListener("toggle", onToggle);
+  }, [menuId]);
 
   function hrefFor(locale: Locale) {
     const barePath = pathWithoutLocale(pathname);
@@ -99,7 +96,8 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
         aria-label={label}
         aria-haspopup="true"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        popoverTarget={menuId}
+        popoverTargetAction="toggle"
         className="flex min-h-9 w-full items-center justify-between gap-2 rounded-full border border-gray-300 bg-transparent px-3 text-left text-sm text-gray-1200 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-1200"
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -111,13 +109,16 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
           <path d="m4 6 4 4 4-4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
         </svg>
       </button>
-      {open ? (
-        <div className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-30 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+      <div
+        id={menuId}
+        popover="auto"
+        className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-30 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+      >
           {LOCALES.map((locale) => (
             <Link
               key={locale}
               href={hrefFor(locale)}
-              onClick={() => onChoose(locale)}
+              onClick={() => { onChoose(locale); const el = document.getElementById(menuId); el?.hidePopover(); }}
               title={localeMeta[locale].native}
               aria-current={locale === currentLocale ? "true" : undefined}
               className={`flex w-full items-center justify-between gap-3 rounded-[12px] px-3 py-1.5 text-left text-sm text-gray-1200 transition-colors hover:bg-gray-100 ${locale === currentLocale ? "bg-gray-100" : ""}`}
@@ -130,7 +131,6 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
             </Link>
           ))}
         </div>
-      ) : null}
     </div>
   );
 }

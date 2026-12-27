@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { renderDottedLogoWebGPU } from "@/lib/webgpu-logo";
 import { dotColorCss } from "@/lib/generative-dots";
 
 /**
@@ -27,8 +28,15 @@ export function DottedLogo({ className = "" }: { className?: string }) {
 
     const image = new Image();
     image.decoding = "async";
-    image.onload = () => {
+    image.onload = async () => {
       if (cancelled) return;
+      const theme = mode();
+      const webgpuOk = await renderDottedLogoWebGPU(canvas, image, theme).catch(() => false);
+      if (webgpuOk) {
+        canvas.dataset.drawn = "true";
+        canvas.dataset.renderer = "webgpu";
+        return;
+      }
       const S = 320;
       const maskCanvas = document.createElement("canvas");
       maskCanvas.width = S;

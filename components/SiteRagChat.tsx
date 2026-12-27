@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
 
 type Source = { title: string; url: string };
-type ChatMessage = { role: "user" | "assistant"; text: string; sources?: Source[] };
+type ChatMessage = import("@/lib/chat-storage").ChatMessage;
 
-const STORAGE_KEY = "mattia-ciuni-ai-chat";
 const promptsByPath: Record<string, string[]> = {
   "/": ["Who is Mattia Ciuni?", "What is ToMinds?", "Show me the latest Notes"],
   "/thoughts/": ["What is Mattia building?", "Show me the latest Thought"],
@@ -48,21 +48,12 @@ export function SiteRagChat() {
 
   useEffect(() => {
     setPath(window.location.pathname.replace(/\/$/, "") || "/");
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setMessages(JSON.parse(saved) as ChatMessage[]);
-    } catch {
-      // Storage can be disabled; the chat remains usable for the current visit.
-    }
+    void loadChatMessages().then((saved) => { if (saved.length) setMessages(saved); });
   }, []);
 
   useEffect(() => {
     if (!messages.length) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-    } catch {
-      // Quota or privacy mode: do not interrupt the conversation.
-    }
+    void saveChatMessages(messages);
   }, [messages]);
 
   const prompts = useMemo(() => initialPrompts(path), [path]);
@@ -105,7 +96,7 @@ export function SiteRagChat() {
   function clearConversation() {
     setMessages([]);
     setTypingIndex(null);
-    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* private browsing */ }
+    void clearChatMessages();
   }
 
   // La dashboard privata non porta addosso la chat pubblica: è uno strumento del

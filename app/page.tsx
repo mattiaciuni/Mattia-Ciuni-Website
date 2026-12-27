@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import CopyEmail from "@/components/CopyEmail";
-import MilanClock from "@/components/MilanClock";
+
 import NowSection from "@/components/NowSection";
 import { NotesCarousel } from "@/components/NotesCarousel";
 import { ChevronRight } from "@/components/icons";
@@ -127,7 +127,7 @@ export default function Home() {
       </header>
 
       <div className="mb-16 space-y-6 text-text-paragraph sm:mb-24">
-        <MilanClock className="text-gray-1000" />
+        <tominds-clock className="text-gray-1000" />
 
         <p className="m-0">
           {identity.intro}

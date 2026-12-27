@@ -496,3 +496,11 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
   }
 }
 
+
+/* Native cross-document View Transitions (Chrome 126+). Progressive enhancement:
+   browsers without support ignore the at-rule and navigate normally. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}

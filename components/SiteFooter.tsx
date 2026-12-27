@@ -35,7 +35,7 @@ export function SiteFooter() {
         <a href="/feed.xml" className="flex items-center gap-1.5">
           {text.feed} <ArrowUpRightIcon size={15} className="inline-flex shrink-0" />
         </a>
-        <span>© 2026 Mattia Ciuni · Founder &amp; CEO of ToMinds · Building intelligence. Staying human.</span>
+        <span>© 2026 Mattia Ciuni, Founder &amp; CEO of ToMinds. Building intelligence. Staying human.</span>
         <ForAICard />
       </div>
       {/*

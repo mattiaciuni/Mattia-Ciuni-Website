@@ -140,6 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans text-base leading-relaxed text-gray-1200">
         <GenerativeDots />
         <Script id="webmcp-tools" src="/webmcp.js" strategy="afterInteractive" />
+        <Script id="tominds-clock" src="/clock.js" strategy="afterInteractive" />
         <DeferredAnalytics />
         {/* Umami non è dietro il consenso: non conserva niente sul dispositivo. */}
         <UmamiAnalytics />

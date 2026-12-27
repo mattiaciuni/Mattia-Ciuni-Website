@@ -163,6 +163,43 @@ function useMediaState<T extends MediaElement>(media: React.RefObject<T | null>,
 export function AudioPlayer({ src, title }: PlayerProps) {
   const media = useRef<HTMLAudioElement>(null);
   const state = useMediaState(media, "audio", title);
+  const [level, setLevel] = useState(0);
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    if (!state.playing) return;
+    const audio = media.current;
+    if (!audio || audioContextRef.current) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!Ctor || !audio) return;
+        const ctx = new Ctor();
+        await ctx.audioWorklet.addModule("/audio-worklet-processor.js");
+        if (cancelled) { ctx.close(); return; }
+        const source = ctx.createMediaElementSource(audio);
+        const node = new AudioWorkletNode(ctx, "level-processor");
+        node.port.onmessage = (event: MessageEvent<{ rms: number }>) => {
+          if (!cancelled) setLevel(event.data?.rms ?? 0);
+        };
+        source.connect(node);
+        node.connect(ctx.destination);
+        audioContextRef.current = ctx;
+      } catch {
+        // AudioWorklet unsupported or blocked: playback still works natively.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [state.playing]);
+
+  useEffect(() => {
+    return () => {
+      const ctx = audioContextRef.current;
+      if (ctx) void ctx.close();
+      audioContextRef.current = null;
+    };
+  }, []);
 
   return (
     <div className="rounded-xl border border-gray-300 px-3 py-2.5" aria-label={`Audio player: ${title}`}>
@@ -179,7 +216,12 @@ export function AudioPlayer({ src, title }: PlayerProps) {
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-center justify-between gap-3 text-xs text-gray-1000">
             <span className="truncate">{title}</span>
-            <span className="shrink-0 tabular-nums">{formatTime(state.current)} / {formatTime(state.duration)}</span>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-1 w-12 overflow-hidden rounded-full bg-gray-300">
+                <span className="block h-full rounded-full bg-gray-1200 transition-[width] duration-100" style={{ width: `${Math.min(100, Math.round(level * 400))}%` }} />
+              </span>
+              <span className="shrink-0 tabular-nums">{formatTime(state.current)} / {formatTime(state.duration)}</span>
+            </span>
           </div>
           <Progress current={state.current} duration={state.duration} onChange={state.seek} />
         </div>
