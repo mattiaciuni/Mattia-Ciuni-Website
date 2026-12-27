@@ -99,7 +99,7 @@ function doResize(w,h,dp){
       if(envelope<0.04) continue;
       xs.push(x); ys.push(y); us.push(u); vs.push(v); envs.push(envelope);
       const hv=(Math.sin(x*0.13+y*0.07)*43758.5453)%1; const hh=hv<0?hv+1:hv;
-      shapes.push(Math.floor(hh*4)); phases.push(hh*Math.PI*2); speeds.push(0.6+hh*0.9);
+      shapes.push(1); phases.push(hh*Math.PI*2); speeds.push(0.6+hh*0.9);
       if(xs.length>=MAX_DOTS) break;
     }
     if(xs.length>=MAX_DOTS) break;

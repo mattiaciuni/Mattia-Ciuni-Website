@@ -227,7 +227,8 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
         // Per-dot variety derived from position + global seed-ish hash.
         const h = (Math.sin(x * 0.13 + y * 0.07) * 43758.5453) % 1;
         const hh = h < 0 ? h + 1 : h;
-        shapes.push(Math.floor(hh * 4));
+        // Dots are round (pallini), not squares.
+        shapes.push(1);
         phases.push(hh * Math.PI * 2);
         speeds.push(0.6 + hh * 0.9);
         if (xs.length >= MAX_DOTS) break;
