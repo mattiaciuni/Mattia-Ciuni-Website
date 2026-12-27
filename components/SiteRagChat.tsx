@@ -60,6 +60,10 @@ export function SiteRagChat() {
   const [path, setPath] = useState("/");
   const [pageContext, setPageContext] = useState<string>("");
   const [recording, setRecording] = useState(false);
+  const [voiceMessageBlob, setVoiceMessageBlob] = useState<Blob | null>(null);
+  const [voiceMessageUrl, setVoiceMessageUrl] = useState<string | null>(null);
+  const [voiceMessageDuration, setVoiceMessageDuration] = useState(0);
+  const [isPlayingVoice, setIsPlayingVoice] = useState(false);
   const [callActive, setCallActive] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
   const [transcript, setTranscript] = useState("");
@@ -287,12 +291,14 @@ export function SiteRagChat() {
       mr.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        setVoiceMessageBlob(blob);
+        setVoiceMessageUrl(url);
+        setVoiceMessageDuration(waveformRef.current.length / 60);
+        // Auto-transcribe
         if (isSTTLoaded()) {
           const text = await transcribeAudio(blob);
           setQuestion(text);
-        } else {
-          // Fallback: just show that recording happened
-          setQuestion("(voice recorded; enable local STT for transcription)");
         }
         setRecording(false);
       };
@@ -448,7 +454,7 @@ export function SiteRagChat() {
                 }
                 setMessages((current) => [...current, { role: "user", text }, { role: "assistant", text: answer, sources: sourceList }]);
                 setCallStatus("speaking");
-                speakText(answer);
+                speakWithBargeIn(answer);
                 const checkSpeech = setInterval(() => {
                   if (!window.speechSynthesis?.speaking) { clearInterval(checkSpeech); setCallStatus("idle"); }
                 }, 200);
@@ -480,6 +486,35 @@ export function SiteRagChat() {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
     window.speechSynthesis.speak(u);
+  }
+
+  // Barge-in: monitor mic during AI speech, cancel on user speech
+  async function speakWithBargeIn(text: string): Promise<void> {
+    if (!caps.speechSynthesis || muted) { speakText(text); return; }
+    // Start mic monitoring
+    let stream: MediaStream | null = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch { speakText(text); return; }
+    const vad = new EnergyVAD(0.02, (speaking) => {
+      if (speaking) {
+        window.speechSynthesis.cancel();
+        vad.stop();
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        // Transition to listening
+        setCallStatus("idle");
+      }
+    });
+    await vad.start(stream);
+    speakText(text);
+    // Cleanup when speech ends
+    const check = setInterval(() => {
+      if (!window.speechSynthesis?.speaking) {
+        clearInterval(check);
+        vad.stop();
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+      }
+    }, 200);
   }
 
   // Tools
@@ -532,6 +567,31 @@ export function SiteRagChat() {
             <button type="button" onClick={clearAttachment} className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] text-gray-1000">
               {attachmentName} ×
             </button>
+          )}
+          {voiceMessageUrl && (
+            <div className="flex items-center gap-2 rounded-full bg-gray-200 px-3 py-1">
+              <button type="button" onClick={() => {
+                if (isPlayingVoice) {
+                  // stop
+                  setIsPlayingVoice(false);
+                } else {
+                  const audio = new Audio(voiceMessageUrl);
+                  setIsPlayingVoice(true);
+                  audio.onended = () => setIsPlayingVoice(false);
+                  audio.play();
+                }
+              }} className="text-xs text-gray-1000">
+                {isPlayingVoice ? "⏸" : "▶"}
+              </button>
+              <span className="text-[10px] text-gray-1000">{voiceMessageDuration.toFixed(1)}s</span>
+              <button type="button" onClick={() => {
+                if (voiceMessageUrl) URL.revokeObjectURL(voiceMessageUrl);
+                setVoiceMessageBlob(null);
+                setVoiceMessageUrl(null);
+                setVoiceMessageDuration(0);
+                setQuestion("");
+              }} className="text-[10px] text-gray-1000 hover:text-gray-1200">✕</button>
+            </div>
           )}
           <button
             type="button"

@@ -1,0 +1,10 @@
+[
+  {
+    "browser": "Firefox",
+    "passed": true
+  },
+  {
+    "browser": "WebKit (Safari)",
+    "passed": true
+  }
+]
