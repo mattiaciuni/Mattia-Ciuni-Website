@@ -80,7 +80,7 @@ function textNodesOf(element: Element): Text[] {
     acceptNode(node) {
       const parent = node.parentElement;
       if (!parent) return NodeFilter.FILTER_REJECT;
-      if (parent.closest("[data-mind-root]")) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("[data-mind-root], [data-mind-bubbles]")) return NodeFilter.FILTER_REJECT;
       const tag = parent.tagName;
       if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
@@ -130,7 +130,7 @@ function rangeInElement(element: Element, needle: string): Range | null {
 function findRange(needle: string): Range | null {
   const blocks = Array.from(document.querySelectorAll(LEAF_BLOCKS)).filter((block) => {
     // Never point at navigation furniture: the passage must live in the content.
-    return !block.closest("header, nav, footer, aside, [data-mind-root]");
+    return !block.closest("header, nav, footer, aside, [data-mind-root], [data-mind-bubbles]");
   });
   // Body copy first, then everything else (headings, captions, table cells).
   const body = blocks.filter((block) => /^(P|LI|BLOCKQUOTE|DD|FIGCAPTION)$/.test(block.tagName));

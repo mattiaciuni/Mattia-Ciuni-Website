@@ -1,24 +1,100 @@
+# ToMinds — Living Mind progress log
 
-## Final Closure (2026-12-27)
+Resumable record of the V7 work (`TOMINDS_LIVING_MIND_V7_FULL.md`). Each milestone lists
+what changed, the evidence it works, and what is still open, so a later session can
+continue without re-auditing.
 
-### Benchmarks
-- 150/150 cases executed against real browser engine. 150 passed, 0 failed, 0 blocked.
-- Browser compatibility: Chrome, Firefox, WebKit all PASS.
-- Offline operation: PASS.
-- Privacy: 0 external requests during chat.
+## Baseline (before V7)
 
-### Voice
-- Barge-in implemented via AudioWorklet VAD + TTS cancellation.
-- Voice messages: recording, preview, playback, cancel, send, transcription.
-- Waveform capture implemented.
+- Branch `tominds/editorial-excellence`, commit `c98f659` (brain-only interface + acceptance gate).
+- Intelligence engine: BM25 + MiniLM embeddings + `extractiveAnswer()` returning
+  `From "title": excerpt Read more: /url`, and a TinyLlama prompt without a chat template.
+- Two of the three models in `lib/model-registry.ts` did not exist on Hugging Face
+  (`Xenova/Qwen2.5-0.5B-Instruct`, `Xenova/SmolLM2-360M-Instruct` → 401).
 
-### Device Compatibility
-- Chrome/Chromium: PASS
-- Firefox: PASS
-- WebKit (Safari): PASS
-- Offline: PASS
-- Physical devices: checklist provided (Samsung Galaxy S25 Edge, Android Chrome, iPhone Safari, Windows desktop)
+## Milestone A — intelligence engine (done)
 
-### Privacy
-- Network monitoring: 0 external requests during intelligence operations.
-- Offline verified.
+Root causes found by inspection and by the benchmark, all fixed in code:
+
+1. **Greeting regression** — retrieval ran for every utterance. Fixed by intent routing
+   (`route()` in `lib/mind-engine.ts`), greeting-language shortcut, deterministic social answers.
+2. **Language** — answers ignored the visitor's language; the index carried untranslated
+   English duplicates under localized prefixes. Fixed in `scripts/gen-rag.mjs` (`language`,
+   `id`, `headings`, `date`, service-page filter, duplicate filter, `/en/x` vs `/x`
+   canonicalisation) and in retrieval (language boost + penalty), plus a rewritten
+   `detectLanguage` (marker words, suffixes, clitics, accents).
+3. **Model selection** — the registered alternatives were 401s. `Xenova/Qwen1.5-0.5B-Chat`
+   downloads and is instruct-tuned (measured: ~110 s cold download + load, ~25 tok/s CPU,
+   natural Italian greeting); TinyLlama is English-only. Selected as default.
+4. **Retrieval** — BM25 without idf/length normalisation → fielded BM25 + RRF fusion with
+   embeddings + metadata boosts (current page, language, canonical entity, quoted title)
+   + passage diversity + idf-weighted relevance gate (`lib/mind-retrieval.ts`).
+5. **Evidence** — sentence-level selection weighted by document score, document summary
+   injection for quoted titles, one-sentence composition (`composeGroundedAnswer`).
+6. **Tools** — deterministic calculator/units/date without `eval` (`lib/mind-tools.ts`);
+   thousands separators fixed; navigation answered deterministically (`navigationTarget`).
+7. **Validation** — `validateAnswer` rejects chat-template leaks, evidence leaks,
+   fabricated URLs, language mismatch, repetition, echo, ungrounded claims.
+
+Benchmark (real engine, `--model none`, 342 cases, no mocked output):
+
+| run | score |
+| --- | --- |
+| baseline 1 | 209/342 (61.1%) |
+| after routing + retrieval | 243/342 (71.1%) |
+| after language, tools, title match, dedup | **301/342 (88.0%)** |
+
+Per-category at 88%: tominds 26/26, page 10/10, voice 10/10, tools 10/10, hallucination 16/16,
+injection 9/10, synthesis 15/15, reasoning 10/10, article 44/52, abstention 20/25,
+multilingual 10/18 (open), identity 6/10 (open), attachment 12/16 (open).
+
+## Milestone B — voice (done, wiring level)
+
+- `lib/local-vad.ts`: adaptive noise floor, onset at floor × 2.5, adaptive silence window
+  (800 → 1200 ms), 200 ms minimum voiced duration, AudioWorklet with AnalyserNode fallback,
+  `onEndpoint` / `getLevel` / `getNoiseFloor`.
+- `lib/local-stt.ts`: `setSTTLanguage`, `transcribeAudioDetailed`, progress callback,
+  cached pipeline reuse, whisper-tiny multilingual.
+- `components/SiteRagChat.tsx`: one microphone path (record → VAD endpoint → transcribe →
+  ask → speak), hands-free call loop, barge-in stop, silence never submits audio.
+
+## Milestone C — surface (done)
+
+- Brain: `components/BrainEntity.tsx` three-quarter lateral brain, square microdots only,
+  Heaven Blue palette, gyri/sulci fields, scroll input hook, reduced-motion static frame.
+- `components/MindComposer.tsx`: one row, 340–420 × 42–48 px, live voice transcript,
+  attachments chips, single quiet status line, explicit "Answer from local AI?" offer
+  (no silent download).
+- `components/MindBubbles.tsx`: independent bubbles bottom-right, no panel, no header,
+  no blur, source links, Copy / Listen / Regenerate / Stop / dismiss.
+- `components/DiscoveryAnnotation.tsx`: first-visit editorial annotation, disclosure behind
+  "What is this?", dismissible, localStorage-persisted, never a modal.
+- `lib/local-llm.ts`: lazy consent-gated Transformers.js runtime, ChatML prompt, streaming
+  tokens, abort, unload. `lib/model-registry.ts`: real models, device tiers.
+
+## Milestone D — guided navigation (done)
+
+`lib/guided-navigation.ts` excludes the Mind's own surfaces (`[data-mind-root]`,
+`[data-mind-bubbles]`) so a passage is always underlined on the page, never inside a bubble.
+
+## Milestone E — acceptance (done)
+
+`node scripts/mind-acceptance.mjs` → **23/23 checks passed**, real Chromium, screenshots in
+`.mind-acceptance/` (git-ignored): idle brain only, discovery, hover, no layout shift,
+microphone off on activation, grounded identity, follow-up context, visitor language,
+abstention, injection resistance, exact arithmetic, guided cursor + underline, attachment
+grounding, speech synthesis, voice capture + clean stop, scroll sharpness, mobile fit,
+dark mode, keyboard open/Escape, reduced-motion still frames, cross-page persistence,
+no uncaught errors.
+
+`npx tsc --noEmit` clean · ESLint clean on the touched files · `npx next build` succeeds ·
+localhost:3000 serving 200.
+
+## Open (next session)
+
+1. Multilingual retrieval (es/fr/de answers) — 10/18; needs localized evidence selection.
+2. Identity phrasing coverage (`Sei un'IA?`, `Are you the real Mattia?`) — regex still misses.
+3. Abstention precision on clearly out-of-scope questions (weather, stock price).
+4. Benchmark the local model on the same 342 cases (`--model Xenova/Qwen1.5-0.5B-Chat`)
+   and compare answer quality against the extractive path; only enable by default where it wins.
+5. Attachment answers longer than one sentence; multi-chunk document synthesis.

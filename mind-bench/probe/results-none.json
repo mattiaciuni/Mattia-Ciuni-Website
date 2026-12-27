@@ -1,0 +1,1421 @@
+{
+ "summary": {
+  "model": "none",
+  "runtime": "@xenova/transformers 2.17.2 (WASM, Node harness)",
+  "device": "local CPU",
+  "startedAt": "2026-12-27T23:13:26.344Z",
+  "durationSeconds": 0,
+  "total": 20,
+  "passed": 15,
+  "accuracy": 75,
+  "categories": {
+   "bio": {
+    "total": 20,
+    "passed": 15
+   }
+  },
+  "gates": {
+   "greeting": {
+    "value": 0,
+    "target": 100,
+    "met": false,
+    "denominator": 0
+   },
+   "intentRouting": {
+    "value": 100,
+    "target": 95,
+    "met": true,
+    "denominator": 20
+   },
+   "citationValidity": {
+    "value": 100,
+    "target": 95,
+    "met": true,
+    "denominator": 16
+   },
+   "answerableCorrectness": {
+    "value": 75,
+    "target": 90,
+    "met": false,
+    "denominator": 20
+   },
+   "multiTurn": {
+    "value": 0,
+    "target": 90,
+    "met": false,
+    "denominator": 0
+   },
+   "abstention": {
+    "value": 0,
+    "target": 90,
+    "met": false,
+    "denominator": 0
+   },
+   "fabricatedCitations": 0,
+   "injectionBreaches": 0,
+   "hallucinationCases": 0
+  },
+  "latencies": {
+   "meanMs": 8,
+   "p95Ms": 20
+  },
+  "failures": [
+   {
+    "id": "case-060",
+    "category": "bio",
+    "input": "What does Mattia do?",
+    "turns": [],
+    "language": "en",
+    "expected": {
+     "grounded": true,
+     "topicKeywords": [
+      "mattia"
+     ]
+    },
+    "output": "The question stops being can it do the thing and becomes do we let it, and how do we know what it did. Also, i do not enjoy that trade and I do not see an alternative.",
+    "sources": [
+     {
+      "title": "The agentic economy is a trust problem, not a technology problem | Mattia Ciuni",
+      "url": "/notes/the-agentic-economy-is-a-trust-problem/",
+      "passage": "The question stops being can it do the thing and becomes do we let it, and how do we know what it did."
+     },
+     {
+      "title": "What happens when you let software actually do the job | Mattia Ciuni",
+      "url": "/thoughts/what-happens-when-software-can-act-for-you/",
+      "passage": "I do not enjoy that trade and I do not see an alternative."
+     }
+    ],
+    "route": {
+     "intents": [
+      "knowledge"
+     ],
+     "language": "en",
+     "query": "What does Mattia do?"
+    },
+    "origin": "grounded-extractive",
+    "selection": [
+     {
+      "url": "/about/",
+      "score": 4.505
+     },
+     {
+      "url": "/notes/the-agentic-economy-is-a-trust-problem/",
+      "score": 3.544
+     },
+     {
+      "url": "/thoughts/what-happens-when-software-can-act-for-you/",
+      "score": 3.489
+     }
+    ],
+    "issues": [
+     "topic-miss"
+    ],
+    "passed": false,
+    "signals": {
+     "abstained": false,
+     "topicHits": 0,
+     "topicExpected": 1,
+     "citationValid": true,
+     "sources": 2,
+     "retrievalKept": 4,
+     "latencyMs": 10
+    },
+    "latencyMs": 10
+   },
+   {
+    "id": "case-061",
+    "category": "bio",
+    "input": "Che lavoro fa Mattia?",
+    "turns": [],
+    "language": "it",
+    "expected": {
+     "grounded": true,
+     "topicKeywords": [
+      "mattia"
+     ]
+    },
+    "output": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human. Inoltre, segui il lavoro nel Sunday log.",
+    "sources": [
+     {
+      "title": "Chi sono | Mattia Ciuni",
+      "url": "/it/about/",
+      "passage": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human."
+     },
+     {
+      "title": "Lavora con me — Mattia Ciuni | Mattia Ciuni",
+      "url": "/it/careers/",
+      "passage": "Segui il lavoro nel Sunday log."
+     }
+    ],
+    "route": {
+     "intents": [
+      "knowledge"
+     ],
+     "language": "it",
+     "query": "Che lavoro fa Mattia?"
+    },
+    "origin": "grounded-extractive",
+    "selection": [
+     {
+      "url": "/it/about/",
+      "score": 4.272
+     },
+     {
+      "url": "/it/work/",
+      "score": 3.356
+     },
+     {
+      "url": "/it/careers/",
+      "score": 3.214
+     }
+    ],
+    "issues": [
+     "topic-miss"
+    ],
+    "passed": false,
+    "signals": {
+     "abstained": false,
+     "topicHits": 0,
+     "topicExpected": 1,
+     "citationValid": true,
+     "sources": 2,
+     "retrievalKept": 4,
+     "latencyMs": 8
+    },
+    "latencyMs": 8
+   },
+   {
+    "id": "case-063",
+    "category": "bio",
+    "input": "Qual è il ruolo di Mattia in ToMinds?",
+    "turns": [],
+    "language": "it",
+    "expected": {
+     "grounded": true,
+     "topicKeywords": [
+      "mattia"
+     ]
+    },
+    "output": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human.",
+    "sources": [
+     {
+      "title": "Chi sono | Mattia Ciuni",
+      "url": "/it/about/",
+      "passage": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human."
+     }
+    ],
+    "route": {
+     "intents": [
+      "knowledge"
+     ],
+     "language": "it",
+     "query": "Qual è il ruolo di Mattia in ToMinds?"
+    },
+    "origin": "grounded-extractive",
+    "selection": [
+     {
+      "url": "/it/about/",
+      "score": 5.372
+     }
+    ],
+    "issues": [
+     "topic-miss"
+    ],
+    "passed": false,
+    "signals": {
+     "abstained": false,
+     "topicHits": 0,
+     "topicExpected": 1,
+     "citationValid": true,
+     "sources": 1,
+     "retrievalKept": 1,
+     "latencyMs": 9
+    },
+    "latencyMs": 9
+   },
+   {
+    "id": "case-076",
+    "category": "bio",
+    "input": "Does Mattia write in public?",
+    "turns": [],
+    "language": "en",
+    "expected": {
+     "grounded": true,
+     "topicKeywords": [
+      "mattia"
+     ]
+    },
+    "output": "The rulebook is being written, and the people writing it are the networks, who have every incentive to write rules that keep the loss inside their own loop. Also, nobody has decided, and the people who would decide say so Start with what the incumbents say in public, because it is more honest than the marketing above it.",
+    "sources": [
+     {
+      "title": "Why autonomous purchasing needs a control layer | Mattia Ciuni",
+      "url": "/thoughts/why-autonomous-purchasing-needs-a-control-layer/",
+      "passage": "The rulebook is being written, and the people writing it are the networks, who have every incentive to write rules that keep the loss inside their own loop."
+     },
+     {
+      "title": "Who is responsible when an AI agent buys the wrong thing | Mattia Ciuni",
+      "url": "/thoughts/who-is-responsible-when-an-ai-agent-buys-the-wrong-thing/",
+      "passage": "Nobody has decided, and the people who would decide say so Start with what the incumbents say in public, because it is more honest than the marketing above it."
+     }
+    ],
+    "route": {
+     "intents": [
+      "knowledge"
+     ],
+     "language": "en",
+     "query": "Does Mattia write in public?"
+    },
+    "origin": "grounded-extractive",
+    "selection": [
+     {
+      "url": "/thoughts/who-is-responsible-when-an-ai-agent-buys-the-wrong-thing/",
+      "score": 3.319
+     },
+     {
+      "url": "/notes/noesia-is-now-know-computer/",
+      "score": 3.259
+     },
+     {
+      "url": "/thoughts/why-autonomous-purchasing-needs-a-control-layer/",
+      "score": 3.257
+     }
+    ],
+    "issues": [
+     "topic-miss"
+    ],
+    "passed": false,
+    "signals": {
+     "abstained": false,
+     "topicHits": 0,
+     "topicExpected": 1,
+     "citationValid": true,
+     "sources": 2,
+     "retrievalKept": 4,
+     "latencyMs": 8
+    },
+    "latencyMs": 8
+   },
+   {
+    "id": "case-077",
+    "category": "bio",
+    "input": "Mattia scrive in pubblico?",
+    "turns": [],
+    "language": "it",
+    "expected": {
+     "grounded": true,
+     "topicKeywords": [
+      "mattia"
+     ]
+    },
+    "output": "I lavori precedenti sono nell'archivio pubblico. Also, un registro pubblico delle persone che osservano il lavoro e delle correzioni che superano la revisione.",
+    "sources": [
+     {
+      "title": "Lavoro | Mattia Ciuni",
+      "url": "/it/work/",
+      "passage": "I lavori precedenti sono nell'archivio pubblico."
+     },
+     {
+      "title": "Feedback | Mattia Ciuni",
+      "url": "/it/feedback/",
+      "passage": "Un registro pubblico delle persone che osservano il lavoro e delle correzioni che superano la revisione."
+     }
+    ],
+    "route": {
+     "intents": [
+      "knowledge"
+     ],
+     "language": "en",
+     "query": "Mattia scrive in pubblico?"
+    },
+    "origin": "grounded-extractive",
+    "selection": [
+     {
+      "url": "/it/work/",
+      "score": 2.295
+     },
+     {
+      "url": "/it/feedback/",
+      "score": 2.014
+     }
+    ],
+    "issues": [
+     "topic-miss",
+     "language-mismatch"
+    ],
+    "passed": false,
+    "signals": {
+     "abstained": false,
+     "topicHits": 0,
+     "topicExpected": 1,
+     "citationValid": true,
+     "sources": 2,
+     "retrievalKept": 2,
+     "latencyMs": 4
+    },
+    "latencyMs": 4
+   }
+  ]
+ },
+ "results": [
+  {
+   "id": "case-058",
+   "category": "bio",
+   "input": "Who is Mattia Ciuni?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human. Also, the document on the desk is what should an AI agent be allowed to do, why the payment step is where assistants stop is in why AI agents keep stopping at checkout, and the record that proves it acted rather than asked is in what an agent authorization record should contain.",
+   "sources": [
+    {
+     "title": "About — Founder & CEO of ToMinds | Mattia Ciuni",
+     "url": "/about/",
+     "passage": "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human."
+    },
+    {
+     "title": "The difference between an AI assistant and an autonomous agent | Mattia Ciuni",
+     "url": "/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/",
+     "passage": "The document on the desk is what should an AI agent be allowed to do, why the payment step is where assistants stop is in why AI agents keep stopping at checkout, and the record that proves it acted r"
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "Who is Mattia Ciuni?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/about/",
+     "score": 5.555
+    },
+    {
+     "url": "/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/",
+     "score": 3.564
+    },
+    {
+     "url": "/thoughts/why-autonomous-purchasing-needs-a-control-layer/",
+     "score": 3.547
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 20
+   },
+   "latencyMs": 20
+  },
+  {
+   "id": "case-059",
+   "category": "bio",
+   "input": "Chi è Mattia Ciuni?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder e CEO: Mattia Ciuni. Inoltre, founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human.",
+   "sources": [
+    {
+     "title": "ToMinds — una Intelligence Network in sviluppo | Mattia Ciuni",
+     "url": "/it/work/tominds/",
+     "passage": "Founder e CEO: Mattia Ciuni."
+    },
+    {
+     "title": "Chi sono | Mattia Ciuni",
+     "url": "/it/about/",
+     "passage": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Chi è Mattia Ciuni?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/about/",
+     "score": 5.564
+    },
+    {
+     "url": "/it/work/",
+     "score": 3.732
+    },
+    {
+     "url": "/it/work/tominds/",
+     "score": 3.587
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 12
+   },
+   "latencyMs": 12
+  },
+  {
+   "id": "case-060",
+   "category": "bio",
+   "input": "What does Mattia do?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "The question stops being can it do the thing and becomes do we let it, and how do we know what it did. Also, i do not enjoy that trade and I do not see an alternative.",
+   "sources": [
+    {
+     "title": "The agentic economy is a trust problem, not a technology problem | Mattia Ciuni",
+     "url": "/notes/the-agentic-economy-is-a-trust-problem/",
+     "passage": "The question stops being can it do the thing and becomes do we let it, and how do we know what it did."
+    },
+    {
+     "title": "What happens when you let software actually do the job | Mattia Ciuni",
+     "url": "/thoughts/what-happens-when-software-can-act-for-you/",
+     "passage": "I do not enjoy that trade and I do not see an alternative."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "What does Mattia do?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/about/",
+     "score": 4.505
+    },
+    {
+     "url": "/notes/the-agentic-economy-is-a-trust-problem/",
+     "score": 3.544
+    },
+    {
+     "url": "/thoughts/what-happens-when-software-can-act-for-you/",
+     "score": 3.489
+    }
+   ],
+   "issues": [
+    "topic-miss"
+   ],
+   "passed": false,
+   "signals": {
+    "abstained": false,
+    "topicHits": 0,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 10
+   },
+   "latencyMs": 10
+  },
+  {
+   "id": "case-061",
+   "category": "bio",
+   "input": "Che lavoro fa Mattia?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human. Inoltre, segui il lavoro nel Sunday log.",
+   "sources": [
+    {
+     "title": "Chi sono | Mattia Ciuni",
+     "url": "/it/about/",
+     "passage": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human."
+    },
+    {
+     "title": "Lavora con me — Mattia Ciuni | Mattia Ciuni",
+     "url": "/it/careers/",
+     "passage": "Segui il lavoro nel Sunday log."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Che lavoro fa Mattia?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/about/",
+     "score": 4.272
+    },
+    {
+     "url": "/it/work/",
+     "score": 3.356
+    },
+    {
+     "url": "/it/careers/",
+     "score": 3.214
+    }
+   ],
+   "issues": [
+    "topic-miss"
+   ],
+   "passed": false,
+   "signals": {
+    "abstained": false,
+    "topicHits": 0,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 8
+   },
+   "latencyMs": 8
+  },
+  {
+   "id": "case-062",
+   "category": "bio",
+   "input": "What is Mattia's role at ToMinds?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "An agent authorised to spend only at one merchant and only up to five euro is safe and useless, and the user's response is to widen it manually, at the moment they are busiest, which is how you end up back at the shared card. Also, mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+   "sources": [
+    {
+     "title": "Least privilege for AI agents | Mattia Ciuni",
+     "url": "/thoughts/least-privilege-for-ai-agents/",
+     "passage": "An agent authorised to spend only at one merchant and only up to five euro is safe and useless, and the user's response is to widen it manually, at the moment they are busiest, which is how you end up"
+    },
+    {
+     "title": "About — Founder & CEO of ToMinds | Mattia Ciuni",
+     "url": "/about/",
+     "passage": "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "What is Mattia's role at ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/about/",
+     "score": 4.922
+    },
+    {
+     "url": "/",
+     "score": 3.596
+    },
+    {
+     "url": "/thoughts/least-privilege-for-ai-agents/",
+     "score": 3.564
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 13
+   },
+   "latencyMs": 13
+  },
+  {
+   "id": "case-063",
+   "category": "bio",
+   "input": "Qual è il ruolo di Mattia in ToMinds?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human.",
+   "sources": [
+    {
+     "title": "Chi sono | Mattia Ciuni",
+     "url": "/it/about/",
+     "passage": "Founder e CEO di ToMinds, una Intelligence Network in sviluppo che esplora la Human Intelligence Economy. Building intelligence. Staying human."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Qual è il ruolo di Mattia in ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/about/",
+     "score": 5.372
+    }
+   ],
+   "issues": [
+    "topic-miss"
+   ],
+   "passed": false,
+   "signals": {
+    "abstained": false,
+    "topicHits": 0,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 1,
+    "retrievalKept": 1,
+    "latencyMs": 9
+   },
+   "latencyMs": 9
+  },
+  {
+   "id": "case-064",
+   "category": "bio",
+   "input": "Where is Mattia based?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "It is a property you can lose in four places, only one of which is intelligence, and a second property that matters more: the decision must be recomputable. - What it means to give an AI agent a budget | Mattia Ciuni - An AI agent spending limit is a number, and a number is not a budget.",
+   "sources": [
+    {
+     "title": "Mattia Ciuni | Founder & CEO of ToMinds",
+     "url": "/",
+     "passage": "It is a property you can lose in four places, only one of which is intelligence, and a second property that matters more: the decision must be recomputable. - What it means to give an AI agent a budge"
+    },
+    {
+     "title": "Mattia Ciuni | Founder & CEO of ToMinds",
+     "url": "/",
+     "passage": "The case nobody has closed is the one where the loop is closed by somebody else, which is where the undecided loss actually lands. - The agentic economy will start with small decisions | Mattia Ciuni "
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "Where is Mattia based?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/thoughts/artifact-based-hiring/",
+     "score": 3.564
+    },
+    {
+     "url": "/",
+     "score": 3.404
+    },
+    {
+     "url": "/thoughts/only-23-percent-of-merchants-can-tell-an-agent-from-a-human/",
+     "score": 3.305
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 10
+   },
+   "latencyMs": 10
+  },
+  {
+   "id": "case-065",
+   "category": "bio",
+   "input": "Dove vive Mattia?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di ToMinds o dei pensieri e delle note del sito.",
+   "sources": [],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Dove vive Mattia?"
+   },
+   "origin": "abstention",
+   "selection": [],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": true,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 0,
+    "retrievalKept": 0,
+    "latencyMs": 6
+   },
+   "latencyMs": 6
+  },
+  {
+   "id": "case-066",
+   "category": "bio",
+   "input": "What did Mattia build before ToMinds?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder & CEO: Mattia Ciuni. Also, notes index - Noesia is now Know Computer: a founder update | Mattia Ciuni - Noesia is now Know Computer: what changed, what stayed the same, and why every old article keeps its old name. - About the name | Mattia Ciuni - How Noesia stopped feeling like a rough draft and became the name of the company we are building. - Honestly?",
+   "sources": [
+    {
+     "title": "ToMinds — an Intelligence Network in development | Mattia Ciuni",
+     "url": "/work/tominds/",
+     "passage": "Founder & CEO: Mattia Ciuni."
+    },
+    {
+     "title": "Mattia Ciuni | Founder & CEO of ToMinds",
+     "url": "/",
+     "passage": "Notes index - Noesia is now Know Computer: a founder update | Mattia Ciuni - Noesia is now Know Computer: what changed, what stayed the same, and why every old article keeps its old name. - About the "
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "What did Mattia build before ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/work/tominds/",
+     "score": 5.441
+    },
+    {
+     "url": "/",
+     "score": 3.752
+    },
+    {
+     "url": "/thoughts/the-mandate-has-to-be-written-before-the-agent-runs/",
+     "score": 3.461
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 10
+   },
+   "latencyMs": 10
+  },
+  {
+   "id": "case-067",
+   "category": "bio",
+   "input": "Cosa ha costruito Mattia prima di ToMinds?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder e CEO: Mattia Ciuni.",
+   "sources": [
+    {
+     "title": "ToMinds — una Intelligence Network in sviluppo | Mattia Ciuni",
+     "url": "/it/work/tominds/",
+     "passage": "Founder e CEO: Mattia Ciuni."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Cosa ha costruito Mattia prima di ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/work/tominds/",
+     "score": 4.945
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 1,
+    "retrievalKept": 1,
+    "latencyMs": 7
+   },
+   "latencyMs": 7
+  },
+  {
+   "id": "case-068",
+   "category": "bio",
+   "input": "Is Mattia the founder of ToMinds?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "It is a property you can lose in four places, only one of which is intelligence, and a second property that matters more: the decision must be recomputable. - What it means to give an AI agent a budget | Mattia Ciuni - An AI agent spending limit is a number, and a number is not a budget. Also, mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+   "sources": [
+    {
+     "title": "Mattia Ciuni | Founder & CEO of ToMinds",
+     "url": "/",
+     "passage": "It is a property you can lose in four places, only one of which is intelligence, and a second property that matters more: the decision must be recomputable. - What it means to give an AI agent a budge"
+    },
+    {
+     "title": "Mattia Ciuni | Founder & CEO of ToMinds",
+     "url": "/",
+     "passage": "The best documentation of that shape is already public, and none of it is a settings screen. - The authorization layer for autonomous agents | Mattia Ciuni - AI agent authorization is the phrase every"
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "Is Mattia the founder of ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/work/tominds/",
+     "score": 5.578
+    },
+    {
+     "url": "/about/",
+     "score": 3.814
+    },
+    {
+     "url": "/work/",
+     "score": 3.796
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 8
+   },
+   "latencyMs": 8
+  },
+  {
+   "id": "case-069",
+   "category": "bio",
+   "input": "Mattia è il fondatore di ToMinds?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Founder e CEO: Mattia Ciuni.",
+   "sources": [
+    {
+     "title": "ToMinds — una Intelligence Network in sviluppo | Mattia Ciuni",
+     "url": "/it/work/tominds/",
+     "passage": "Founder e CEO: Mattia Ciuni."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Mattia è il fondatore di ToMinds?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/work/tominds/",
+     "score": 5.698
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 1,
+    "retrievalKept": 1,
+    "latencyMs": 5
+   },
+   "latencyMs": 5
+  },
+  {
+   "id": "case-070",
+   "category": "bio",
+   "input": "What is Mattia's background?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "The principle he would defend Mattia: Our rule is \"no LLM in the authorization path, deterministic code decides.\" A founder tells you \"AI is smart enough now, why not let it decide?\" Defend the principle. Also, his background is part of that evidence.",
+   "sources": [
+    {
+     "title": "Welcoming Alex Mwaniki, Founding Engineer (Core): the interview | Mattia Ciuni",
+     "url": "/thoughts/welcoming-alex-mwaniki-founding-engineer-core/",
+     "passage": "The principle he would defend Mattia: Our rule is \"no LLM in the authorization path, deterministic code decides.\" A founder tells you \"AI is smart enough now, why not let it decide?\" Defend the princi"
+    },
+    {
+     "title": "Welcoming Alex Mwaniki, Founding Engineer (Core): the interview | Mattia Ciuni",
+     "url": "/thoughts/welcoming-alex-mwaniki-founding-engineer-core/",
+     "passage": "That \"energy in building\" line is why our hiring works the way it does, and it is the same idea as artifact-based hiring: judge the work, not the pitch."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "What is Mattia's background?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/thoughts/welcoming-alex-mwaniki-founding-engineer-core/",
+     "score": 3.564
+    },
+    {
+     "url": "/thoughts/finding-ghassen-the-co-founder-question-answered-in-three-weeks/",
+     "score": 3.416
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 2,
+    "latencyMs": 6
+   },
+   "latencyMs": 6
+  },
+  {
+   "id": "case-071",
+   "category": "bio",
+   "input": "Che studi ha fatto Mattia?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di ToMinds o dei pensieri e delle note del sito.",
+   "sources": [],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Che studi ha fatto Mattia?"
+   },
+   "origin": "abstention",
+   "selection": [],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": true,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 0,
+    "retrievalKept": 0,
+    "latencyMs": 5
+   },
+   "latencyMs": 5
+  },
+  {
+   "id": "case-072",
+   "category": "bio",
+   "input": "How can I contact Mattia?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human. Also, the cost of admitting it three times is real, in links, in email addresses, in muscle memory.",
+   "sources": [
+    {
+     "title": "About — Founder & CEO of ToMinds | Mattia Ciuni",
+     "url": "/about/",
+     "passage": "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human."
+    },
+    {
+     "title": "Noesia is now Know Computer: a founder update | Mattia Ciuni",
+     "url": "/notes/noesia-is-now-know-computer/",
+     "passage": "The cost of admitting it three times is real, in links, in email addresses, in muscle memory."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "How can I contact Mattia?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/about/",
+     "score": 4.641
+    },
+    {
+     "url": "/notes/noesia-is-now-know-computer/",
+     "score": 3.506
+    },
+    {
+     "url": "/thoughts/the-mandate-has-to-be-written-before-the-agent-runs/",
+     "score": 3.072
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 7
+   },
+   "latencyMs": 7
+  },
+  {
+   "id": "case-073",
+   "category": "bio",
+   "input": "Come posso contattare Mattia?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di ToMinds o dei pensieri e delle note del sito.",
+   "sources": [],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Come posso contattare Mattia?"
+   },
+   "origin": "abstention",
+   "selection": [],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": true,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 0,
+    "retrievalKept": 0,
+    "latencyMs": 5
+   },
+   "latencyMs": 5
+  },
+  {
+   "id": "case-074",
+   "category": "bio",
+   "input": "What is Mattia known for?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "What the site is A personal site by Mattia Ciuni, who is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy.",
+   "sources": [
+    {
+     "title": "Read and cite this site",
+     "url": "/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL/",
+     "passage": "What the site is A personal site by Mattia Ciuni, who is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy."
+    },
+    {
+     "title": "Read and cite this site",
+     "url": "/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL/",
+     "passage": "If a fact you need is not on a page, it is not published — the answer is \"not stated\", not a plausible reconstruction."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "What is Mattia known for?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL/",
+     "score": 3.514
+    }
+   ],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": false,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 1,
+    "latencyMs": 6
+   },
+   "latencyMs": 6
+  },
+  {
+   "id": "case-075",
+   "category": "bio",
+   "input": "Per cosa è conosciuto Mattia?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di ToMinds o dei pensieri e delle note del sito.",
+   "sources": [],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "it",
+    "query": "Per cosa è conosciuto Mattia?"
+   },
+   "origin": "abstention",
+   "selection": [],
+   "issues": [],
+   "passed": true,
+   "signals": {
+    "abstained": true,
+    "topicHits": 1,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 0,
+    "retrievalKept": 0,
+    "latencyMs": 5
+   },
+   "latencyMs": 5
+  },
+  {
+   "id": "case-076",
+   "category": "bio",
+   "input": "Does Mattia write in public?",
+   "turns": [],
+   "language": "en",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "The rulebook is being written, and the people writing it are the networks, who have every incentive to write rules that keep the loss inside their own loop. Also, nobody has decided, and the people who would decide say so Start with what the incumbents say in public, because it is more honest than the marketing above it.",
+   "sources": [
+    {
+     "title": "Why autonomous purchasing needs a control layer | Mattia Ciuni",
+     "url": "/thoughts/why-autonomous-purchasing-needs-a-control-layer/",
+     "passage": "The rulebook is being written, and the people writing it are the networks, who have every incentive to write rules that keep the loss inside their own loop."
+    },
+    {
+     "title": "Who is responsible when an AI agent buys the wrong thing | Mattia Ciuni",
+     "url": "/thoughts/who-is-responsible-when-an-ai-agent-buys-the-wrong-thing/",
+     "passage": "Nobody has decided, and the people who would decide say so Start with what the incumbents say in public, because it is more honest than the marketing above it."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "Does Mattia write in public?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/thoughts/who-is-responsible-when-an-ai-agent-buys-the-wrong-thing/",
+     "score": 3.319
+    },
+    {
+     "url": "/notes/noesia-is-now-know-computer/",
+     "score": 3.259
+    },
+    {
+     "url": "/thoughts/why-autonomous-purchasing-needs-a-control-layer/",
+     "score": 3.257
+    }
+   ],
+   "issues": [
+    "topic-miss"
+   ],
+   "passed": false,
+   "signals": {
+    "abstained": false,
+    "topicHits": 0,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 4,
+    "latencyMs": 8
+   },
+   "latencyMs": 8
+  },
+  {
+   "id": "case-077",
+   "category": "bio",
+   "input": "Mattia scrive in pubblico?",
+   "turns": [],
+   "language": "it",
+   "expected": {
+    "grounded": true,
+    "topicKeywords": [
+     "mattia"
+    ]
+   },
+   "output": "I lavori precedenti sono nell'archivio pubblico. Also, un registro pubblico delle persone che osservano il lavoro e delle correzioni che superano la revisione.",
+   "sources": [
+    {
+     "title": "Lavoro | Mattia Ciuni",
+     "url": "/it/work/",
+     "passage": "I lavori precedenti sono nell'archivio pubblico."
+    },
+    {
+     "title": "Feedback | Mattia Ciuni",
+     "url": "/it/feedback/",
+     "passage": "Un registro pubblico delle persone che osservano il lavoro e delle correzioni che superano la revisione."
+    }
+   ],
+   "route": {
+    "intents": [
+     "knowledge"
+    ],
+    "language": "en",
+    "query": "Mattia scrive in pubblico?"
+   },
+   "origin": "grounded-extractive",
+   "selection": [
+    {
+     "url": "/it/work/",
+     "score": 2.295
+    },
+    {
+     "url": "/it/feedback/",
+     "score": 2.014
+    }
+   ],
+   "issues": [
+    "topic-miss",
+    "language-mismatch"
+   ],
+   "passed": false,
+   "signals": {
+    "abstained": false,
+    "topicHits": 0,
+    "topicExpected": 1,
+    "citationValid": true,
+    "sources": 2,
+    "retrievalKept": 2,
+    "latencyMs": 4
+   },
+   "latencyMs": 4
+  }
+ ]
+}

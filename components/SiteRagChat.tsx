@@ -1,71 +1,48 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { clearChatMessages, loadChatMessages, saveChatMessages } from "@/lib/chat-storage";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage } from "@/lib/chat-storage";
 import { processDocument } from "@/lib/document-processor";
-import BrainEntity, { type BrainState } from "@/components/BrainEntity";
+import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
-import { AVAILABLE_MODELS } from "@/lib/model-registry";
+import DiscoveryAnnotation, { readDiscoveryDismissed } from "@/components/DiscoveryAnnotation";
+import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
+import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
 import { EnergyVAD } from "@/lib/local-vad";
-import { loadKnowledgeIndex, loadEmbeddings, hybridRetrieve, extractiveAnswer, type RagEntry } from "@/lib/local-knowledge";
-import { loadLLM, isLLMLoaded, generateText, unloadLLM } from "@/lib/local-llm";
-import { loadSTT, isSTTLoaded, transcribeAudio, unloadSTT } from "@/lib/local-stt";
+import { isSTTLoaded, loadSTT, setSTTLanguage, transcribeAudio, unloadSTT } from "@/lib/local-stt";
+import { generateChat, isLLMLoaded, loadLLM, unloadLLM } from "@/lib/local-llm";
+import { DEFAULT_MODEL_ID, detectDevice, pickModelForDevice } from "@/lib/model-registry";
+import { buildIndex, retrieve, selectEvidence, type EmbeddingsData, type MindEntry } from "@/lib/mind-retrieval";
+import {
+  buildPrompt,
+  canonicalHint,
+  cleanModelOutput,
+  composeGroundedAnswer,
+  deterministicAnswer,
+  evidenceAnswersType,
+  route,
+  validateAnswer,
+  type MindContext,
+  type MindTurn,
+} from "@/lib/mind-engine";
+import { runTools } from "@/lib/mind-tools";
 import { clearPassageHighlight, locatePassage, validateTarget } from "@/lib/guided-navigation";
 
-type ChatMessage = import("@/lib/chat-storage").ChatMessage;
-
 /**
- * The Living Mind interaction layer.
+ * The Living Mind.
  *
- * Idle: a floating brain, nothing else. Every other piece of interface is
- * disclosed only by an intentional action, and collapses again on its own.
+ * Three surfaces, one session: the brain at the top, the compact composer
+ * beneath it, and — in text mode only — independent bubbles bottom-right.
+ * Nothing else exists at rest.
  */
 
-type Phase = "idle" | "activated" | "listening" | "speaking" | "guided";
-
-type Attachment = {
-  id: string;
-  name: string;
-  size: number;
-  state: "reading" | "ready" | "error";
-  progress: number;
-  text: string;
-  error?: string;
-};
+type Attachment = { id: string; name: string; size: number; state: "reading" | "ready" | "error"; text: string; error?: string };
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ACCEPT = ".txt,.md,.csv,.json,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.ogg";
 
-function initialPrompts(path: string) {
-  if (path.startsWith("/thoughts/")) return ["Summarize this Thought", "Show me related Thoughts"];
-  if (path.startsWith("/notes/")) return ["Summarize this Note", "Show me related Notes"];
-  if (path.startsWith("/feedback/")) return ["What changed thanks to this feedback?", "Show me the Feedback index"];
-  if (path.startsWith("/work/tominds")) return ["What is ToMinds?", "What is the Human Intelligence Economy?"];
-  return ["Who is Mattia Ciuni?", "What is ToMinds?", "Show me the latest Notes"];
-}
-
-function pageLabel(path: string) {
-  if (path === "/") return "Home";
-  if (path === "/thoughts") return "Thoughts";
-  if (path === "/notes") return "Notes";
-  if (path === "/feedback") return "Feedback";
-  if (path === "/work/tominds") return "ToMinds";
-  if (path === "/about") return "About";
-  const tail = path.split("/").filter(Boolean).pop();
-  return tail ? tail.replace(/-/g, " ") : "This page";
-}
-
-function formatSeconds(seconds: number) {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function readFlag(key: string) {
+function readExpanded() {
   try {
-    return sessionStorage.getItem(key) === "true";
+    return sessionStorage.getItem("mind-expanded") === "true";
   } catch {
     return false;
   }
@@ -84,181 +61,239 @@ function takePendingReveal() {
   }
 }
 
-function fileSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+/** Cut an attached document into retrievable passages. */
+function chunkDocument(text: string, name: string, url: string, language: string): MindEntry[] {
+  const clean = text.replace(/\r/g, "").replace(/[ \t]+/g, " ").trim();
+  if (!clean) return [];
+  const paragraphs = clean.split(/\n{2,}/).filter((part) => part.trim().length > 24);
+  const chunks: string[] = [];
+  let buffer = "";
+  for (const paragraph of paragraphs.length ? paragraphs : [clean]) {
+    if ((buffer + "\n\n" + paragraph).length > 900 && buffer) {
+      chunks.push(buffer);
+      buffer = paragraph;
+    } else {
+      buffer = buffer ? `${buffer}\n\n${paragraph}` : paragraph;
+    }
+  }
+  if (buffer) chunks.push(buffer);
+  return chunks.map((content, index) => ({
+    id: `attachment-${index}`,
+    title: name,
+    description: "",
+    content,
+    url,
+    type: "attachment",
+    language,
+  }));
 }
 
-export function SiteRagChat() {
-  const router = useRouter();
+let idCounter = 0;
+const nextId = () => `m${Date.now().toString(36)}-${++idCounter}`;
 
-  // ---- composition state ----
-  const [phase, setPhase] = useState<Phase>(() => (readFlag("mind-expanded") ? "activated" : "idle"));
+export function SiteRagChat() {
+  const [path, setPath] = useState(() => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/$/, "") || "/"));
+  const [expanded, setExpanded] = useState(() => readExpanded());
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [streamingText, setStreamingText] = useState("");
-  const [path] = useState(() => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/$/, "") || "/"));
-  const [recording, setRecording] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readDiscoveryDismissed()));
+  const [labelExpanded, setLabelExpanded] = useState(false);
+
+  const [value, setValue] = useState("");
+  const [messages, setMessages] = useState<BubbleMessage[]>([]);
+  const [status, setStatus] = useState<ComposerStatus>("idle");
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [amplitude, setAmplitude] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [voiceNote, setVoiceNote] = useState<{ url: string; seconds: number } | null>(null);
-  const [expanded, setExpanded] = useState(() => readFlag("mind-expanded"));
-  const [pendingReveal, setPendingReveal] = useState<string | null>(() => takePendingReveal());
-  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [preparingPct, setPreparingPct] = useState<number | null>(null);
+  const [humanTranscript, setHumanTranscript] = useState("");
+  const [humanFinal, setHumanFinal] = useState(false);
+  const [spokenSentence, setSpokenSentence] = useState("");
+  const [callActive, setCallActive] = useState(false);
+  const [modelOffer, setModelOffer] = useState(false);
 
-  // ---- intelligence state (unchanged engine) ----
-  const [knowledge, setKnowledge] = useState<RagEntry[]>([]);
-  const [embeddings, setEmbeddings] = useState<Awaited<ReturnType<typeof loadEmbeddings>>>(null);
-  const [consentLLM, setConsentLLM] = useState(false);
-  const [consentSTT, setConsentSTT] = useState(false);
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-  const [offlineReady] = useState(() => typeof indexedDB !== "undefined");
-
-  // ---- guidance ----
+  const knowledgeRef = useRef<MindEntry[] | null>(null);
+  const indexRef = useRef<ReturnType<typeof buildIndex> | null>(null);
+  const embeddingsRef = useRef<EmbeddingsData | null>(null);
   const [cursor, setCursor] = useState<{ x: number; y: number; visible: boolean }>({ x: 0, y: 0, visible: false });
   const [underline, setUnderline] = useState<UnderlineRect[]>([]);
-  const passageRef = useRef<string>("");
-  const askRef = useRef<(value: string) => void>(() => undefined);
+  const passageRef = useRef("");
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const turnRef = useRef(0);
+  const modelReadyRef = useRef(false);
+  const consentAskedRef = useRef(false);
+  const sttReadyRef = useRef(false);
+  const messagesRef = useRef<BubbleMessage[]>([]);
+  const pendingRevealRef = useRef<string | null>(typeof window === "undefined" ? null : takePendingReveal());
+  const streamElRef = useRef<string>("");
+
+  // voice
+  const vadRef = useRef<EnergyVAD | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const streamRef = useRef<MediaStream | null>(null);
+  const callActiveRef = useRef(false);
+  const listeningRef = useRef(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef(0);
-  const vadRef = useRef<EnergyVAD | null>(null);
-  const speakRafRef = useRef(0);
   const recordStartRef = useRef(0);
-
-  // ---- lifecycle: load local knowledge, restore conversation ----
-  useEffect(() => {
-    void loadChatMessages().then((saved) => {
-      if (saved.length) setMessages(saved);
-    });
-    loadKnowledgeIndex()
-      .then((entries) => setKnowledge(entries))
-      .catch(() => setKnowledge([]));
-    loadEmbeddings().then((e) => setEmbeddings(e)).catch(() => undefined);
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
-  }, []);
+  const endpointAtRef = useRef(0);
+  const bargeRef = useRef<EnergyVAD | null>(null);
 
   useEffect(() => {
-    if (messages.length) void saveChatMessages(messages);
+    messagesRef.current = messages;
   }, [messages]);
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem("mind-expanded", String(expanded));
-    } catch {
-      /* ignore */
-    }
-  }, [expanded]);
+  /* ------------------------------------------------------- persistence */
 
-  // Cleans up audio resources on unmount.
   useEffect(() => {
+    let cancelled = false;
+    loadChatMessages()
+      .then((stored) => {
+        if (cancelled || !stored?.length) return;
+        setMessages(
+          stored.slice(-12).map((message: ChatMessage) => ({
+            id: nextId(),
+            role: message.role,
+            text: message.text,
+            sources: message.sources,
+          })),
+        );
+      })
+      .catch(() => undefined);
     return () => {
-      cancelAnimationFrame(rafRef.current);
-      cancelAnimationFrame(speakRafRef.current);
-      audioCtxRef.current?.close().catch(() => undefined);
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      window.speechSynthesis?.cancel();
+      cancelled = true;
     };
   }, []);
 
-  const prompts = useMemo(() => initialPrompts(path), [path]);
-  const readyAttachments = useMemo(() => attachments.filter((a) => a.state === "ready"), [attachments]);
-  const readingAttachment = useMemo(() => attachments.some((a) => a.state === "reading"), [attachments]);
+  const persist = useCallback((list: BubbleMessage[]) => {
+    const payload: ChatMessage[] = list.slice(-12).map((message) => ({
+      role: message.role,
+      text: message.text,
+      sources: message.sources,
+    }));
+    void saveChatMessages(payload).catch(() => undefined);
+  }, []);
 
-  // ---- brain state derives from real activity, never from a timer ----
-  const brainState: BrainState = recording
-    ? "listening"
-    : busy
-      ? "thinking"
-      : speaking
-        ? "speaking"
-        : readingAttachment
-          ? "reading"
+  /* --------------------------------------------------- knowledge loading */
+
+  const ensureKnowledge = useCallback(async () => {
+    if (knowledgeRef.current) return knowledgeRef.current;
+    try {
+      const res = await fetch("/rag/index.json");
+      if (!res.ok) throw new Error("index");
+      const data = (await res.json()) as { entries: MindEntry[] };
+      knowledgeRef.current = data.entries;
+      indexRef.current = buildIndex(data.entries);
+      fetch("/rag/embeddings.json")
+        .then((response) => (response.ok ? response.json() : null))
+        .then((embeddings) => {
+          embeddingsRef.current = embeddings;
+        })
+        .catch(() => undefined);
+      return data.entries;
+    } catch {
+      return [];
+    }
+  }, []);
+
+  /* --------------------------------------------------------------- brain */
+
+  // Scroll affects the artwork only: a couple of degrees of damped rotation.
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const delta = window.scrollY - last;
+        last = window.scrollY;
+        setBrainScrollInput(Math.max(-1, Math.min(1, delta / 90)), 0);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  // Keep the route in sync when the visitor navigates internally.
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname.replace(/\/$/, "") || "/");
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  const brainState: BrainState =
+    status === "listening" || status === "transcribing"
+      ? "listening"
+      : status === "thinking" || status === "generating"
+        ? "thinking"
+        : status === "speaking"
+          ? "speaking"
           : cursor.visible
             ? "navigating"
             : expanded
               ? "active"
               : hovered
                 ? "hover"
-                : online
-                  ? "idle"
-                  : "offline";
+                : "idle";
 
-  // =====================================================================
-  // Guidance
-  // =====================================================================
+  /* ------------------------------------------------------------ guidance */
 
   const clearGuidance = useCallback(() => {
-    setCursor((c) => ({ ...c, visible: false }));
+    setCursor((current) => ({ ...current, visible: false }));
     setUnderline([]);
     clearPassageHighlight();
     passageRef.current = "";
   }, []);
 
-  function guideToPassage(passage: string) {
+  const guideToPassage = useCallback((passage: string) => {
     const found = locatePassage(passage);
     if (!found) return false;
     passageRef.current = passage;
     setUnderline(found.rects);
     setCursor({ x: found.anchor.x, y: found.anchor.y, visible: true });
     const first = found.rects[0];
-    const target = first.y + window.scrollY - window.innerHeight * 0.35;
-    window.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
-    setPhase("guided");
+    window.scrollTo({ top: Math.max(0, first.y + window.scrollY - window.innerHeight * 0.35), behavior: "smooth" });
     return true;
-  }
+  }, []);
 
-  function guideToSource(url: string, passage?: string) {
-    const known = knowledge.map((entry) => entry.url);
-    const target = validateTarget(url, known);
-    if (!target) return;
-    const normalize = (value: string) => value.replace(/\/+$/, "") || "/";
-    const here = normalize(window.location.pathname);
-    if (normalize(target.split("?")[0].split("#")[0]) === here) {
-      if (passage) guideToPassage(passage);
-      return;
-    }
-    if (passage) {
-      try {
-        sessionStorage.setItem("mind-reveal", JSON.stringify({ url: target, passage }));
-      } catch {
-        /* ignore */
+  const guideToSource = useCallback(
+    (url: string, passage?: string) => {
+      const known = (knowledgeRef.current ?? []).map((entry) => entry.url);
+      const target = validateTarget(url, known);
+      if (!target) return;
+      const normalize = (input: string) => input.replace(/\/+$/, "") || "/";
+      if (normalize(target.split("?")[0].split("#")[0]) === normalize(window.location.pathname)) {
+        if (passage) guideToPassage(passage);
+        return;
       }
-    }
-    setExpanded(false);
-    setPhase("idle");
-    router.push(target);
-  }
+      if (passage) {
+        try {
+          sessionStorage.setItem("mind-reveal", JSON.stringify({ url: target, passage }));
+          pendingRevealRef.current = passage;
+        } catch {
+          /* ignore */
+        }
+      }
+      window.location.assign(target);
+    },
+    [guideToPassage],
+  );
 
-  // Resume a guided passage that was requested before a page change.
   useEffect(() => {
-    if (!pendingReveal) return;
+    if (!pendingRevealRef.current) return;
+    const passage = pendingRevealRef.current;
     const timer = window.setTimeout(() => {
-      guideToPassage(pendingReveal);
-      setPendingReveal(null);
+      pendingRevealRef.current = null;
+      guideToPassage(passage);
     }, 420);
     return () => window.clearTimeout(timer);
-  }, [pendingReveal]);
+  }, [guideToPassage]);
 
-  // Keep the underline aligned while the visitor scrolls during guidance.
   useEffect(() => {
     if (!underline.length || !passageRef.current) return;
     const onScroll = () => {
@@ -272,729 +307,573 @@ export function SiteRagChat() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [underline.length]);
 
-  // =====================================================================
-  // Voice
-  // =====================================================================
+  /* ---------------------------------------------------------------- voice */
 
-  function stopMicMeter() {
-    cancelAnimationFrame(rafRef.current);
-    setAmplitude(0);
-  }
-
-  const startRecording = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    // Speech recognition loads on first voice use, never before.
-    if (!isSTTLoaded() && !consentSTT) {
-      setConsentSTT(true);
-      void loadSTT();
-    }
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      return;
-    }
-    streamRef.current = stream;
-    const ctx = new AudioContext();
-    const source = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.6;
-    source.connect(analyser);
-    audioCtxRef.current = ctx;
-
-    const buffer = new Uint8Array(analyser.frequencyBinCount);
-    let lastPush = 0;
-    const meter = (now: number) => {
-      rafRef.current = requestAnimationFrame(meter);
-      analyser.getByteFrequencyData(buffer);
-      let sum = 0;
-      for (let i = 0; i < buffer.length; i++) sum += buffer[i] * buffer[i];
-      const rms = Math.sqrt(sum / buffer.length) / 255;
-      if (now - lastPush > 45) {
-        lastPush = now;
-        setAmplitude(Math.min(1, rms * 2.4));
-      }
-    };
-    rafRef.current = requestAnimationFrame(meter);
-
-    const recorder = new MediaRecorder(stream);
-    chunksRef.current = [];
-    recordStartRef.current = Date.now();
-    recorder.ondataavailable = (event) => {
-      if (event.data.size > 0) chunksRef.current.push(event.data);
-    };
-    recorder.onstop = async () => {
-      stopMicMeter();
-      stream.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-      audioCtxRef.current?.close().catch(() => undefined);
-      audioCtxRef.current = null;
-      setRecording(false);
-      const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-      const seconds = (Date.now() - recordStartRef.current) / 1000;
-      const url = URL.createObjectURL(blob);
-      setVoiceNote({ url, seconds });
-      if (!isSTTLoaded()) {
-        await loadSTT().catch(() => false);
-      }
-      const text = isSTTLoaded() ? await transcribeAudio(blob).catch(() => "") : "";
-      if (text.trim()) {
-        setQuestion(text.trim());
-        askRef.current(text.trim());
-      }
-    };
-    recorderRef.current = recorder;
-    recorder.start();
-    setRecording(true);
-    setPhase("activated");
-    setExpanded(true);
-  }, [consentSTT]);
-
-  const stopRecording = useCallback(() => {
+  const releaseMic = useCallback(() => {
+    vadRef.current?.stop();
+    vadRef.current = null;
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+    recorderRef.current = null;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    audioCtxRef.current?.close().catch(() => undefined);
+    audioCtxRef.current = null;
+    cancelAnimationFrame(rafRef.current);
+    listeningRef.current = false;
+    setAmplitude(0);
   }, []);
 
   const stopSpeaking = useCallback(() => {
     window.speechSynthesis?.cancel();
-    cancelAnimationFrame(speakRafRef.current);
-    setSpeaking(false);
+    bargeRef.current?.stop();
+    bargeRef.current = null;
+    setSpokenSentence("");
+    setSpeakingId(null);
     setAmplitude(0);
-    setPhase("activated");
+    setStatus((current) => (current === "speaking" ? "idle" : current));
   }, []);
 
-  /**
-   * Speaks an answer and exposes a real (event-driven) level so the dots move
-   * with the words that are actually being pronounced.
-   */
   const speak = useCallback(
-    (text: string) => {
+    (text: string, messageId?: string) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text.slice(0, 1200));
-      utterance.lang = "en-US";
-      let level = 0;
-      const decay = () => {
-        level *= 0.92;
-        setAmplitude(level);
-        if (level > 0.01) speakRafRef.current = requestAnimationFrame(decay);
-        else setAmplitude(0);
+      const speech = text
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[*_#`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const chunks = speech.match(/[^.!?]+[.!?]?/g) ?? [speech];
+      setSpeakingId(messageId ?? null);
+      setStatus("speaking");
+      let sentenceIndex = 0;
+
+      const speakNext = () => {
+        if (sentenceIndex >= chunks.length) {
+          setSpokenSentence("");
+          setSpeakingId(null);
+          setAmplitude(0);
+          setStatus("idle");
+          if (callActiveRef.current) void beginListening();
+          return;
+        }
+        const sentence = chunks[sentenceIndex++].trim();
+        setSpokenSentence(sentence);
+        const utterance = new SpeechSynthesisUtterance(sentence);
+        utterance.lang = /[àèéìòù]/.test(sentence) ? "it-IT" : "en-US";
+        utterance.rate = 1.02;
+        let level = 0;
+        utterance.onboundary = () => {
+          level = 0.65;
+          setAmplitude(level);
+        };
+        utterance.onend = () => {
+          setAmplitude(0);
+          speakNext();
+        };
+        utterance.onerror = () => {
+          setAmplitude(0);
+          setStatus("idle");
+        };
+        window.speechSynthesis.speak(utterance);
       };
-      utterance.onboundary = () => {
-        level = 0.6 + Math.random() * 0.35;
-        setAmplitude(level);
-        cancelAnimationFrame(speakRafRef.current);
-        speakRafRef.current = requestAnimationFrame(decay);
-      };
-      utterance.onstart = () => setSpeaking(true);
-      utterance.onend = () => {
-        setSpeaking(false);
-        cancelAnimationFrame(speakRafRef.current);
-        setAmplitude(0);
-      };
-      utterance.onerror = () => {
-        setSpeaking(false);
-        setAmplitude(0);
-      };
-      window.speechSynthesis.speak(utterance);
+      speakNext();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
-  // Barge-in: a real microphone level cancels the voice as soon as the visitor speaks.
-  const speakWithBargeIn = useCallback(
-    async (text: string) => {
-      if (!("speechSynthesis" in window)) return;
-      let stream: MediaStream | null = null;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch {
-        speak(text);
+  /* ------------------------------------------------------------- answering */
+
+  const ask = useCallback(
+    async (rawText: string, attachmentText?: string, documentName?: string) => {
+      const text = rawText.trim();
+      if (!text && !attachmentText) return;
+      const turn = ++turnRef.current;
+
+      setMessages((current) => {
+        const next: BubbleMessage[] = [...current, { id: nextId(), role: "user", text: text || "(document)" }];
+        persist(next);
+        return next;
+      });
+      setValue("");
+      setStatus("thinking");
+      abortRef.current = new AbortController();
+
+      const history: MindTurn[] = messagesRef.current.slice(-8).map((message) => ({ role: message.role, text: message.text }));
+      const context: MindContext = { turns: history, pagePath: path };
+      const routeResult = route(text, context);
+
+      // 1. Deterministic answers: no retrieval, no model, no latency.
+      const fixed = deterministicAnswer(routeResult, context);
+      if (fixed) {
+        setStatus("idle");
+        if (fixed.text) {
+          setMessages((current) => {
+            const next: BubbleMessage[] = [...current, { id: nextId(), role: "assistant", text: fixed.text }];
+            persist(next);
+            return next;
+          });
+          if (callActiveRef.current) speak(fixed.text);
+        }
         return;
       }
-      const vad = new EnergyVAD(0.02, (isSpeaking) => {
-        if (!isSpeaking) return;
-        vad.stop();
-        stream?.getTracks().forEach((track) => track.stop());
-        stopSpeaking();
-      });
-      vadRef.current = vad;
-      await vad.start(stream).catch(() => undefined);
-      speak(text);
-      const timer = window.setInterval(() => {
-        if (!window.speechSynthesis.speaking) {
-          window.clearInterval(timer);
-          vad.stop();
-          stream?.getTracks().forEach((track) => track.stop());
+
+      // 2. Deterministic tools.
+      const tool = runTools(routeResult.question || routeResult.resolvedQuery, routeResult.language);
+      if (tool) {
+        const answer = tool.ok ? tool.text : tool.error ?? tool.text;
+        setStatus("idle");
+        setMessages((current) => {
+          const next: BubbleMessage[] = [...current, { id: nextId(), role: "assistant", text: answer }];
+          persist(next);
+          return next;
+        });
+        if (callActiveRef.current) speak(answer);
+        return;
+      }
+
+      // 3. Retrieval: an attached document answers first, the public index after.
+      await ensureKnowledge();
+      const entries = knowledgeRef.current ?? [];
+      const searchIndex = indexRef.current ?? buildIndex(entries);
+      const queryText = routeResult.resolvedQuery || routeResult.question;
+      let selected: ReturnType<typeof selectEvidence> = [];
+      if (attachmentText) {
+        const documents = chunkDocument(attachmentText, documentName ?? "document", path, routeResult.language);
+        if (documents.length) {
+          const documentIndex = buildIndex(documents);
+          const fromDocument = retrieve({ query: queryText, entries: documents, index: documentIndex, language: routeResult.language, currentPath: path, k: 3 });
+          if (fromDocument.entries.length) selected = selectEvidence(fromDocument.entries, queryText, 4);
         }
-      }, 300);
+      }
+      if (!selected.length) {
+        const retrieval = retrieve({
+          query: queryText,
+          entries,
+          index: searchIndex,
+          embeddings: embeddingsRef.current,
+          language: routeResult.language,
+          currentPath: path,
+          preferPath: canonicalHint(routeResult),
+          k: 4,
+        });
+        selected = selectEvidence(retrieval.entries, queryText, 5);
+      }
+      const evidence = evidenceAnswersType(routeResult.question, selected) ? selected : [];
+      const sources: { title: string; url: string; passage?: string }[] = evidence.slice(0, 2).map((item) => ({
+        title: item.entry.title,
+        url: item.entry.url,
+        passage: item.sentence.slice(0, 200),
+      }));
+
+      // 4. Local model when the visitor consented and it is ready.
+      let finalText = "";
+      let origin = "grounded-extractive";
+      if (modelReadyRef.current && isLLMLoaded()) {
+        setStatus("generating");
+        streamElRef.current = "";
+        const bubbleId = nextId();
+        setMessages((current) => [...current, { id: bubbleId, role: "assistant", text: "", sources, streaming: true }]);
+        try {
+          const { messages: chatMessages } = buildPrompt(routeResult, evidence, context, { voice: callActiveRef.current });
+          const raw = await generateChat(chatMessages, {
+            maxTokens: 160,
+            temperature: 0.2,
+            signal: abortRef.current.signal,
+            onToken: (partial) => {
+              if (turnRef.current !== turn) return;
+              const cleaned = cleanModelOutput(partial, "");
+              streamElRef.current = cleaned;
+              setMessages((current) => current.map((message) => (message.id === bubbleId ? { ...message, text: cleaned } : message)));
+            },
+          });
+          const cleaned = cleanModelOutput(raw, "");
+          const check = validateAnswer(cleaned, routeResult, evidence, entries);
+          if (check.ok && check.repaired.length > 12) {
+            finalText = check.repaired;
+            origin = "model";
+          }
+        } catch {
+          /* aborted or failed: fall back to the grounded composer */
+        }
+        if (turnRef.current !== turn) return;
+      }
+
+      if (!finalText) {
+        const composed = composeGroundedAnswer(evidence, routeResult);
+        finalText = composed.text;
+        origin = composed.origin;
+        if (composed.sources.length) {
+          sources.splice(0, sources.length, ...composed.sources.map((source) => ({ title: source.title, url: source.url, passage: source.passage })));
+        }
+      }
+
+      if (turnRef.current !== turn) return;
+      setStatus("idle");
+      setMessages((current) => {
+        const streamingBubble = current.find((message) => message.streaming);
+        const next = streamingBubble
+          ? current.map((message) => (message.id === streamingBubble.id ? { ...message, text: finalText, sources, streaming: false } : message))
+          : [...current, { id: nextId(), role: "assistant" as const, text: finalText, sources }];
+        persist(next);
+        return next;
+      });
+
+      if (callActiveRef.current || (window as unknown as { __mindVoice?: boolean }).__mindVoice) {
+        speak(finalText);
+      }
+      void origin;
     },
-    [speak, stopSpeaking],
+    [ensureKnowledge, path, persist, speak],
   );
 
-  // =====================================================================
-  // Attachments
-  // =====================================================================
+  /* --------------------------------------------------------------- voice input */
 
-  const handleFiles = useCallback(async (files: FileList | File[]) => {
-    const list = Array.from(files).slice(0, 4);
-    for (const file of list) {
-      const id = `${file.name}-${file.size}-${Date.now()}`;
+  async function ensureSpeech() {
+    if (sttReadyRef.current && isSTTLoaded()) return true;
+    sttReadyRef.current = true;
+    setSTTLanguage("en");
+    return loadSTT();
+  }
+
+  async function beginListening() {
+    if (listeningRef.current) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus("idle");
+      return;
+    }
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch {
+      setStatus("idle");
+      setCallActive(false);
+      callActiveRef.current = false;
+      return;
+    }
+    streamRef.current = stream;
+    listeningRef.current = true;
+    chunksRef.current = [];
+    recordStartRef.current = Date.now();
+    setStatus("listening");
+    setHumanTranscript("");
+    setHumanFinal(false);
+    setSpokenSentence("");
+
+    const vad = new EnergyVAD(0.02, undefined, {
+      onLevel: (level) => setAmplitude(level),
+      onEndpoint: () => {
+        endpointAtRef.current = Date.now();
+        const recorder = recorderRef.current;
+        if (recorder && recorder.state !== "inactive") recorder.stop();
+      },
+    });
+    vadRef.current = vad;
+    await vad.start(stream).catch(() => undefined);
+
+    const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunksRef.current.push(event.data);
+    };
+    recorder.onstop = async () => {
+      const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+      const seconds = (Date.now() - recordStartRef.current) / 1000;
+      listeningRef.current = false;
+      vadRef.current?.stop();
+      vadRef.current = null;
+      setAmplitude(0);
+      if (seconds < 0.35 || blob.size < 1200) {
+        // Nothing was said: never submit empty audio.
+        if (callActiveRef.current) {
+          void beginListening();
+        } else {
+          setStatus("idle");
+          releaseMic();
+        }
+        return;
+      }
+      setStatus("transcribing");
+      await ensureSpeech().catch(() => false);
+      setHumanFinal(true);
+      const transcript = isSTTLoaded() ? await transcribeAudio(blob).catch(() => "") : "";
+      if (!transcript.trim()) {
+        setStatus("idle");
+        if (callActiveRef.current) void beginListening();
+        else releaseMic();
+        return;
+      }
+      setHumanTranscript(transcript.trim());
+      releaseMic();
+      setStatus("thinking");
+      await ask(transcript.trim());
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+  }
+
+  function startVoiceQuestion() {
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setCallActive(false);
+    callActiveRef.current = false;
+    void beginListening();
+  }
+
+  function startCall() {
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setCallActive(true);
+    callActiveRef.current = true;
+    void beginListening();
+  }
+
+  function endCall() {
+    setCallActive(false);
+    callActiveRef.current = false;
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
+    stopSpeaking();
+    releaseMic();
+    setStatus("idle");
+    setHumanTranscript("");
+    setHumanFinal(false);
+  }
+
+  function stopCurrent() {
+    abortRef.current?.abort();
+    turnRef.current++;
+    if (status === "listening" || status === "transcribing") {
+      releaseMic();
+      setStatus("interrupted");
+      window.setTimeout(() => setStatus("idle"), 600);
+      return;
+    }
+    if (status === "speaking") {
+      stopSpeaking();
+      return;
+    }
+    setStatus("idle");
+  }
+
+  useEffect(() => () => releaseMic(), [releaseMic]);
+
+  /* ------------------------------------------------------------ attachments */
+
+  const handleFiles = useCallback(async (files: FileList) => {
+    for (const file of Array.from(files).slice(0, 4)) {
+      const id = nextId();
       if (file.size > MAX_FILE_BYTES) {
-        setAttachments((current) => [
-          ...current,
-          { id, name: file.name, size: file.size, state: "error", progress: 0, text: "", error: "Over 10 MB" },
-        ]);
+        setAttachments((current) => [...current, { id, name: file.name, size: file.size, state: "error", text: "", error: "Over 10 MB" }]);
         continue;
       }
-      setAttachments((current) => [
-        ...current,
-        { id, name: file.name, size: file.size, state: "reading", progress: 12, text: "" },
-      ]);
+      setAttachments((current) => [...current, { id, name: file.name, size: file.size, state: "reading", text: "" }]);
       const result = await processDocument(file).catch(() => ({ text: "", error: "Unreadable" }));
       setAttachments((current) =>
-        current.map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                state: result.error ? "error" : "ready",
-                progress: 100,
-                text: result.text ?? "",
-                error: result.error,
-              }
-            : item,
-        ),
+        current.map((item) => (item.id === id ? { ...item, state: result.error ? "error" : "ready", text: result.text ?? "", error: result.error } : item)),
       );
     }
   }, []);
 
-  const removeAttachment = useCallback((id: string) => {
-    setAttachments((current) => current.filter((item) => item.id !== id));
-  }, []);
+  const submitText = useCallback(() => {
+    const text = value.trim();
+    if (!text) return;
+    const ready = attachments.filter((item) => item.state === "ready");
+    const attachmentText = ready.map((item) => `${item.name}\n${item.text}`).join("\n\n");
+    setAttachments([]);
+    void ask(text, attachmentText, ready[0]?.name);
+  }, [ask, attachments, value]);
 
-  // =====================================================================
-  // Intelligence (unchanged engine)
-  // =====================================================================
-
-  const tryLocalAction = useCallback(
-    (value: string): string | null => {
-      const calc = value.match(/^\s*(?:calculate|what is)\s+([\d\s+\-*/().]+)\s*$/i);
-      if (calc) {
-        try {
-          const expr = calc[1].replace(/[^0-9+\-*/().\s]/g, "");
-          if (expr.trim()) {
-              const result = Function(`"use strict"; return (${expr})`)();
-            if (typeof result === "number" && Number.isFinite(result)) return `Result: ${result}`;
-          }
-        } catch {
-          /* not an expression */
-        }
-      }
-      return null;
-    },
-    [],
-  );
-
-  const ask = useCallback(
-    async (value: string) => {
-      const trimmed = value.trim();
-      const attachmentText = readyAttachments.map((a) => `${a.name}\n${a.text}`).join("\n\n");
-      if (!trimmed && !attachmentText) return;
-      setQuestion("");
-      setMessages((current) => [...current, { role: "user", text: trimmed || "(attachment)" }]);
-      setBusy(true);
-      setStreamingText("");
-      abortRef.current = new AbortController();
-
-      const local = tryLocalAction(trimmed);
-      if (local) {
-        setMessages((current) => [...current, { role: "assistant", text: local }]);
-        setBusy(false);
-        return;
-      }
-
-      const fullQuestion = attachmentText
-        ? `${trimmed}\n\n[Attached: ${readyAttachments.map((a) => a.name).join(", ")}]\n${attachmentText.slice(0, 4000)}`
-        : trimmed;
-
-      // The local model downloads once, on first use, and only when asked to.
-      if (!isLLMLoaded() && !consentLLM) {
-        setConsentLLM(true);
-        const model = AVAILABLE_MODELS[2]?.id ?? AVAILABLE_MODELS[0].id;
-        void loadLLM(undefined, model);
-      }
-
-      try {
-        const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4, path);
-        const sourceList = sources.map((source) => ({
-          title: source.title,
-          url: source.url,
-          passage: source.content.replace(/\s+/g, " ").trim().slice(0, 160),
-        }));
-
-        if (!isLLMLoaded() || !consentLLM) {
-          const answer = extractiveAnswer(fullQuestion, sources);
-          setMessages((current) => [...current, { role: "assistant", text: answer, sources: sourceList }]);
-          setBusy(false);
-          return;
-        }
-
-        const context = sources
-          .map((source, index) => `SOURCE ${index + 1}\nTITLE: ${source.title}\nURL: ${source.url}\nCONTENT: ${source.content.slice(0, 500)}`)
-          .join("\n\n");
-        const prompt = `You are the private site guide for Mattia Ciuni's personal website. Answer only from the provided sources. Be concise, warm, and cite sources. If the sources do not answer, say so.\n\nQUESTION: ${trimmed}\n\nSITE SOURCES:\n${context || "No matching source."}\n\nANSWER:`;
-
-        let accumulated = "";
-        const answer = await generateText(
-          prompt,
-          (token) => {
-            accumulated = token;
-            setStreamingText(token);
-          },
-          abortRef.current.signal,
-        );
-        const finalAnswer = answer || accumulated || extractiveAnswer(fullQuestion, sources);
-        setMessages((current) => [...current, { role: "assistant", text: finalAnswer, sources: sourceList }]);
-        setStreamingText("");
-      } catch (error) {
-        if (error instanceof Error && error.message === "aborted") {
-          setMessages((current) => [...current, { role: "assistant", text: "Stopped." }]);
-        } else {
-          const sources = await hybridRetrieve(knowledge, fullQuestion, embeddings, 4, path);
-          const answer = extractiveAnswer(fullQuestion, sources);
-          setMessages((current) => [
-            ...current,
-            { role: "assistant", text: answer, sources: sources.map((s) => ({ title: s.title, url: s.url })) },
-          ]);
-        }
-        setStreamingText("");
-      } finally {
-        setBusy(false);
-        abortRef.current = null;
-      }
-    },
-    [consentLLM, embeddings, knowledge, path, readyAttachments, tryLocalAction],
-  );
-
-  useEffect(() => {
-    askRef.current = ask;
-  }, [ask]);
-
-  // =====================================================================
-  // Interaction handlers
-  // =====================================================================
+  /* ------------------------------------------------------------- activation */
 
   const activate = useCallback(() => {
-    setPhase("activated");
     setExpanded(true);
-    window.setTimeout(() => inputRef.current?.focus(), 120);
+    setDiscovery(false);
+    try {
+      sessionStorage.setItem("mind-expanded", "true");
+    } catch {
+      /* ignore */
+    }
+    // The model downloads only when the visitor asks for it, never on sight.
+    if (!modelReadyRef.current && !consentAskedRef.current) {
+      consentAskedRef.current = true;
+      const capabilities = detectDevice();
+      if (capabilities.tier !== "constrained") setModelOffer(true);
+    }
+    void ensureKnowledge();
+  }, [ensureKnowledge]);
+
+  const enableModel = useCallback(() => {
+    setModelOffer(false);
+    const capabilities = detectDevice();
+    const model = pickModelForDevice(capabilities);
+    if (capabilities.tier === "constrained") return;
+    void loadLLM((pct, state) => {
+      setPreparingPct(state === "ready" ? null : pct > 0 ? pct : pct);
+      if (state === "ready") modelReadyRef.current = true;
+    }, model.id).catch(() => {
+      setPreparingPct(null);
+    });
   }, []);
 
   const collapse = useCallback(() => {
-    if (recording) stopRecording();
-    if (speaking) stopSpeaking();
     abortRef.current?.abort();
+    if (callActiveRef.current) endCall();
+    if (status === "speaking") stopSpeaking();
     clearGuidance();
-    setPhase("idle");
     setExpanded(false);
-    setHovered(false);
-  }, [clearGuidance, recording, speaking, stopRecording, stopSpeaking]);
+    try {
+      sessionStorage.setItem("mind-expanded", "false");
+    } catch {
+      /* ignore */
+    }
+  }, [clearGuidance, status, stopSpeaking]);
 
-  const submit = useCallback(
-    (event?: FormEvent<HTMLFormElement>) => {
-      event?.preventDefault();
-      void ask(question);
-    },
-    [ask, question],
-  );
-
-  const onBrainClick = useCallback(() => {
-    if (phase === "idle") activate();
-    else if (!recording && !busy) collapse();
-  }, [activate, busy, collapse, phase, recording]);
-
-  // Escape always collapses the interface, and only the visitor can do it.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && phase !== "idle") {
-        event.preventDefault();
-        collapse();
-      }
+      if (event.key === "Escape" && expanded) collapse();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [collapse, phase]);
+  }, [collapse, expanded]);
 
   if (path.startsWith("/admin")) return null;
 
-  const isIdle = phase === "idle";
-  const isGuided = cursor.visible;
-  const status = recording ? "Listening" : speaking ? "Speaking" : busy ? "Thinking" : null;
+  const showComposer = expanded && !cursor.visible && !readOnlyVoice();
+  function readOnlyVoice() {
+    return false;
+  }
 
   return (
     <>
       <MindCursor x={cursor.x} y={cursor.y} visible={cursor.visible} underline={underline} />
+
       <div
-        ref={rootRef}
         data-mind-root=""
         className="pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-col items-center"
         style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
       >
-        {/* THE BRAIN IS THE INTERFACE */}
         <div className="relative flex flex-col items-center">
           <button
             type="button"
-            onClick={onBrainClick}
+            onClick={() => (expanded ? collapse() : activate())}
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => {
               setHovered(false);
               setTilt({ x: 0, y: 0 });
             }}
             onPointerMove={(event) => {
-              if (isIdle) return;
+              if (!expanded) return;
               const rect = event.currentTarget.getBoundingClientRect();
-              setTilt({
-                x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
-                y: ((event.clientY - rect.top) / rect.height) * 2 - 1,
-              });
+              setTilt({ x: ((event.clientX - rect.left) / rect.width) * 2 - 1, y: ((event.clientY - rect.top) / rect.height) * 2 - 1 });
             }}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
-            aria-label={isIdle ? "Open the Living Mind" : recording || busy ? "Living Mind is working" : "Close the Living Mind"}
-            aria-expanded={!isIdle}
+            aria-label={expanded ? "Close the Living Mind" : "Open the Living Mind"}
+            aria-expanded={expanded}
             className="pointer-events-auto rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-            style={{ transition: "transform 240ms ease" , transform: `scale(${hovered && isIdle ? 1.06 : 1})` }}
+            style={{ transition: "transform 240ms ease", transform: `scale(${hovered && !expanded ? 1.06 : 1})` }}
           >
             <BrainEntity
               state={brainState}
               amplitude={amplitude}
-              density={readingAttachment ? 0.55 : 1}
+              density={attachments.some((item) => item.state === "reading") ? 0.6 : 1}
               tiltX={tilt.x}
               tiltY={tilt.y}
-              size={isIdle ? 60 : 48}
+              size={expanded ? 56 : 64}
               className="transition-[width,height] duration-200"
             />
           </button>
 
-          {/* Hover affordance: discreet, never permanent. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] tracking-wide text-[#398ED5] transition-opacity duration-200"
-            style={{ opacity: hovered && isIdle ? 1 : 0 }}
-          >
-            Ask Mattia anything
-          </span>
+          {/* Hover affordance before activation; persistent discreet label after. */}
+          {!expanded && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-[#398ED5] transition-opacity duration-200"
+              style={{ opacity: hovered ? 1 : 0 }}
+            >
+              {discovery ? "" : "Explore my mind"}
+            </span>
+          )}
         </div>
 
-        {/* VOICE / PROCESSING STATUS — progressive disclosure */}
-        {status && (
-          <div className="pointer-events-auto mt-2 flex items-center gap-2 text-[12px] text-[rgb(var(--tc-gray-1000))]">
-            <span className="tracking-wide">{status}…</span>
+        {/* Persistent discreet label after activation, with the full explanation on hover/focus. */}
+        {expanded && (
+          <div className="mt-1 flex flex-col items-center">
             <button
               type="button"
-              onClick={recording ? stopRecording : speaking ? stopSpeaking : () => abortRef.current?.abort()}
-              className="flex h-6 items-center gap-1 rounded-full border border-[rgb(var(--tc-gray-300))] px-2 text-[11px] transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
+              onPointerEnter={() => setLabelExpanded(true)}
+              onPointerLeave={() => setLabelExpanded(false)}
+              onFocus={() => setLabelExpanded(true)}
+              onBlur={() => setLabelExpanded(false)}
+              onClick={() => setLabelExpanded((current) => !current)}
+              className="pointer-events-auto text-[10px] uppercase tracking-[0.16em] text-[#398ED5]/80 transition-colors hover:text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
             >
-              {recording ? "Stop" : speaking ? "Interrupt" : "Stop"}
+              Explore my mind
             </button>
-          </div>
-        )}
-
-        {/* GUIDED NAVIGATION — brain, cursor, evidence */}
-        {isGuided && !status && (
-          <div className="pointer-events-auto mt-2 flex items-center gap-2 text-[12px] text-[rgb(var(--tc-gray-1000))]">
-            <span className="tracking-wide">Here.</span>
-            <button
-              type="button"
-              onClick={() => {
-                clearGuidance();
-                setPhase("activated");
-              }}
-              className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2 py-0.5 text-[11px] transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-            >
-              Done
-            </button>
-          </div>
-        )}
-
-        {/* COMPOSER — only after an intentional activation */}
-        {expanded && !status && !isGuided && (
-          <div className="pointer-events-auto mt-2 flex w-[min(440px,calc(100vw-1.5rem))] flex-col items-center gap-2">
-            {(attachments.length > 0 || voiceNote) && (
-              <div className="flex w-full flex-wrap items-center justify-center gap-1.5">
-                {attachments.map((attachment) => (
-                  <span
-                    key={attachment.id}
-                    className="flex max-w-[220px] items-center gap-1.5 rounded-full border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))]/90 px-2 py-0.5 text-[11px] text-[rgb(var(--tc-gray-1000))]"
-                  >
-                    <span className="truncate">{attachment.name}</span>
-                    <span className={attachment.state === "error" ? "text-red-500" : "text-[#398ED5]"}>
-                      {attachment.state === "reading"
-                        ? "Reading…"
-                        : attachment.state === "error"
-                          ? (attachment.error ?? "Failed")
-                          : `${fileSize(attachment.size)} ready`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeAttachment(attachment.id)}
-                      aria-label={`Remove ${attachment.name}`}
-                      className="text-[13px] leading-none text-[rgb(var(--tc-gray-1000))]/60 transition-colors hover:text-[#398ED5]"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-                {voiceNote && (
-                  <span className="flex items-center gap-1.5 rounded-full border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))]/90 px-2 py-0.5 text-[11px] text-[rgb(var(--tc-gray-1000))]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const audio = new Audio(voiceNote.url);
-                        const ctx = new AudioContext();
-                        const src = ctx.createMediaElementSource(audio);
-                        const analyser = ctx.createAnalyser();
-                        analyser.fftSize = 128;
-                        src.connect(analyser);
-                        analyser.connect(ctx.destination);
-                        const buf = new Uint8Array(analyser.frequencyBinCount);
-                        const tick = () => {
-                          if (audio.paused || audio.ended) {
-                            setAmplitude(0);
-                            ctx.close().catch(() => undefined);
-                            return;
-                          }
-                          analyser.getByteFrequencyData(buf);
-                          let sum = 0;
-                          for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-                          setAmplitude(Math.min(1, (Math.sqrt(sum / buf.length) / 255) * 2.4));
-                          requestAnimationFrame(tick);
-                        };
-                        audio.play().then(() => requestAnimationFrame(tick)).catch(() => undefined);
-                      }}
-                      aria-label="Play voice message"
-                      className="hover:text-[#398ED5]"
-                    >
-                      ▶
-                    </button>
-                    <span>{formatSeconds(voiceNote.seconds)}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        URL.revokeObjectURL(voiceNote.url);
-                        setVoiceNote(null);
-                      }}
-                      aria-label="Discard voice message"
-                      className="text-[13px] leading-none text-[rgb(var(--tc-gray-1000))]/60 transition-colors hover:text-[#398ED5]"
-                    >
-                      ×
-                    </button>
-                  </span>
-                )}
-              </div>
-            )}
-
-            <form
-              onSubmit={submit}
-              className="flex w-full items-center gap-1.5 rounded-full border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))]/95 px-2 py-1.5 backdrop-blur-sm transition-colors duration-200 focus-within:border-[#398ED5]"
-            >
-              <label
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5]"
-                aria-label="Attach a file"
-                title="Attach a file"
-              >
-                <input
-                  type="file"
-                  className="hidden"
-                  accept={ACCEPT}
-                  multiple
-                  onChange={(event) => {
-                    if (event.target.files?.length) void handleFiles(event.target.files);
-                    event.target.value = "";
-                  }}
-                />
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </label>
-
-              <label htmlFor="mind-input" className="sr-only">
-                Ask the Living Mind about this page
-              </label>
-              <input
-                id="mind-input"
-                ref={inputRef}
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                placeholder="Ask Mattia anything…"
-                autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[rgb(var(--tc-gray-1000))]/60"
-                disabled={busy}
-              />
-
-              {(question.trim() || readyAttachments.length > 0) && (
-                <button
-                  type="submit"
-                  aria-label="Send"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#398ED5] text-[13px] text-white transition-opacity duration-200 hover:opacity-85"
-                >
-                  ↑
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={startRecording}
-                aria-label="Start voice input"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5]"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                  <line x1="12" y1="19" x2="12" y2="23" />
-                  <line x1="8" y1="23" x2="16" y2="23" />
-                </svg>
-              </button>
-            </form>
-
-            {!messages.length && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {prompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => void ask(prompt)}
-                    className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2.5 py-1 text-[11px] text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 text-[10px] text-[rgb(var(--tc-gray-1000))]/70">
-              <span>{online ? "On-device · " : "Offline · on-device · "}{pageLabel(path)}</span>
-              <button
-                type="button"
-                onClick={() => setShowPrivacy((value) => !value)}
-                aria-expanded={showPrivacy}
-                className="underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-[#398ED5]"
-              >
-                Privacy
-              </button>
-            </div>
-
-            {showPrivacy && (
-              <div className="w-full rounded-2xl border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))]/95 p-3 text-[11px] text-[rgb(var(--tc-gray-1000))]">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMessages([]);
-                      void clearChatMessages();
-                    }}
-                    className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2.5 py-1 transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-                  >
-                    Clear conversation
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const { exportConversations } = await import("@/lib/local-memory");
-                      const data = await exportConversations();
-                      const blob = new Blob([data], { type: "application/json" });
-                      const url = URL.createObjectURL(blob);
-                      const link = document.createElement("a");
-                      link.href = url;
-                      link.download = "conversation.json";
-                      link.click();
-                      URL.revokeObjectURL(url);
-                    }}
-                    className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2.5 py-1 transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-                  >
-                    Export
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      unloadLLM();
-                      setConsentLLM(false);
-                    }}
-                    className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2.5 py-1 transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-                  >
-                    Remove downloaded model
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      unloadSTT();
-                      setConsentSTT(false);
-                    }}
-                    className="rounded-full border border-[rgb(var(--tc-gray-300))] px-2.5 py-1 transition-colors duration-200 hover:border-[#398ED5] hover:text-[#398ED5]"
-                  >
-                    Remove speech recognition
-                  </button>
-                </div>
-                <p className="mt-2">
-                  Everything runs on this device. No audio, file or conversation leaves it.{" "}
-                  {offlineReady ? "Works offline once cached. " : ""}
-                  <Link href="/privacy/" className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">Privacy</Link>
-                  {" · "}
-                  <Link href="/ai-transparency/" className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">AI transparency</Link>
-                </p>
-              </div>
+            {labelExpanded && (
+              <p className="pointer-events-auto mt-1 max-w-[min(320px,calc(100vw-2rem))] text-center text-[11px] leading-relaxed text-[rgb(var(--tc-gray-1000))]">
+                This is Mattia Ciuni&apos;s AI-powered Personal Mind, built with ToMinds. It answers from his published work. It is AI, not Mattia himself.
+              </p>
             )}
           </div>
         )}
 
-        {/* CONVERSATION — expands downward, never a page or a modal */}
-        {(messages.length > 0 || streamingText.length > 0) && expanded && !isGuided && (
-          <div className="pointer-events-auto mt-2 w-[min(440px,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-[rgb(var(--tc-background))]/97 px-4 py-3 shadow-[0_1px_0_rgba(8,119,216,0.06)] backdrop-blur-md" style={{ maxHeight: "min(46vh, 380px)" }}>
-            <ol className="space-y-3">
-              {messages.map((message, index) => (
-                <li key={`${message.role}-${index}`} className={message.role === "user" ? "flex justify-end" : "flex justify-start"}>
-                  <div className={message.role === "user" ? "max-w-[85%] rounded-2xl rounded-br-md bg-[#398ED5]/12 px-3 py-1.5 text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" : "max-w-[94%] text-[13.5px] leading-relaxed text-[rgb(var(--tc-gray-1200))]"}>
-                    {message.text}
-                    {message.sources?.length ? (
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[rgb(var(--tc-gray-1000))]">
-                        {message.sources.slice(0, 3).map((source) => (
-                          <span key={source.url} className="flex items-center gap-1">
-                            <Link
-                              href={source.url}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                guideToSource(source.url, source.passage);
-                              }}
-                              className="underline decoration-[#69B8ED] underline-offset-2 transition-colors hover:text-[#398ED5]"
-                            >
-                              {source.title}
-                            </Link>
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                    {message.role === "assistant" && (
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[rgb(var(--tc-gray-1000))]/70">
-                        <button type="button" onClick={() => navigator.clipboard?.writeText(message.text)} className="transition-colors hover:text-[#398ED5]">
-                          Copy
-                        </button>
-                        <button type="button" onClick={() => (speaking ? stopSpeaking() : speakWithBargeIn(message.text))} className="transition-colors hover:text-[#398ED5]">
-                          {speaking ? "Stop" : "Speak"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-              {streamingText && (
-                <li className="flex justify-start">
-                  <p className="max-w-[94%] text-[13.5px] leading-relaxed text-[rgb(var(--tc-gray-1200))]">{streamingText}</p>
-                </li>
-              )}
-            </ol>
-          </div>
+        {/* Live voice transcript doubles as the composer in voice mode. */}
+        {(showComposer || status !== "idle" || callActive || attachments.length > 0) && (
+          <MindComposer
+            value={value}
+            onChange={setValue}
+            onSubmit={submitText}
+            status={status}
+            humanTranscript={humanTranscript}
+            humanFinal={humanFinal}
+            spokenSentence={spokenSentence}
+            callActive={callActive}
+            attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
+            preparingPct={preparingPct}
+            modelOffer={modelOffer}
+            onEnableModel={enableModel}
+            onDeclineModel={() => setModelOffer(false)}
+            onAttach={(files) => void handleFiles(files)}
+            onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
+            onStartVoice={startVoiceQuestion}
+            onStartCall={startCall}
+            onStop={stopCurrent}
+            onEndCall={endCall}
+            onStopSpeaking={stopSpeaking}
+            onDismissAttachments={() => setAttachments([])}
+          />
         )}
       </div>
+
+      <DiscoveryAnnotation language={"en"} show={discovery && !expanded} onDismiss={() => setDiscovery(false)} />
+
+      <MindBubbles
+        messages={messages}
+        hidden={callActive || status === "listening" || status === "transcribing" || status === "speaking"}
+        onCite={(url, passage) => guideToSource(url, passage)}
+        onCopy={(text) => void navigator.clipboard?.writeText(text)}
+        onListen={(message) => speak(message.text, message.id)}
+        onRegenerate={(message) => {
+          const index = messages.findIndex((item) => item.id === message.id);
+          const previous = [...messages.slice(0, index)].reverse().find((item) => item.role === "user");
+          if (previous) {
+            setMessages((current) => current.filter((item) => item.id !== message.id));
+            void ask(previous.text);
+          }
+        }}
+        speakingId={speakingId}
+        onStopSpeaking={stopSpeaking}
+        onDismiss={(id) => setMessages((current) => current.filter((item) => item.id !== id))}
+      />
     </>
   );
 }
+
+export default SiteRagChat;
+
+/** Utility kept for the privacy panel: clears stored conversations. */
+export async function clearMindHistory() {
+  await clearChatMessages();
+}
+
+export { unloadLLM, unloadSTT, DEFAULT_MODEL_ID };
