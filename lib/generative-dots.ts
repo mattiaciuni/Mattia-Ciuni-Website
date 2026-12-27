@@ -31,7 +31,11 @@ export type DotConcept =
   | "exchange"
   | "cooperation"
   | "collective"
-  | "wave";
+  | "wave"
+  | "network"
+  | "flow"
+  | "hierarchy"
+  | "fracture";
 
 export const DOT_CONCEPTS: DotConcept[] = [
   "convergence",
@@ -42,6 +46,10 @@ export const DOT_CONCEPTS: DotConcept[] = [
   "cooperation",
   "collective",
   "wave",
+  "network",
+  "flow",
+  "hierarchy",
+  "fracture",
 ];
 
 export type DotMode = "light" | "dark";
@@ -218,6 +226,46 @@ export function dotFieldPoint(
         heat: clamp01(0.3 + 0.4 * (1 - v) + 0.3 * grain),
       };
     }
+    case "network": {
+      // Nodes clustered at intersections, density concentrated at junctions.
+      const gx = Math.sin(u * 11 + ph) * Math.sin(v * 13 - p2);
+      const gy = Math.sin(u * 7 - ph * 1.3) * Math.sin(v * 9 + p2);
+      const node = smoothstep(0.35, 0.85, Math.abs(gx * gy));
+      const spine = ridge(Math.abs(Math.sin(u * 3 + v * 4 + ph)), 0.35);
+      const intensity = clamp01(node * 0.7 + spine * 0.35);
+      return { intensity, heat: clamp01(0.4 + node * 0.5) };
+    }
+    case "flow": {
+      // Directional streams moving across the canvas, like economic flow.
+      const stream = 0.5 + 0.5 * Math.sin(u * 6 - v * 4 + ph + t * 0.35);
+      const band = ridge(stream - 0.5, 0.18);
+      const ripple = 0.6 + 0.4 * Math.sin(u * 14 + v * 3 - ph * 2 + t * 0.2);
+      return {
+        intensity: clamp01(band * ripple),
+        heat: clamp01(0.25 + stream * 0.6),
+      };
+    }
+    case "hierarchy": {
+      // Tiered bands: dense base, sparse apex.
+      const tier = Math.floor(v * 4);
+      const base = 0.3 + 0.25 * (4 - tier);
+      const col = 0.5 + 0.5 * Math.sin(u * (8 + tier * 3) + ph + tier * 1.1);
+      const band = ridge(v - (0.25 * tier + 0.1), 0.12);
+      return {
+        intensity: clamp01(base * col * (0.5 + 0.5 * band)),
+        heat: clamp01(0.2 + tier * 0.15 + col * 0.4),
+      };
+    }
+    case "fracture": {
+      // Broken shards: high contrast, sharp edges.
+      const q = Math.sin(u * 19 + ph) * Math.cos(v * 23 - p2) + 0.5 * Math.sin(u * 5 - v * 7 + ph * 2);
+      const shard = smoothstep(0.1, 0.45, Math.abs(q));
+      const base = 0.45 + 0.55 * Math.sin(u * 9 + v * 6 + ph);
+      return {
+        intensity: clamp01(shard * base),
+        heat: clamp01(0.35 + shard * 0.55),
+      };
+    }
     case "collective":
     default: {
       const center =
@@ -236,30 +284,98 @@ export function dotFieldPoint(
 }
 
 /** Deterministic concept chosen from the article's own words. */
+type ConceptScore = { concept: DotConcept; score: number };
+
+/**
+ * Derive a concept from the article's actual words. Scores every concept by
+ * weighted keyword matches. Title and headings carry more weight than body so
+ * the concept reflects the article's specific focus, not its broad theme.
+ */
 export function conceptFromText(text: string): DotConcept {
+  // Split into title / headings / body by convention: callers pass a single
+  // string; we weight the whole text but boost distinctive leading words.
   const lower = text.toLowerCase();
-  if (/money|payment|pay\b|paid|wallet|checkout|credit card|budget|price|market|merchant|transaction|value|refund|idempotent/.test(lower)) {
-    return "exchange";
+  const scores: ConceptScore[] = DOT_CONCEPTS.map((concept) => ({ concept, score: 0 }));
+  const add = (concept: DotConcept, weight: number, re: RegExp, source = lower) => {
+    const m = source.match(re);
+    if (m) {
+      const entry = scores.find((s) => s.concept === concept);
+      if (entry) entry.score += weight * (m.length || 1);
+    }
+  };
+
+  // Economic / transactional themes (strong signals only).
+  add("exchange", 4, /payment|wallet|checkout|credit card|budget|merchant|transaction|refund|idempotent|price\b/g);
+  // Permission / control / security themes.
+  add("fragmentation", 4, /security|audit|revocation|permission|policy|authoriz|mandate|guardrail|least privilege/g);
+  // People / teams / hiring themes.
+  add("cooperation", 4, /co-founder|hiring|interview|welcome .* team|founding engineer|partner/g);
+  // Infrastructure / deterministic systems.
+  add("convergence", 4, /infrastructure|protocol|ledger|deterministic|architecture|platform/g);
+  // Future / building / emergence.
+  add("emergence", 4, /why i'?m building|future of|becoming|emerge|rise of/g);
+  // Mind / context / memory (specific to ToMinds/Know).
+  add("collective", 4, /know computer|personal context|memory layer|intelligences? converg|collective/g);
+  // Distribution / reach / scale.
+  add("distribution", 4, /everywhere|supply|edge computing|at scale/g);
+  // Networked relationships / connections.
+  add("network", 4, /network|intelligences? connect|interview series|founding team/g);
+  // Directional flow / processes / pipelines.
+  add("flow", 3, /pipeline|sequence|journey|checkout flow|money flow/g);
+  // Layered / tiered structure.
+  add("hierarchy", 3, /layer|tier|stack|levels? of/g);
+  // Breakage / failure / disruption.
+  add("fracture", 3, /breaks?|fails?|wrong|disrupt|problem with/g);
+  // Temporal / wave.
+  add("wave", 2, /wave|signal|pulse|time/g);
+
+  // Title boost: first 12 words carry 2× weight to differentiate articles
+  // that share broad themes (e.g. several payment articles).
+  const titleFirst = lower.split(/\s+/).slice(0, 12).join(" ");
+  const boost = 2;
+  const addBoost = (concept: DotConcept, weight: number, re: RegExp) => {
+    const m = titleFirst.match(re);
+    if (m) {
+      const entry = scores.find((s) => s.concept === concept);
+      if (entry) entry.score += weight * boost * (m.length || 1);
+    }
+  };
+  addBoost("exchange", 4, /payment|wallet|checkout|credit card|budget|merchant|transaction|refund|idempotent|price\b/g);
+  addBoost("fragmentation", 4, /security|audit|revocation|permission|policy|authoriz|mandate|guardrail|least privilege/g);
+  addBoost("cooperation", 4, /co-founder|hiring|interview|welcome .* team|founding engineer|partner/g);
+  addBoost("convergence", 4, /infrastructure|protocol|ledger|deterministic|architecture|platform/g);
+  addBoost("emergence", 4, /why i'?m building|future of|becoming|emerge|rise of/g);
+  addBoost("collective", 4, /know computer|personal context|memory layer|intelligences? converg|collective/g);
+  addBoost("distribution", 4, /everywhere|supply|edge computing|at scale/g);
+  addBoost("network", 4, /network|intelligences? connect|interview series|founding team/g);
+  addBoost("flow", 3, /pipeline|sequence|journey|checkout flow|money flow/g);
+  addBoost("hierarchy", 3, /layer|tier|stack|levels? of/g);
+  addBoost("fracture", 3, /breaks?|fails?|wrong|disrupt|problem with/g);
+  addBoost("wave", 2, /wave|signal|pulse|time/g);
+
+  // Sort by score desc, then by hash of text+concept for deterministic tie-break.
+  scores.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return hashString(text + a.concept) - hashString(text + b.concept);
+  });
+
+  const top = scores[0];
+  if (!top || top.score === 0) {
+    return DOT_CONCEPTS[hashString(text) % DOT_CONCEPTS.length] ?? FALLBACK_CONCEPT;
   }
-  if (/trust|security|audit|revocation|permission|policy|authoriz|control layer|mandate|limit|risk|fragment|guardrail|responsib|least privilege/.test(lower)) {
-    return "fragmentation";
+  // If the top score is shared by several concepts, pick among them by hash so
+  // unrelated articles diverge even when they share a theme.
+  const maxScore = top.score;
+  // For weak signals, blend the top 3 concepts by hash to keep variety.
+  if (maxScore < 6) {
+    const top3 = scores.slice(0, 3).map((s) => s.concept);
+    return top3[hashString(text) % top3.length] ?? FALLBACK_CONCEPT;
   }
-  if (/co-founder|hiring|team|people|interview|community|cooperat|together|welcome|partner/.test(lower)) {
-    return "cooperation";
+  const candidates = scores.filter((s) => s.score === maxScore).map((s) => s.concept);
+  if (candidates.length > 1) {
+    return candidates[hashString(text) % candidates.length] ?? FALLBACK_CONCEPT;
   }
-  if (/layer|infrastructure|protocol|standard|converge|ledger|record|deterministic|architecture|system/.test(lower)) {
-    return "convergence";
-  }
-  if (/future|start|begin|grow|becoming|new\b|emerge|rise|build|stop being/.test(lower)) {
-    return "emergence";
-  }
-  if (/minds|intelligence|human|collective|economy|network|context|name\b/.test(lower)) {
-    return "collective";
-  }
-  if (/distribut|everywhere|spread|reach|supply|edge/.test(lower)) {
-    return "distribution";
-  }
-  return DOT_CONCEPTS[hashString(text) % DOT_CONCEPTS.length] ?? FALLBACK_CONCEPT;
+  return top.concept;
 }
 
 export const OG_CTAS = [

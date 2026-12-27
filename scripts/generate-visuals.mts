@@ -107,15 +107,18 @@ function makeSpecs(): CardSpec[] {
 
   const addArticle = (kind: "thoughts" | "notes", slug: string, title: string, description: string, extra: string) => {
     const baseKey = `${kind}/${slug}`;
-    const primary = conceptFromText(`${title} ${description} ${extra}`);
-    const descWords = description.toLowerCase();
-    // Old agent-payment / agent-authorization essays read best as exchange or
+    const source = kind === "thoughts" ? posts.find((p) => p.slug === slug) : notes.find((n) => n.slug === slug);
+    const blocks = source?.content ?? [];
+    const headings = blocks.filter((b: any) => b.type === "h2").map((b: any) => b.text).join(" ");
+    const firstPara = blocks.find((b: any) => b.type === "p")?.text ?? "";
+    const richText = `${title} ${description} ${firstPara} ${headings} ${extra}`;
+    const primary = conceptFromText(richText);
+    // Agent-payment / agent-authorization essays read best as exchange or
     // fragmentation; keep the concept tied to the subject, not only the slug.
+    const descWords = `${description} ${headings}`.toLowerCase();
     const concept: DotConcept =
       /agent|payment|wallet|checkout|authoriz|permission|policy|mandate|security|audit|revocation|credit card|budget|merchant|money/.test(descWords)
-        ? hashFor(seedFor(baseKey)) % 2 === 0
-          ? "exchange"
-          : "fragmentation"
+        ? (seedFor(baseKey) % 2 === 0 ? "exchange" : "fragmentation")
         : primary;
     const seed = seedFor(baseKey);
     const cta = pickCta(`${title} ${description}`);
