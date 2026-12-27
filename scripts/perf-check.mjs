@@ -84,7 +84,7 @@ const pages = [
   ["home", "/"],
   ["article", "/thoughts/why-im-building-knowcomputer/"],
   ["about", "/about/"],
-  ["tominds", "/work/tominds/"],
+  ["work", "/work/tominds/"],
   ["link", "/link/"],
   ["feedback", "/feedback/"],
   ["localized-it", "/it/"],

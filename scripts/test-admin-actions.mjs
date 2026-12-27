@@ -27,7 +27,7 @@ import { CMS_KINDS } from "../lib/cms-types.ts";
 const TOKEN = "0".repeat(64);
 const COFOUNDER_TOKEN = "1".repeat(64);
 const RESET_TOKEN = "reset-" + "9".repeat(60);
-const ORIGIN = "https://example.test";
+const ORIGIN = "http://localhost:8787";
 const IP = "203.0.113.7";
 const REPO = "0AIDev/Mattia-Ciuni-Website";
 const BRANCH = "main";

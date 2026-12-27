@@ -42,15 +42,17 @@
     "test:visual": "playwright test",
     "gen:visuals": "tsx scripts/generate-visuals.mts && node scripts/optimize-images.mjs",
     "check:dots": "node scripts/check-dots-engineering.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
     "test:cms": "tsx scripts/test-cms.mjs",
     "test:media": "tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs",
     "test:admin-actions": "tsx scripts/test-admin-actions.mjs",
     "test:admin-panel": "node scripts/check-heading-sizes.mjs && tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs && tsx scripts/test-admin-actions.mjs",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "perf:check": "node scripts/perf-check.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.1",
-    "next": "^16.3.5",
+    "next": "^16.5.3",
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -63,16 +65,16 @@
     "@react-email/render": "^2.1.0",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.2",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "autoprefixer": "10.4.19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.3.5",
+    "eslint-config-next": "^16.5.3",
     "postcss": "8.4.38",
     "tailwindcss": "3.4.4",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3",
-    "@types/qrcode": "^1.5.6"
+    "typescript": "^5.9.3"
   }
 }
