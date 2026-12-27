@@ -41,6 +41,7 @@ export function CareersRoleSearch({
   const text = uiCopy[locale];
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("all");
@@ -92,16 +93,14 @@ export function CareersRoleSearch({
   }, [open, openPalette, showControls]);
 
   useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    const previousScrollbar = document.documentElement.style.scrollbarWidth;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.scrollbarWidth = "none";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.documentElement.style.scrollbarWidth = previousScrollbar;
-    };
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      inputRef.current?.focus();
+    } else if (dialog.open) {
+      dialog.close();
+    }
   }, [open]);
 
   const safeActiveIndex = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
@@ -162,20 +161,18 @@ export function CareersRoleSearch({
         )}
       </div>
 
-      {open ? (
+      <dialog
+        ref={dialogRef}
+        aria-label={text.searchRoles}
+        onClose={close}
+        onClick={(event) => {
+          if (event.target === dialogRef.current) close();
+        }}
+        className="fixed left-1/2 top-[10vh] z-50 m-0 w-[calc(100%-2rem)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-3xl border border-gray-300 bg-preview-bg p-0 text-gray-1200 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop:bg-gray-1200/30 backdrop:backdrop-blur-sm sm:top-[14vh]"
+      >
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-gray-1200/30 p-4 pt-[10vh] backdrop-blur-sm sm:pt-[14vh]"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) close();
-          }}
+          className="w-full overflow-hidden"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={text.searchRoles}
-            className="w-full max-w-[620px] overflow-hidden rounded-3xl border border-gray-300 bg-preview-bg shadow-[0_24px_80px_rgba(0,0,0,0.18)]"
-          >
             <div className="flex items-center gap-3 border-b border-gray-300 px-5">
               <SearchIcon />
               <input
@@ -240,9 +237,8 @@ export function CareersRoleSearch({
                 <p className="px-4 py-10 text-center text-sm text-gray-1000">{text.noRoles}</p>
               )}
             </div>
-          </div>
         </div>
-      ) : null}
+      </dialog>
     </div>
   );
 }

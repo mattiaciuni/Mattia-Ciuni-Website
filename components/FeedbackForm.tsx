@@ -37,7 +37,8 @@ export function FeedbackModalButton({
   // Da dove parte il feedback: la pagina /feedback o un post pubblicato. Serve
   // a sapere quale pagina convince a scrivere, invece di sommare tutto.
   const formLocation = currentPath().kind;
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const interactedFields = useRef(new Set<string>());
@@ -51,6 +52,8 @@ export function FeedbackModalButton({
 
   useEffect(() => {
     if (!open) return;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
     const trigger = triggerRef.current;
     const scrollY = window.scrollY;
     const body = document.body;
@@ -63,7 +66,7 @@ export function FeedbackModalButton({
     closeRef.current?.focus();
     const onViewportResize = () => {
       const active = document.activeElement;
-      if (active instanceof HTMLElement && dialogRef.current?.contains(active)) {
+      if (active instanceof HTMLElement && panelRef.current?.contains(active)) {
         window.requestAnimationFrame(() => active.scrollIntoView({ block: "center", inline: "nearest" }));
       }
     };
@@ -73,8 +76,8 @@ export function FeedbackModalButton({
         setOpen(false);
         return;
       }
-      if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled])");
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled])");
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -100,6 +103,14 @@ export function FeedbackModalButton({
       trigger?.focus();
     };
   }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const onClose = () => setOpen(false);
+    dialog.addEventListener("close", onClose);
+    return () => dialog.removeEventListener("close", onClose);
+  }, []);
 
   function close() {
     setOpen(false);
@@ -207,17 +218,17 @@ export function FeedbackModalButton({
       </button>
 
       {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center overscroll-contain overflow-y-auto bg-gray-1200/40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6"
-          onClick={close}
-          role="presentation"
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="feedback-dialog-title"
+          aria-describedby="feedback-dialog-description"
+          onClick={(event) => {
+            if (event.target === dialogRef.current) close();
+          }}
+          className="fixed inset-0 z-50 m-0 h-full w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop:bg-gray-1200/40 sm:items-center sm:p-6"
         >
           <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="feedback-dialog-title"
-            aria-describedby="feedback-dialog-description"
+            ref={panelRef}
             className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-3xl bg-preview-bg p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_24px_80px_rgba(0,0,0,0.24)] sm:p-8"
             onClick={(event) => event.stopPropagation()}
           >
@@ -313,7 +324,7 @@ export function FeedbackModalButton({
               </form>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
