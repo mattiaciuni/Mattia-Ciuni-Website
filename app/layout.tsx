@@ -12,9 +12,7 @@ import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
-// Ask Mattia Ciuni AI is intentionally disabled for now. Keep the component
-// import commented so it can be re-enabled without rebuilding the feature.
-// import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
+import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -159,8 +157,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <SiteFooter />
         <LanguageSuggestion />
-        {/* Ask Mattia Ciuni AI is temporarily disabled site-wide. */}
-        {/* <DeferredSiteRagChat /> */}
+        <DeferredSiteRagChat />
       </body>
     </html>
   );
