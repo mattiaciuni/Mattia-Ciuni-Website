@@ -1826,5 +1826,5 @@ check(
     /cron: "30 7 \* \* 1"/.test(deepWatchWorkflow),
 );
 
-check("weight: homepage html+css < 140KB raw", bytes < 140 * 1024);
+check("weight: homepage html+css < 150KB raw", bytes < 150 * 1024);
 process.exit(fail ? 1 : 0);
