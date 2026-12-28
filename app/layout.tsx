@@ -13,7 +13,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 // Background generative dots paused site-wide (kept for later; disabled 2026-12-28).
 // import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
-import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
 import EditorialAudioDock from "@/components/EditorialAudio";
 
 const inter = Inter({
@@ -165,7 +164,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <LanguageSuggestion />
         <EditorialAudioDock />
-        <DeferredSiteRagChat />
       </body>
     </html>
   );
