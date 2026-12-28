@@ -5,6 +5,8 @@ import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage
 import { processDocument } from "@/lib/document-processor";
 import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
+import MindTooltip, { MindDiscoveryLabel, readTooltipDismissed } from "@/components/MindTooltip";
+import { hasNeuralVoice, loadTTS, speak as speakLocal, stopSpeaking as stopLocalSpeech } from "@/lib/local-tts";
 import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
 import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
 import { EnergyVAD } from "@/lib/local-vad";
@@ -103,6 +105,14 @@ export function SiteRagChat() {
   }, []);
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [discovery, setDiscovery] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!readTooltipDismissed()) setDiscovery(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const [textMode, setTextMode] = useState(false);
 
 
   const [value, setValue] = useState("");

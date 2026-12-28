@@ -15,6 +15,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 // import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import EditorialAudioDock from "@/components/EditorialAudio";
+import MindOfflineShell from "@/components/MindOfflineShell";
 import AnnouncementPill from "@/components/AnnouncementPill";
 
 const inter = Inter({
@@ -168,6 +169,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LanguageSuggestion />
         <DeferredSiteRagChat />
         <EditorialAudioDock />
+        <MindOfflineShell />
       </body>
     </html>
   );
