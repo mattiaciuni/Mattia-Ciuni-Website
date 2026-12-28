@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
+import EditorialAudioDock from "@/components/EditorialAudio";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -80,7 +81,10 @@ export const metadata: Metadata = {
       "msvalidate.01": "E92309EFCB0AD5D781A8C52D67B74DF2",
     },
   },
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/podcast.xml" },
+  },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
@@ -133,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang={language} className={`${inter.variable} ${instrumentSerif.className}`} suppressHydrationWarning>
       <head>
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+        <link rel="alternate" type="application/rss+xml" title="Mattia Ciuni — Thoughts (Audio Edition)" href="/podcast.xml" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans text-base leading-relaxed text-gray-1200">
@@ -157,6 +162,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <SiteFooter />
         <LanguageSuggestion />
+        <EditorialAudioDock />
         <DeferredSiteRagChat />
       </body>
     </html>

@@ -12,6 +12,8 @@ import { InlineText } from "@/components/RichText";
 import { ChevronRight } from "@/components/icons";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { AudioPlayer } from "@/components/MediaPlayers";
+import { ArticleAudioPlayer } from "@/components/EditorialAudio";
+import { getAudioEpisode, isoDuration } from "@/lib/audio";
 import SectionCopyLink from "@/components/SectionCopyLink";
 import TableOfContents, {
   MobileTableOfContents,
@@ -72,11 +74,12 @@ export async function generateMetadata({
   };
 }
 
-function RenderBlock({ block }: { block: Block }) {
+function RenderBlock({ block, index }: { block: Block; index: number }) {
   if (block.type === "h2") {
     const anchor = slugify(block.text);
     return (
       <h2
+        data-audio-block={index}
         id={anchor}
         className="group mt-20 mb-5 flex min-w-0 items-center gap-3 scroll-mt-20 font-serif text-xl font-medium leading-snug text-gray-1200"
       >
@@ -88,7 +91,7 @@ function RenderBlock({ block }: { block: Block }) {
   }
   if (block.type === "quote")
     return (
-      <blockquote className="m-0 border-l-2 border-gray-400 pl-4 font-serif italic text-gray-1100">
+      <blockquote data-audio-block={index} className="m-0 border-l-2 border-gray-400 pl-4 font-serif italic text-gray-1100">
         <InlineText text={block.text} />
       </blockquote>
     );
@@ -96,7 +99,7 @@ function RenderBlock({ block }: { block: Block }) {
     return (
       <ul className="m-0 list-disc space-y-2 pl-5 text-text-paragraph marker:text-gray-1000">
         {block.items.map((it) => (
-          <li key={it}>
+          <li key={it} data-audio-block={index}>
             <InlineText text={it} />
           </li>
         ))}
@@ -104,7 +107,7 @@ function RenderBlock({ block }: { block: Block }) {
     );
   if (block.type === "code")
     return (
-      <pre className="m-0 overflow-x-auto bg-gray-100 p-4 text-sm text-gray-1100">
+      <pre data-audio-block={index} className="m-0 overflow-x-auto bg-gray-100 p-4 text-sm text-gray-1100">
         <code>{block.code}</code>
       </pre>
     );
@@ -115,7 +118,7 @@ function RenderBlock({ block }: { block: Block }) {
       </div>
     );
   return (
-    <p className="w-full text-text-paragraph">
+    <p data-audio-block={index} className="w-full text-text-paragraph">
       <InlineText text={block.text} />
     </p>
   );
@@ -130,7 +133,7 @@ function BlockFlow({ blocks, illustration }: { blocks: Block[]; illustration?: {
         const hasBreak = next && flowing.has(next.type);
         return (
           <Fragment key={i}>
-            <RenderBlock block={b} />
+            <RenderBlock block={b} index={i} />
             {illustration && i === 2 ? (
               <figure className="my-10 w-full min-w-0 max-w-full">
                 <div className="w-full min-w-0 max-w-full rounded-2xl bg-gray-background p-1 shadow-custom">
@@ -165,6 +168,26 @@ export default async function BlogPost({
   const base = site.url.replace(/\/$/, "");
   const url = `${base}/thoughts/${post.slug}/`;
 
+  const audioEpisode = getAudioEpisode(post.slug);
+  const audioObject = audioEpisode
+    ? {
+        "@type": "AudioObject",
+        name: `${post.title} — Audio Edition`,
+        description: post.description,
+        contentUrl: `${base}${audioEpisode.src}`,
+        encodingFormat: "audio/mpeg",
+        duration: isoDuration(audioEpisode.durationSeconds),
+        inLanguage: audioEpisode.language,
+        uploadDate: new Date(audioEpisode.generatedAt).toISOString(),
+        datePublished: post.date,
+        creator: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+        publisher: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+        thumbnailUrl: `${base}/thoughts/${post.slug}/og.png`,
+        isAccessibleForFree: true,
+        creditText: audioEpisode.disclosure,
+      }
+    : null;
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -179,6 +202,7 @@ export default async function BlogPost({
     keywords: post.keywords.join(", "),
     articleSection: post.category,
     inLanguage: "en",
+    ...(audioObject ? { audio: audioObject, associatedMedia: audioObject } : {}),
   };
 
   const breadcrumbJsonLd = {
@@ -257,10 +281,12 @@ export default async function BlogPost({
           <CoverImage src={`/thoughts/${post.slug}/cover-800.webp`} />
           <h1
             id={post.slug}
+            data-audio-block="-1"
             className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
           >
             {post.title}
           </h1>
+          <ArticleAudioPlayer slug={post.slug} locale={locale} />
           <BlockFlow blocks={post.content} illustration={{ src: `/thoughts/${post.slug}/illustration-800.webp`, alt: `Generative square-dot illustration inspired by ${post.title}` }} />
           {post.slug === "finding-ghassen-the-co-founder-question-answered-in-three-weeks" ? <GhassenLinks /> : null}
                     <p className="mt-12 w-full text-text-paragraph">
