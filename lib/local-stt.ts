@@ -13,6 +13,8 @@
 
 export type STTLanguage = "en" | "it" | "es" | "fr" | "de";
 
+import { clearCachedModel, withModelLock } from "./model-cache";
+
 export type STTProgressCallback = (pct: number, status?: string) => void;
 
 export interface TranscriptionResult {
@@ -133,13 +135,13 @@ export async function loadSTT(onProgress?: STTProgressCallback): Promise<boolean
   }
 
   loadingModelId = desiredModel;
-  loadingPromise = (async () => {
-    try {
+  loadingPromise = withModelLock(`stt:${desiredModel}`, async () => {
+    const create = async () => {
       const { pipeline, env } = await import("@huggingface/transformers");
       // Local-first: weights come from the browser cache after the first load.
       env.allowLocalModels = false;
       env.useBrowserCache = true;
-      const loaded = await pipeline("automatic-speech-recognition", desiredModel, {
+      return pipeline("automatic-speech-recognition", desiredModel, {
         dtype: "q8",
         progress_callback: (data: { progress?: number; status?: string }) => {
           if (typeof data?.progress === "number") {
@@ -148,12 +150,25 @@ export async function loadSTT(onProgress?: STTProgressCallback): Promise<boolean
           }
         },
       });
-      return loaded as unknown as Transcriber;
+    };
+    try {
+      return (await create()) as unknown as Transcriber;
     } catch (error) {
+      // Interrupted or corrupted artifacts: drop only this model's cached files
+      // and try once more before giving up.
+      const removed = await clearCachedModel(desiredModel);
+      if (removed > 0) {
+        try {
+          return (await create()) as unknown as Transcriber;
+        } catch (retryError) {
+          if (typeof console !== "undefined") console.warn("[stt] model load failed after cache recovery", retryError);
+          return null;
+        }
+      }
       if (typeof console !== "undefined") console.warn("[stt] model load failed", error);
       return null;
     }
-  })();
+  });
 
   try {
     const result = await loadingPromise;

@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
+import MindOfflineShell from "@/components/MindOfflineShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -169,6 +170,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <LanguageSuggestion />
         <DeferredSiteRagChat />
+        <MindOfflineShell />
       </body>
     </html>
   );
