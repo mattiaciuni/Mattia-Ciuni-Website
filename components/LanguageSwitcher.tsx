@@ -103,7 +103,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
   const current = localeMeta[currentLocale];
 
   return (
-    <div ref={rootRef} className="relative w-[158px]">
+    <div ref={rootRef} className="relative w-full max-w-[158px]">
       <button
         type="button"
         aria-label={label}
@@ -125,7 +125,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
       <div
         id={menuId}
         popover="auto"
-        className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-30 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-30 w-[min(220px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
       >
           {LOCALES.map((locale) => (
             <Link
