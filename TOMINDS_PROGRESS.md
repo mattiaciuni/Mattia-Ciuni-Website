@@ -98,3 +98,14 @@ localhost:3000 serving 200.
 4. Benchmark the local model on the same 342 cases (`--model Xenova/Qwen1.5-0.5B-Chat`)
    and compare answer quality against the extractive path; only enable by default where it wins.
 5. Attachment answers longer than one sentence; multi-chunk document synthesis.
+
+## Isolated SEO / GEO / AEO / entity pass (28 December 2026)
+
+Work done on the isolated `optimization/zero-ai-slop` branch (not merged into this Freepi line; keep both sections when merging):
+
+- Current identity confirmed as Mattia Ciuni, Founder & CEO of ToMinds (Intelligence Network; Human Intelligence Economy; Human Knowledge Networks).
+- Added localized Accessibility and AI Transparency sections (en/it/fr/es/de) so hreflang is reciprocal; linked both from the localized footer.
+- Added root and localized Accessibility / AI Transparency URLs to `sitemap-home.xml` with `lastmod` 2026-12-28.
+- Updated `llms.txt` with entity relationships, citation guidance, trust-page links and sitemap URL.
+- Documented analytics audit, historical SEOptimer baseline (old deployed site), protected header/route gaps and post-deploy validation in `docs/audits/SEO_GEO_AEO_ENTITY_AUDIT.md`.
+- No Living Mind, root layout, shared runtime config, model or benchmark files were modified.

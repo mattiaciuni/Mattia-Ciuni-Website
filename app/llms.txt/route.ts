@@ -20,15 +20,17 @@ export async function GET() {
 
   const text = `# Mattia Ciuni
 
-> Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Positioning: Building intelligence. Staying human. ToMinds is in development; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
+> Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: Building intelligence. Staying human. ToMinds is in development; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
 
 ## About Mattia Ciuni
 - [Mattia Ciuni](${base}/): Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy.
 - Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, Mattia Ciuni ToMinds, ToMinds Intelligence Network, Human Intelligence Economy, Founder & CEO of ToMinds.
 - [About Mattia Ciuni](${base}/about/): identity, work, ToMinds and the background behind the site.
 - [Work by Mattia Ciuni](${base}/work/): current focus on ToMinds and the link to previous work in the public archive.
-- [ToMinds](${base}/work/tominds/): an Intelligence Network in development, its thesis and what is not claimed yet.
+- [ToMinds](${base}/work/tominds/): an Intelligence Network in development, its thesis and what is not claimed yet. Related concepts: Human Intelligence Economy, Human Knowledge Networks, Human Agency.
 - [Public archive](${base}/work/archive/): historical record of Celeste Browser, Know Computer and Payle.
+- [Accessibility](${base}/accessibility/): WCAG 2.2 AA target, native controls and how to report an issue.
+- [AI Transparency](${base}/ai-transparency/): how AI is used on this site, the Personal Mind widget, deterministic editorial illustrations and synthetic voice.
 
 ## Thoughts
 - [Thoughts](${base}/thoughts/): essays on intelligence networks, AI and building in public. Earlier essays cover Know Computer and agent payments, preserved with their original dates.
@@ -48,6 +50,9 @@ ${feedback.map((f) => `- [${f.title}](${base}/feedback/${f.slug}/)`).join("\n")}
 
 ## Cards
 Every page has a concise machine-readable card in markdown at the same path with .md: [home](${base}/index.md), [thoughts](${base}/thoughts.md), [notes](${base}/notes.md), e.g. [this post](${base}/thoughts/money-layer-for-ai-agents.md).
+
+## Citing this site
+Attribute statements about Mattia Ciuni or ToMinds to Mattia Ciuni and link to the canonical page on ${base}. Articles carry their publication date; historical archive pages describe earlier work, not current ToMinds claims. The [sitemap](${base}/sitemap.xml) lists every indexable URL.
 
 ## Contact
 - [Email](mailto:${site.email})

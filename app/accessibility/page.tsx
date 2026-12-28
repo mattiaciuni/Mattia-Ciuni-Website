@@ -9,9 +9,9 @@ const card = socialImages("/og.png", "Accessibility | Mattia Ciuni");
 
 export const metadata: Metadata = {
   title: "Accessibility | Mattia Ciuni",
-  description: "Accessibility information for mattiaciuni.com.",
+  description: "Accessibility statement for mattiaciuni.com: WCAG 2.2 AA target, keyboard navigation, focus states, reduced motion and how to report an issue.",
   alternates: { canonical: "/accessibility/", languages: languageAlternates("/accessibility/") },
-  openGraph: { type: "website", url: "/accessibility/", siteName: "Mattia Ciuni", title: pageTitle, description: "Accessibility information.", images: card.og },
+  openGraph: { type: "website", url: "/accessibility/", siteName: "Mattia Ciuni", title: pageTitle, description: "WCAG 2.2 AA target, keyboard navigation and how to report an accessibility issue.", images: card.og },
   twitter: { card: "summary_large_image", title: pageTitle, images: card.twitter },
 };
 

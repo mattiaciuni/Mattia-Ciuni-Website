@@ -15,6 +15,8 @@ export const dynamic = "force-static";
 
 // Identity migration: the home, about and work surfaces changed on this date.
 const IDENTITY_LASTMOD = "2026-12-27";
+// Accessibility and AI transparency pages were completed and localized on this date.
+const TRUST_LASTMOD = "2026-12-28";
 
 export async function GET() {
   const base = site.url.replace(/\/$/, "");
@@ -26,9 +28,9 @@ export async function GET() {
   // editoriali.
   const localized = LOCALES.flatMap((locale) => [
     { loc: `${base}/${locale}/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.9" },
-    ...["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers"].map((path) => ({
+    ...["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers", "accessibility", "ai-transparency"].map((path) => ({
       loc: `${base}/${locale}/${path}/`,
-      lastmod: path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
+      lastmod: path === "accessibility" || path === "ai-transparency" ? TRUST_LASTMOD : path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
       changeFrequency: "monthly",
       priority: "0.6",
     })),
@@ -170,6 +172,12 @@ export async function GET() {
       lastmod: "2026-09-23",
       changeFrequency: "weekly",
       priority: job.status === "open" ? "0.8" : "0.5",
+    })),
+    ...["accessibility", "ai-transparency"].map((path) => ({
+      loc: `${base}/${path}/`,
+      lastmod: TRUST_LASTMOD,
+      changeFrequency: "monthly",
+      priority: "0.5",
     })),
     ...localized,
   ]);

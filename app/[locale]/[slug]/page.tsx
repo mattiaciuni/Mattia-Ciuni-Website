@@ -15,8 +15,9 @@ import { FeedbackModalButton } from "@/components/FeedbackForm";
 import { LocalizedSection } from "@/components/LocalizedSection";
 import { NewsletterSection } from "@/components/NewsletterSection";
 import { uiCopy } from "@/lib/i18n-ui";
+import { legalExtraCopy, legalExtraTitles } from "@/lib/legal-i18n";
 
-const SECTIONS = ["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos"] as const;
+const SECTIONS = ["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "accessibility", "ai-transparency"] as const;
 type Section = (typeof SECTIONS)[number];
 
 type HomeCopy = {
@@ -42,6 +43,8 @@ function sectionText(locale: Locale, section: Section) {
   const home = homeCopy[locale];
   const content: Record<Section, { title: string; body: string }> = {
     about: { title: text.about, body: text.aboutBody }, work: { title: text.work, body: text.workBody }, thoughts: { title: text.thoughts, body: text.shortThoughts }, notes: { title: text.notes, body: text.longNotes }, feedback: { title: text.feedback, body: text.feedbackBody }, privacy: { title: text.privacy, body: locale === "it" ? "Come raccolgo, uso e proteggo i dati quando visiti questo sito." : "How this site collects, uses and protects information when you visit." }, terms: { title: text.terms, body: locale === "it" ? "Le regole che si applicano all'uso di questo sito e dei suoi contenuti." : "The rules that apply when you use this site and its public content." }, cookies: { title: text.cookies, body: locale === "it" ? "Le tecnologie di archiviazione usate da questo sito." : "The storage technologies used by this site." }, legal: { title: text.legal, body: locale === "it" ? "Documenti, contatti e informazioni legali del sito." : "Site documents, contacts and legal information." }, newsletter: { title: text.newsletter, body: locale === "it" ? "Una email a settimana: cosa ho spedito, cosa si è rotto e cosa ho deciso." : "One email a week: what I shipped, what broke and what I decided." }, link: { title: text.link, body: text.founder }, "voice-notes": { title: home.voice, body: home.voiceBody }, videos: { title: home.videos, body: home.videosBody },
+    accessibility: { title: legalExtraTitles[locale].accessibility, body: legalExtraCopy[locale].accessibility[0] },
+    "ai-transparency": { title: legalExtraTitles[locale]["ai-transparency"], body: legalExtraCopy[locale]["ai-transparency"][0] },
   };
   return content[section];
 }

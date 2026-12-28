@@ -8,8 +8,8 @@ const pageTitle = "AI Transparency | Mattia Ciuni";
 const card = socialImages("/og.png", "AI Transparency | Mattia Ciuni");
 
 export const metadata: Metadata = {
-  title: "AI Transparency | How AI is used on this site",
-  description: "How artificial intelligence is used on mattiaciuni.com, including the Personal Mind widget, generated illustrations, and content labeling.",
+  title: pageTitle,
+  description: "How Mattia Ciuni uses artificial intelligence on mattiaciuni.com: the Personal Mind widget, deterministic editorial illustrations and content labeling.",
   alternates: { canonical: "/ai-transparency/", languages: languageAlternates("/ai-transparency/") },
   openGraph: { type: "website", url: "/ai-transparency/", siteName: "Mattia Ciuni", title: pageTitle, description: "How AI is used on this site.", images: card.og },
   twitter: { card: "summary_large_image", title: pageTitle, images: card.twitter },

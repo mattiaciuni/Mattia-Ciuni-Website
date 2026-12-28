@@ -11,15 +11,16 @@ import { feedback } from "@/lib/feedback";
 import { copy, localeMeta, type Locale } from "@/lib/i18n";
 import { uiCopy } from "@/lib/i18n-ui";
 import { identityPages } from "@/lib/identity-pages";
+import { legalExtraCopy } from "@/lib/legal-i18n";
 
-type Section = "about" | "work" | "thoughts" | "notes" | "feedback" | "privacy" | "terms" | "cookies" | "legal" | "newsletter" | "link" | "voice-notes" | "videos";
+type Section = "about" | "work" | "thoughts" | "notes" | "feedback" | "privacy" | "terms" | "cookies" | "legal" | "newsletter" | "link" | "voice-notes" | "videos" | "accessibility" | "ai-transparency";
 
 const sectionNames: Record<Locale, Record<Section, string>> = {
-  en: { about: "About", work: "Work", thoughts: "Thoughts", notes: "Notes", feedback: "Feedback", privacy: "Privacy Policy", terms: "Terms of Service", cookies: "Cookies", legal: "Legal Center", newsletter: "Newsletter", link: "Links", "voice-notes": "Voice Notes", videos: "Videos" },
-  it: { about: "Chi sono", work: "Lavoro", thoughts: "Pensieri", notes: "Note", feedback: "Feedback", privacy: "Privacy", terms: "Termini di servizio", cookies: "Cookie", legal: "Centro legale", newsletter: "Newsletter", link: "Link", "voice-notes": "Note vocali", videos: "Video" },
-  fr: { about: "À propos", work: "Travail", thoughts: "Réflexions", notes: "Notes", feedback: "Retours", privacy: "Confidentialité", terms: "Conditions", cookies: "Cookies", legal: "Centre juridique", newsletter: "Newsletter", link: "Liens", "voice-notes": "Notes vocales", videos: "Vidéos" },
-  es: { about: "Sobre mí", work: "Trabajo", thoughts: "Ideas", notes: "Notas", feedback: "Comentarios", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", legal: "Centro legal", newsletter: "Newsletter", link: "Enlaces", "voice-notes": "Notas de voz", videos: "Vídeos" },
-  de: { about: "Über mich", work: "Arbeit", thoughts: "Gedanken", notes: "Notizen", feedback: "Feedback", privacy: "Datenschutz", terms: "Bedingungen", cookies: "Cookies", legal: "Rechtliches", newsletter: "Newsletter", link: "Links", "voice-notes": "Sprachnotizen", videos: "Videos" },
+  en: { about: "About", work: "Work", thoughts: "Thoughts", notes: "Notes", feedback: "Feedback", privacy: "Privacy Policy", terms: "Terms of Service", cookies: "Cookies", legal: "Legal Center", newsletter: "Newsletter", link: "Links", "voice-notes": "Voice Notes", videos: "Videos", accessibility: "Accessibility", "ai-transparency": "AI Transparency" },
+  it: { about: "Chi sono", work: "Lavoro", thoughts: "Pensieri", notes: "Note", feedback: "Feedback", privacy: "Privacy", terms: "Termini di servizio", cookies: "Cookie", legal: "Centro legale", newsletter: "Newsletter", link: "Link", "voice-notes": "Note vocali", videos: "Video", accessibility: "Accessibilità", "ai-transparency": "Trasparenza AI" },
+  fr: { about: "À propos", work: "Travail", thoughts: "Réflexions", notes: "Notes", feedback: "Retours", privacy: "Confidentialité", terms: "Conditions", cookies: "Cookies", legal: "Centre juridique", newsletter: "Newsletter", link: "Liens", "voice-notes": "Notes vocales", videos: "Vidéos", accessibility: "Accessibilité", "ai-transparency": "Transparence IA" },
+  es: { about: "Sobre mí", work: "Trabajo", thoughts: "Ideas", notes: "Notas", feedback: "Comentarios", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", legal: "Centro legal", newsletter: "Newsletter", link: "Enlaces", "voice-notes": "Notas de voz", videos: "Vídeos", accessibility: "Accesibilidad", "ai-transparency": "Transparencia IA" },
+  de: { about: "Über mich", work: "Arbeit", thoughts: "Gedanken", notes: "Notizen", feedback: "Feedback", privacy: "Datenschutz", terms: "Bedingungen", cookies: "Cookies", legal: "Rechtliches", newsletter: "Newsletter", link: "Links", "voice-notes": "Sprachnotizen", videos: "Videos", accessibility: "Barrierefreiheit", "ai-transparency": "KI-Transparenz" },
 };
 
 const navSections: Section[] = ["about", "work", "thoughts", "notes", "feedback"];
@@ -37,6 +38,8 @@ function LegalContent({ locale, section }: { locale: Locale; section: Section })
     "voice-notes": [text.longNotes],
     videos: [text.longNotes],
     about: [text.aboutBody], work: [text.workBody], thoughts: [text.shortThoughts], notes: [text.longNotes], feedback: [text.feedbackBody],
+    accessibility: legalExtraCopy[locale].accessibility,
+    "ai-transparency": legalExtraCopy[locale]["ai-transparency"],
   };
   return <div className="space-y-5 text-text-paragraph">{paragraphs[section].map((paragraph) => <p key={paragraph} className="m-0">{paragraph}</p>)}</div>;
 }

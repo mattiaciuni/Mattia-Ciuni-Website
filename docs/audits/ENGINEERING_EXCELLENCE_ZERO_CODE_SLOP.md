@@ -340,3 +340,7 @@ Atomic commits on `optimization/zero-ai-slop` only:
 3. Dead code, unused symbols, unsafe casts, shared icon helpers.
 4. Functions/scripts cleanups and refreshed `verify.js` assertions.
 5. Engineering audit documentation.
+
+## 14. SEO / GEO / AEO / entity follow-up (28 December 2026)
+
+See `docs/audits/SEO_GEO_AEO_ENTITY_AUDIT.md`. Added localized Accessibility and AI Transparency sections (`lib/legal-i18n.ts`, `app/[locale]/[slug]/page.tsx`, `components/LocalizedSection.tsx`), footer links (`components/SiteFooter.tsx`), sitemap entries (`app/sitemap-home.xml/route.ts`) and `llms.txt` citation/relationship details. Historical SEOptimer baseline kept separately as old-deployment evidence; no protected Living Mind/root layout/shared config files changed.

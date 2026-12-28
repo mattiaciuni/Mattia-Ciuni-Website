@@ -12,6 +12,14 @@ import { copy, isLocale, type Locale } from "@/lib/i18n";
 import { cmsPageIndex } from "@/lib/generated/cms-copy";
 import { site } from "@/lib/site";
 
+const trustLabels: Record<Locale, { accessibility: string; ai: string }> = {
+  en: { accessibility: "Accessibility", ai: "AI transparency" },
+  it: { accessibility: "Accessibilità", ai: "Trasparenza AI" },
+  fr: { accessibility: "Accessibilité", ai: "Transparence IA" },
+  es: { accessibility: "Accesibilidad", ai: "Transparencia IA" },
+  de: { accessibility: "Barrierefreiheit", ai: "KI-Transparenz" },
+};
+
 export function SiteFooter() {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
@@ -76,6 +84,8 @@ export function SiteFooter() {
         <Link href={href("/terms/")}>{text.terms}</Link>
         <Link href={href("/cookies/")}>{text.cookies}</Link>
         <Link href={href("/legal/")}>{text.legal}</Link>
+        <Link href={href("/accessibility/")}>{trustLabels[locale].accessibility}</Link>
+        <Link href={href("/ai-transparency/")}>{trustLabels[locale].ai}</Link>
       </nav>
       <div className="mt-6 flex items-center gap-3 text-sm text-gray-1000">
         <span>{text.language}</span>
