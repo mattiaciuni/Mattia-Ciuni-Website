@@ -60,12 +60,12 @@ export function CareersRoleSearch({
     [jobs, normalized, status],
   );
 
-  const close = () => {
+  const close = useCallback(() => {
     setOpen(false);
     setQuery("");
     setStatus("all");
     setActiveIndex(0);
-  };
+  }, []);
 
   const openPalette = useCallback(() => {
     track("role_search_open", { roles_count: jobs.length });
@@ -80,28 +80,28 @@ export function CareersRoleSearch({
       if ((event.metaKey || event.ctrlKey) && (event.key.toLowerCase() === "k" || event.code === "KeyK")) {
         event.preventDefault();
         openPalette();
-        return;
-      }
-      if (event.key === "Escape" && open) {
-        event.preventDefault();
-        close();
       }
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, openPalette, showControls]);
+  }, [openPalette, showControls]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const onDialogClick = (event: MouseEvent) => {
+      if (event.target === dialog) close();
+    };
+    dialog.addEventListener("click", onDialogClick);
     if (open) {
       if (!dialog.open) dialog.showModal();
       inputRef.current?.focus();
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [open]);
+    return () => dialog.removeEventListener("click", onDialogClick);
+  }, [open, close]);
 
   const safeActiveIndex = Math.min(activeIndex, Math.max(filtered.length - 1, 0));
 
@@ -165,9 +165,6 @@ export function CareersRoleSearch({
         ref={dialogRef}
         aria-label={text.searchRoles}
         onClose={close}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) close();
-        }}
         className="fixed left-1/2 top-[10vh] z-50 m-0 w-[calc(100%-2rem)] max-w-[620px] -translate-x-1/2 overflow-hidden rounded-3xl border border-gray-300 bg-preview-bg p-0 text-gray-1200 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop:bg-gray-1200/30 backdrop:backdrop-blur-sm sm:top-[14vh]"
       >
         <div
@@ -217,26 +214,26 @@ export function CareersRoleSearch({
               <span className="ml-auto hidden text-xs text-gray-1000 sm:inline">↑↓ {text.navigate} · Enter {text.select}</span>
             </div>
 
-            <div id="careers-role-results" role="listbox" aria-label={text.searchRoles} className="max-h-[52vh] overflow-y-auto p-2">
+            <ul id="careers-role-results" aria-label={text.searchRoles} className="m-0 max-h-[52vh] list-none overflow-y-auto p-2">
               {filtered.length ? (
                 filtered.map((job, index) => (
-                  <Link
-                    key={job.slug}
-                    href={`${basePath}/${job.slug}/`}
-                    role="option"
-                    aria-selected={index === safeActiveIndex}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => { track("role_select", { job_slug: job.slug, source: "search" }); close(); }}
-                    className={`block rounded-2xl px-4 py-3 transition-colors ${index === safeActiveIndex ? "bg-gray-100" : "hover:bg-gray-100"}`}
-                  >
-                    <span className="block font-serif text-lg">{job.title}</span>
-                    <span className="mt-1 block text-xs text-gray-1000">{job.department} · {job.type}</span>
-                  </Link>
+                  <li key={job.slug}>
+                    <Link
+                      href={`${basePath}/${job.slug}/`}
+                      aria-current={index === safeActiveIndex ? "true" : undefined}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => { track("role_select", { job_slug: job.slug, source: "search" }); close(); }}
+                      className={`block rounded-2xl px-4 py-3 transition-colors ${index === safeActiveIndex ? "bg-gray-100" : "hover:bg-gray-100"}`}
+                    >
+                      <span className="block font-serif text-lg">{job.title}</span>
+                      <span className="mt-1 block text-xs text-gray-1000">{job.department} · {job.type}</span>
+                    </Link>
+                  </li>
                 ))
               ) : (
-                <p className="px-4 py-10 text-center text-sm text-gray-1000">{text.noRoles}</p>
+                <li className="px-4 py-10 text-center text-sm text-gray-1000">{text.noRoles}</li>
               )}
-            </div>
+            </ul>
         </div>
       </dialog>
     </div>

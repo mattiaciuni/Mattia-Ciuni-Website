@@ -136,7 +136,6 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
   const form = (
     <form
       onSubmit={submit}
-      onFocus={(event) => fieldFocus((event.target as unknown as HTMLInputElement).name || "email")}
       className="mt-3 box-border grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-full border border-gray-400 p-1 transition-colors focus-within:border-gray-1200 focus-within:ring-2 focus-within:ring-gray-1200/15 sm:gap-2"
       noValidate
     >
@@ -148,6 +147,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
         name="email"
         type="email"
         value={email}
+        onFocus={() => fieldFocus("email")}
         onChange={(event) => setEmail(event.target.value)}
         placeholder={locale === "it" ? "tua@email.com" : locale === "fr" ? "votre@email.com" : locale === "es" ? "tu@email.com" : locale === "de" ? "deine@email.com" : "your@email.com"}
         autoComplete="email"
@@ -189,12 +189,12 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
           Newsletter
         </p>
         {displayState === "success" ? (
-          <p role="status" aria-live="polite" className="mt-1 text-xs leading-5 text-gray-1000">
+          <output aria-live="polite" className="mt-1 block text-xs leading-5 text-gray-1000">
             {copy.welcome}
-          </p>
+          </output>
         ) : displayState === "duplicate" ? (
-          <div role="status" aria-live="polite">
-            <p className="mt-1 text-xs leading-5 text-gray-1000">{copy.duplicate}</p>
+          <output aria-live="polite" className="block">
+            <span className="mt-1 block text-xs leading-5 text-gray-1000">{copy.duplicate}</span>
             <button
               type="button"
               onClick={useAnotherEmail}
@@ -202,16 +202,16 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
             >
               {copy.useAnother}
             </button>
-          </div>
+          </output>
         ) : (
           <>
             <p className="mt-0.5 text-xs leading-5 text-gray-1000">
               {copy.weekly}
             </p>
             {form}
-            <p id="newsletter-status" role="status" aria-live="polite" className="mt-2 text-xs text-gray-1000">
+            <output id="newsletter-status" aria-live="polite" className="mt-2 block text-xs text-gray-1000">
               {state === "error" ? error : ""}
-            </p>
+            </output>
           </>
         )}
       </section>
@@ -222,21 +222,21 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
     <section aria-labelledby={showHeading ? "newsletter-title" : undefined} aria-label={showHeading ? undefined : copy.heading} className="mx-auto mb-14 max-w-[692px] px-5 sm:mb-24 sm:px-6">
       <div className="mx-auto max-w-[560px]">
         {displayState === "success" ? (
-          <div className="mt-2 text-center" role="status" aria-live="polite">
-            <p className="font-serif text-3xl leading-tight text-gray-1200 sm:text-4xl">
+          <output className="mt-2 block text-center" aria-live="polite">
+            <span className="block font-serif text-3xl leading-tight text-gray-1200 sm:text-4xl">
               {copy.success.split(".")[0]}.
-            </p>
-            <p className="mx-auto mt-5 max-w-[34rem] font-sans text-lg leading-relaxed text-gray-1000 sm:text-xl">
+            </span>
+            <span className="mx-auto mt-5 block max-w-[34rem] font-sans text-lg leading-relaxed text-gray-1000 sm:text-xl">
               {copy.success}
-            </p>
-          </div>
+            </span>
+          </output>
         ) : displayState === "duplicate" ? (
-          <div className="mt-7" role="status" aria-live="polite">
-            <p className="font-serif text-lg leading-relaxed text-gray-1200 sm:text-xl">{copy.duplicate}</p>
+          <output className="mt-7 block" aria-live="polite">
+            <span className="block font-serif text-lg leading-relaxed text-gray-1200 sm:text-xl">{copy.duplicate}</span>
             <button type="button" onClick={useAnotherEmail} className="mt-3 text-xs text-gray-1000 underline decoration-gray-400 underline-offset-4 hover:text-gray-1200">
               {copy.useAnother}
             </button>
-          </div>
+          </output>
         ) : (
           <>
             {showHeading ? (
@@ -249,9 +249,9 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
             </p>
 
             <div className="mt-6 sm:mt-7">{form}</div>
-            <p id="newsletter-status" role="status" aria-live="polite" className="mt-3 min-h-5 text-sm text-gray-1000">
+            <output id="newsletter-status" aria-live="polite" className="mt-3 block min-h-5 text-sm text-gray-1000">
               {state === "error" ? error : ""}
-            </p>
+            </output>
             <p className="mt-4 max-w-[520px] text-[13px] leading-[1.55] text-gray-1000 sm:mt-5 sm:leading-relaxed">
               {copy.privacy}{" "}
               <Link href={locale === "en" ? "/privacy/" : `/${locale}/privacy/`} className="underline decoration-gray-400 underline-offset-4 hover:text-gray-1200">{privacyLabel}</Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { currentPath, track } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import { feedbackUi } from "@/lib/feedback-ui";
@@ -50,10 +50,25 @@ export function FeedbackModalButton({
     track("form_start", { form_id: "feedback", form_location: formLocation });
   }
 
+  const close = useCallback(() => setOpen(false), []);
+
+  function openModal() {
+    if (state === "success") {
+      // Ripulita alla riapertura dopo un invio: il prossimo modal è vuoto.
+      setName(""); setEmail(""); setMessage("");
+      setState("idle"); setError("");
+    }
+    setOpen(true);
+  }
+
   useEffect(() => {
     if (!open) return;
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
+    const onDialogClick = (event: MouseEvent) => {
+      if (event.target === dialog) close();
+    };
+    dialog?.addEventListener("click", onDialogClick);
     const trigger = triggerRef.current;
     const scrollY = window.scrollY;
     const body = document.body;
@@ -71,27 +86,10 @@ export function FeedbackModalButton({
       }
     };
     window.visualViewport?.addEventListener("resize", onViewportResize);
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled])");
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
+    // Escape and the focus trap come from the native modal dialog.
     return () => {
       window.visualViewport?.removeEventListener("resize", onViewportResize);
+      dialog?.removeEventListener("click", onDialogClick);
       body.style.position = "";
       body.style.top = "";
       body.style.left = "";
@@ -99,27 +97,9 @@ export function FeedbackModalButton({
       body.style.width = "";
       body.style.overflow = "";
       window.scrollTo(0, scrollY);
-      window.removeEventListener("keydown", onKey);
       trigger?.focus();
     };
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onClose = () => setOpen(false);
-    dialog.addEventListener("close", onClose);
-    return () => dialog.removeEventListener("close", onClose);
-  }, []);
-
-  function close() {
-    setOpen(false);
-    if (state === "success") {
-      // Ripulita alla chiusura dopo un invio: il prossimo modal è vuoto.
-      setName(""); setEmail(""); setMessage("");
-      setState("idle"); setError("");
-    }
-  }
+  }, [open, close]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -177,20 +157,14 @@ export function FeedbackModalButton({
         track("feedback_error", { reason: "rate_limited", form_location: formLocation });
       } else {
         setState("error");
-        setError(
-          result.code === "unavailable" || result.code === "rate_limit_unavailable"
-            ? text.genericError
-            : result.code === "provider_error"
-              ? text.genericError
-              : text.genericError,
-        );
+        setError(text.genericError);
         track("form_error", { form_id: "feedback", reason: result.code || "server", form_location: formLocation });
         track("feedback_error", { reason: result.code || "server", form_location: formLocation });
       }
     } catch (caught) {
       setState("error");
       const aborted = caught instanceof DOMException && caught.name === "AbortError";
-      setError(aborted ? text.genericError : text.genericError);
+      setError(text.genericError);
       track("form_error", { form_id: "feedback", reason: aborted ? "timeout" : "network", form_location: formLocation });
       track("feedback_error", { reason: aborted ? "timeout" : "network", form_location: formLocation });
     }
@@ -209,7 +183,7 @@ export function FeedbackModalButton({
         ref={triggerRef}
         type="button"
         onClick={() => {
-          setOpen(true);
+          openModal();
           track("feedback_open", { form_location: formLocation, trigger: label });
         }}
         className={`${baseTrigger} ${className}`}
@@ -222,15 +196,12 @@ export function FeedbackModalButton({
           ref={dialogRef}
           aria-labelledby="feedback-dialog-title"
           aria-describedby="feedback-dialog-description"
-          onClick={(event) => {
-            if (event.target === dialogRef.current) close();
-          }}
+          onClose={close}
           className="fixed inset-0 z-50 m-0 h-full w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop:bg-gray-1200/40 sm:items-center sm:p-6"
         >
           <div
             ref={panelRef}
             className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-3xl bg-preview-bg p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_24px_80px_rgba(0,0,0,0.24)] sm:p-8"
-            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="text-left">
@@ -251,16 +222,16 @@ export function FeedbackModalButton({
             </div>
 
                     {state === "success" ? (
-              <div role="status" aria-live="polite" className="mt-6 rounded-2xl bg-gray-100 px-5 py-5">
-                <p className="font-sans text-sm font-semibold text-gray-1200">{text.successTitle}</p>
-                <p className="mt-2 font-serif text-lg leading-relaxed text-gray-1200">{text.success}</p>
+              <output aria-live="polite" className="mt-6 block rounded-2xl bg-gray-100 px-5 py-5">
+                <span className="block font-sans text-sm font-semibold text-gray-1200">{text.successTitle}</span>
+                <span className="mt-2 block font-serif text-lg leading-relaxed text-gray-1200">{text.success}</span>
                 <button
                   type="button"
                   onClick={close}
                   className="mt-5 rounded-full bg-gray-1200 px-5 py-2 text-sm font-semibold text-gray-background transition-opacity hover:opacity-80">{text.done}</button>
-              </div>
+              </output>
             ) : (
-              <form onSubmit={submit} onFocus={(event) => fieldFocus((event.target as unknown as HTMLInputElement).name || "message")} noValidate aria-busy={state === "loading"} className="mt-6 flex flex-col gap-3">
+              <form onSubmit={submit} noValidate aria-busy={state === "loading"} className="mt-6 flex flex-col gap-3">
                 {/* Honeypot: invisibile a chi legge, pieno per i bot. */}
                 <input
                   type="text"
@@ -276,6 +247,7 @@ export function FeedbackModalButton({
                   type="text"
                   placeholder={text.name}
                   aria-label={text.name}
+                  onFocus={() => fieldFocus("name")}
                   autoComplete="name"
                   maxLength={80}
                   className={field}
@@ -288,6 +260,7 @@ export function FeedbackModalButton({
                   type="email"
                   placeholder={text.email}
                   aria-label={text.email}
+                  onFocus={() => fieldFocus("email")}
                   autoComplete="email"
                   inputMode="email"
                   maxLength={254}
@@ -300,6 +273,7 @@ export function FeedbackModalButton({
                 <textarea
                   placeholder={text.message}
                   aria-label={text.message}
+                  onFocus={() => fieldFocus("message")}
                   rows={5}
                   maxLength={4000}
                   required
@@ -310,9 +284,9 @@ export function FeedbackModalButton({
                   disabled={state === "loading"}
                 />
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <p role="status" aria-live="polite" className="min-h-5 max-w-[240px] text-xs leading-relaxed text-gray-1000">
+                  <output aria-live="polite" className="block min-h-5 max-w-[240px] text-xs leading-relaxed text-gray-1000">
                     {state === "error" ? error : text.reviewed}
-                  </p>
+                  </output>
                   <button
                     type="submit"
                     disabled={state === "loading"}

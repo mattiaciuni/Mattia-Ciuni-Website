@@ -91,8 +91,6 @@ export default function TableOfContents({ items, locale = "en", placement = "art
     <div
       className={placement === "viewport-left" ? "career-toc-viewport fixed inset-y-0 left-0 z-40 w-[320px] justify-start pointer-events-none" : "fixed inset-y-0 z-40 hidden w-[320px] justify-end pointer-events-none xl:flex"}
       style={placement === "viewport-left" ? undefined : { right: "min(calc(50% + 346px), calc(100% - 320px))" }}
-      onMouseEnter={() => placement === "viewport-left" && setExpanded(true)}
-      onMouseLeave={() => placement === "viewport-left" && setExpanded(false)}
     >
       <nav
         aria-label={text.onThisPage}

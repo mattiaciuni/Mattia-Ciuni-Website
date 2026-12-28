@@ -31,7 +31,7 @@ function getEnabled() {
 }
 
 const getServerEnabled = () => true;
-const subscribeMounted = () => () => {};
+const subscribeMounted = () => () => undefined;
 const getMounted = () => true;
 const getServerMounted = () => false;
 

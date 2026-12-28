@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDownIcon } from "@/components/admin/icons";
+import type { ReactNode } from "react";
 
 /**
  * Le primitive del pannello.
@@ -107,56 +106,19 @@ export function TextArea({ value, onChange, rows = 4, mono, placeholder, disable
  * pannello si puo' ridisegnare senza toccare una pagina pubblica.
  */
 export function Select({ value, onChange, options, label }: { value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; label: string }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const selected = options.find((option) => option.value === value) || options[0];
-
-  useEffect(() => {
-    if (!open) return;
-    function onOutside(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onOutside);
-    document.addEventListener("keydown", onEscape);
-    return () => {
-      document.removeEventListener("mousedown", onOutside);
-      document.removeEventListener("keydown", onEscape);
-    };
-  }, [open]);
-
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
-        className="flex min-h-7 w-full items-center justify-between gap-2 rounded-md border border-admin-line bg-admin-panel px-2.5 py-1 text-left text-[13px] text-admin-ink transition-colors hover:border-[#dbdbd8]"
-      >
-        <span className="min-w-0 flex-1 truncate">{selected?.label}</span>
-        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-admin-faint" />
-      </button>
-      {open ? (
-        <div role="listbox" aria-label={label} className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-64 overflow-y-auto rounded-md border border-admin-line bg-admin-panel p-1 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === value}
-              onClick={() => { onChange(option.value); setOpen(false); }}
-              className={`flex w-full items-center rounded px-2 py-1.5 text-left text-[13px] transition-colors ${option.value === value ? "bg-admin-soft text-admin-ink" : "text-admin-muted hover:bg-admin-soft hover:text-admin-ink"}`}
-            >
-              <span className="min-w-0 flex-1 truncate">{option.label}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className="min-h-7 w-full rounded-md border border-admin-line bg-admin-panel px-2.5 py-1 text-[13px] text-admin-ink transition-colors hover:border-[#dbdbd8]"
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
   );
 }
 

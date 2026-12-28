@@ -115,10 +115,10 @@ export function DeployStatusLine({
 
   if (pendingSince && !state.live) {
     return (
-      <p className={`flex items-center gap-1.5 truncate text-[11px] text-admin-muted ${className}`} role="status">
+      <output className={`flex items-center gap-1.5 truncate text-[11px] text-admin-muted ${className}`}>
         <span aria-hidden="true" className="h-1 w-1 shrink-0 animate-pulse rounded-full bg-admin-faint" />
         <span className="admin-tabular">Deploying {relative((now - Date.parse(pendingSince)) / 1000)}</span>
-      </p>
+      </output>
     );
   }
 
@@ -129,5 +129,5 @@ export function DeployStatusLine({
     ? `Last build ${relative((now - builtAt) / 1000)} ago`
     : "Last build: unknown";
 
-  return <p className={`truncate text-[11px] text-admin-faint ${className}`} role="status">{label}</p>;
+  return <output className={`block truncate text-[11px] text-admin-faint ${className}`}>{label}</output>;
 }

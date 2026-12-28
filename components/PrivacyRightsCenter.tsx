@@ -6,6 +6,7 @@ import { clearChatMessages } from "@/lib/chat-storage";
 export function PrivacyRightsCenter() {
   const [keys, setKeys] = useState<string[]>([]);
   const [cleared, setCleared] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   function refresh() {
     const found: string[] = [];
@@ -14,13 +15,17 @@ export function PrivacyRightsCenter() {
         const k = localStorage.key(i);
         if (k) found.push(k);
       }
-    } catch {}
+    } catch {
+      // Storage blocked by the browser: the list stays empty.
+    }
     setKeys(found);
   }
 
+  // Storage exists only in the browser, so the first read runs after mount.
   useEffect(() => { refresh(); }, []);
 
   async function clearAll() {
+    setFailed(false);
     try {
       await clearChatMessages();
       localStorage.clear();
@@ -31,7 +36,10 @@ export function PrivacyRightsCenter() {
       }
       setCleared(true);
       refresh();
-    } catch {}
+    } catch {
+      setCleared(false);
+      setFailed(true);
+    }
   }
 
   return (
@@ -53,7 +61,8 @@ export function PrivacyRightsCenter() {
       >
         Clear all local data
       </button>
-      {cleared && <p className="text-sm text-gray-1000">Local data cleared.</p>}
+      {cleared && <output className="block text-sm text-gray-1000">Local data cleared.</output>}
+      {failed && <p role="alert" className="text-sm text-red-700">The browser blocked clearing local data. Clear site data from the browser settings instead.</p>}
       <p className="text-xs text-gray-1000/80">
         This clears conversations, preferences and caches stored in this browser. It does not affect data you submitted through forms, which is handled separately.
       </p>

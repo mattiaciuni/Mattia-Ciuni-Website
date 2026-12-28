@@ -173,9 +173,7 @@ export function AudioPlayer({ src, title }: PlayerProps) {
     let cancelled = false;
     (async () => {
       try {
-        const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!Ctor || !audio) return;
-        const ctx = new Ctor();
+        const ctx = new AudioContext();
         await ctx.audioWorklet.addModule("/audio-worklet-processor.js");
         if (cancelled) { ctx.close(); return; }
         const source = ctx.createMediaElementSource(audio);
@@ -202,7 +200,7 @@ export function AudioPlayer({ src, title }: PlayerProps) {
   }, []);
 
   return (
-    <div className="rounded-xl border border-gray-300 px-3 py-2.5" aria-label={`Audio player: ${title}`}>
+    <div className="rounded-xl border border-gray-300 px-3 py-2.5">
       <audio ref={media} src={src} preload="metadata" aria-label={`Audio: ${title}`} />
       <div className="flex items-center gap-3">
         <button
@@ -250,33 +248,27 @@ export function VideoPlayer({ src, title, poster }: PlayerProps) {
   }
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-gray-300 bg-gray-1200" aria-label={`Video player: ${title}`}>
+    <div className="group relative overflow-hidden rounded-xl border border-gray-300 bg-gray-1200">
       <video
         ref={media}
         src={src}
         poster={poster}
         preload="metadata"
         playsInline
-        tabIndex={0}
-        role="button"
-        aria-label={state.playing ? `Pause ${title}` : `Play ${title}`}
+        aria-label={`Video: ${title}`}
         className="aspect-video w-full object-contain"
-        onClick={state.togglePlay}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            state.togglePlay();
-          }
-        }}
       />
       {!state.playing ? (
         <button
           type="button"
           onClick={state.togglePlay}
-          aria-label={`Play ${title}`}
-          className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-preview-bg/95 text-gray-1200 shadow-sm transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-white"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="absolute inset-0 flex h-full w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
         >
-          <PlayIcon playing={false} />
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-preview-bg/95 text-gray-1200 shadow-sm transition-opacity hover:opacity-80">
+            <PlayIcon playing={false} />
+          </span>
         </button>
       ) : null}
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gray-1200/90 px-3 py-2 text-gray-background opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">

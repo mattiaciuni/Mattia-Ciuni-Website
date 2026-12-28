@@ -7,7 +7,7 @@ import { confirmationForSlug } from "@/lib/careers/confirmation";
 // (niente searchParams lato server). Lo slug arriva dal redirect dell'endpoint
 // di verifica (?job=slug) e si legge lato client: la pagina è noindex, il
 // contenuto di default è quello generico.
-const subscribe = () => () => {};
+const subscribe = () => () => undefined;
 const getJobSlug = () => new URLSearchParams(window.location.search).get("job");
 const getServerJobSlug = () => null;
 
