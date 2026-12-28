@@ -580,13 +580,18 @@ export default function EditorialAudioDock() {
   const [bottomOffset, setBottomOffset] = useState(0);
   useEffect(() => {
     const update = () => {
+      let offset = 0;
       const banner = document.querySelector<HTMLElement>('[aria-label="Analytics choice"]');
-      if (!banner) {
-        setBottomOffset(0);
-        return;
+      if (banner) {
+        const rect = banner.getBoundingClientRect();
+        if (rect.height > 0) offset += Math.ceil(rect.height + 12);
       }
-      const rect = banner.getBoundingClientRect();
-      setBottomOffset(rect.height > 0 ? Math.ceil(rect.height + 12) : 0);
+      const langSuggestion = document.querySelector<HTMLElement>('[data-language-suggestion]');
+      if (langSuggestion) {
+        const rect = langSuggestion.getBoundingClientRect();
+        if (rect.height > 0) offset += Math.ceil(rect.height + 12);
+      }
+      setBottomOffset(offset);
     };
     update();
     const observer = new MutationObserver(update);

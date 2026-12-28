@@ -112,7 +112,7 @@ export function LanguageSuggestion() {
   }
 
   return (
-    <aside className="fixed bottom-4 left-2 right-2 z-[9999] mx-auto max-w-[500px] rounded-[24px] border border-gray-300 bg-preview-bg/90 shadow-[0_0_20px_rgba(0,0,0,0.08)] backdrop-blur-lg sm:left-auto sm:right-4 sm:mx-0" aria-label={prompt.heading}>
+    <aside data-language-suggestion="" className="fixed bottom-4 left-2 right-2 z-[9999] mx-auto max-w-[500px] rounded-[24px] border border-gray-300 bg-preview-bg/90 shadow-[0_0_20px_rgba(0,0,0,0.08)] backdrop-blur-lg sm:left-auto sm:right-4 sm:mx-0" aria-label={prompt.heading}>
       <div className="p-5 pr-14">
         <p className="mb-5 font-serif text-xl leading-tight text-gray-1200">{prompt.heading}</p>
         <p className="m-0 text-sm leading-relaxed text-gray-1000">{prompt.body} <strong className="text-gray-1200">{to.native}</strong>?</p>
