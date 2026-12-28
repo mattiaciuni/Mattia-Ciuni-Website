@@ -100,3 +100,43 @@ Honest limits after V8.1:
 - A full offline reload needs a service worker; the site has none, so only the assets cached by the browser survive (voice and retrieval work, page reload does not).
 - The idle label shows `Preparing Mind…` without a percentage; the real loader ratio exists in state and is shown only in the voice bar.
 - Italian neural voice, a Mattia Ciuni voice clone and `MattiaCiuni-Mind-1` remain blocked on data/authorisation, unchanged.
+
+## V8.2 — final experience & functional correction (mandate E)
+
+All numbers below are measured in real Chromium against `localhost:3000`.
+
+### Fixed root causes
+
+| Defect | Root cause | Fix | Verification |
+|---|---|---|---|
+| Speech recognition never produced text | `@xenova/transformers` v2 pipeline rejects a `Blob` input; no audio decode step; a second ONNX runtime was loaded for STT | STT runs on the single `@huggingface/transformers` v3 runtime already pulled by Kokoro, `onnx-community/whisper-tiny` (multilingual), recordings decoded to 16 kHz mono Float32 via `decodeAudioForSTT` | Real microphone audio (synthetic speech fixtures through Chromium's fake capture device) → EN: *“Please transcribe this English sentence about the weather in London tomorrow.”*, IT: *“Per favore trascrivita di questa frasia italiana, sono medio di Roma di Mani.”* — 8.2 s audio, transcription fires and the live transcript appears in the surface |
+| Italian speech decoded as English | Whisper-tiny language ID mislabels short clips; STT language was hard-coded `"en"` | Decoder language comes from the site locale (`document.documentElement.lang`), re-read on every turn | `/it`: Italian transcript produced; `/`: English transcript produced |
+| Voice pipeline leaked into text mode | Switching to typing left the recorder/transcription running, which then posted a stale answer and spoke it | Turn token (`turnRef`): leaving a turn stops the recorder and invalidates its `onstop` | Type-instead stays silent; verified in the acceptance flow |
+| Footer language selector off-screen (regression from `5c0298e`) | Native Popover API puts the panel in the top layer (viewport containing block) while the class still positioned it relative to the trigger | Viewport-anchored `fixed` positioning computed from the trigger rect on `beforetoggle`/`toggle` and re-anchored on scroll/resize | 1440×900 and 390×844: panel on screen, `position: fixed`, 5 links, hit-test inside panel, `scrollWidth == innerWidth` |
+| Discovery never appeared on first visit | `discovery` was initialised from `localStorage` during hydration | Initialise `false`, read storage in a mount effect | Tooltip appears after the real ready state |
+| Stuck `Preparing Mind… 0%` | Background generator download reported `0` on failure and never cleared | Only real progress (>0) is shown; `ready` and error paths clear the status | Surface footer shows no stalled percentage |
+| Duplicate controls in the surface footer | Old voice bar plus status links | One unified surface; footer is a single quiet line | `MindVoiceBar` deleted, `MindComposer` is the only surface |
+
+### Unified interaction surface (one element for voice and text)
+
+- Voice and text render in the same component, same shell: measured form box `x=510 y=76 420×44` before and after switching modality — identical.
+- Voice mode: live transcript / status as the input area, `Type` and `End` on the right.
+- Text mode: the same shell holds the textarea, attach, mic and call.
+- Conversation history, context, attachments and the loaded model survive every switch; switching to text cancels the voice turn instead of racing it.
+
+### Discovery affordance
+
+- Single-line micro-tooltip `Explore my mind`, Pixelify Sans, 115×28 px at y=84, no shadow, `aria-label` carries the AI disclosure.
+- Permanent discovery label beneath the brain takes over as soon as the tooltip is dismissed or the Mind is closed; pixel letter-assembly reveal, static under reduced motion.
+
+### Brain motion (scroll-driven)
+
+- Scroll input is smoothed (velocity, acceleration, damping) and drives rotation/perspective/dot displacement inside the canvas only; the container is never translated or scaled, so there is no layout shift and no clipping.
+- Measured: rest frame ≠ fast-scroll frame ≠ settled frame (real pixel differences), canvas buffer 93 px for a 64 px brain, resting pose returns after settling.
+
+### Honest limits after V8.2
+
+- Whisper-tiny q8 is fast and multilingual but not word-perfect on long sentences (see the Italian fixture above); there is no streaming partial transcript because the model decodes a complete utterance.
+- `Listen` speaks with the neural `am_michael` voice in English (proven audible: 24 kHz buffer, peak 0.54, analyser peak 0.60). Italian neural voice, a Mattia Ciuni voice clone and `MattiaCiuni-Mind-1` still need authorised recordings/compute.
+- Offline reload still needs a service worker; cached assets survive, the page reload does not.
+- True full-duplex (listening while speaking with echo cancellation) remains an interruptible loop.

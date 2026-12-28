@@ -5,23 +5,21 @@ import { useEffect, useState } from "react";
 /**
  * Micro-tooltip — the only first-visit annotation.
  *
- * Two lines, pixel typeface, monochrome, content-sized, no shadow and no
+ * One line, pixel typeface, monochrome, content-sized, no shadow and no
  * controls: the whole surface is one button that opens the voice-first Mind.
- * AI transparency lives in the secondary surfaces (the Mind control's
- * accessible description and the text composer footer).
+ * AI transparency lives in the button's accessible name and the secondary
+ * surfaces (the Mind control's accessible description and composer footer).
  */
 
 const STORAGE_KEY = "mind-tooltip-dismissed";
 
-const COPY: Record<string, { heading: string; line: string; label: string }> = {
+const COPY: Record<string, { heading: string; label: string }> = {
   en: {
     heading: "Explore my mind",
-    line: "Talk to Mattia Ciuni's Mind.",
     label: "Explore my mind. Talk to Mattia Ciuni's AI Mind. It answers from his published work and is AI, not Mattia himself.",
   },
   it: {
     heading: "Esplora la mia mente",
-    line: "Parla con la Mente di Mattia Ciuni.",
     label: "Esplora la mia mente. Parla con la Mente AI di Mattia Ciuni. Risponde dai suoi lavori pubblicati ed è IA, non Mattia.",
   },
 };
@@ -85,8 +83,62 @@ export default function MindTooltip({ language = "en", show, onOpen, onDismiss }
       }}
       className="mind-microtip"
     >
-      <span className="mind-microtip-heading">{copy.heading}</span>
-      <span className="mind-microtip-line">{copy.line}</span>
+      {copy.heading}
+    </button>
+  );
+}
+
+interface MindDiscoveryLabelProps {
+  language?: string;
+  /** True only while the Mind is really loading/preparing. */
+  preparing?: boolean;
+  /** Optional escape hatch for the initial tooltip window. */
+  hidden?: boolean;
+  onOpen: () => void;
+}
+
+const LETTER_STAGGER_MS = 18;
+
+/**
+ * Persistent, discreet label under the brain. Fixed so it never shifts layout;
+ * text-only hit target. The pixel assembly reveal is CSS-only (per-letter
+ * opacity/transform, 18 ms stagger, under 700 ms) and static under reduced
+ * motion.
+ */
+export function MindDiscoveryLabel({ language = "en", preparing = false, hidden = false, onOpen }: MindDiscoveryLabelProps) {
+  const copy = COPY[language] ?? COPY.en;
+  const chars = Array.from(copy.heading);
+
+  return (
+    <button
+      type="button"
+      data-mind-discovery-label=""
+      aria-label={copy.label}
+      hidden={hidden || undefined}
+      onClick={() => {
+        dismissTooltip();
+        onOpen();
+      }}
+      className="mind-discovery-label"
+    >
+      <span className="mind-discovery-text" aria-hidden="true">
+        {chars.map((char, index) => (
+          <span
+            key={index}
+            className="mind-discovery-char"
+            style={{ animationDelay: `${index * LETTER_STAGGER_MS}ms` }}
+          >
+            {char === " " ? "\u00A0" : char}
+          </span>
+        ))}
+      </span>
+      {preparing && (
+        <span className="mind-discovery-pixels" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
     </button>
   );
 }

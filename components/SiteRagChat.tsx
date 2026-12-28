@@ -5,8 +5,7 @@ import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage
 import { processDocument } from "@/lib/document-processor";
 import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
-import MindTooltip, { readTooltipDismissed } from "@/components/MindTooltip";
-import MindVoiceBar, { type VoicePrep } from "@/components/MindVoiceBar";
+import MindTooltip, { MindDiscoveryLabel, readTooltipDismissed } from "@/components/MindTooltip";
 import { hasNeuralVoice, loadTTS, speak as speakLocal, stopSpeaking as stopLocalSpeech } from "@/lib/local-tts";
 import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
 import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
@@ -98,12 +97,17 @@ export function SiteRagChat() {
   const [expanded, setExpanded] = useState(() => readExpanded());
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readTooltipDismissed()));
+  const [discovery, setDiscovery] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!readTooltipDismissed()) setDiscovery(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [textMode, setTextMode] = useState(false);
-  const [voicePrep, setVoicePrep] = useState<VoicePrep>({ ready: false, engine: "neural" });
+  // The voice engine is recorded for honest labelling, never shown as a control.
+  const voiceEngineRef = useRef<"neural" | "system">("neural");
   const [preparing, setPreparing] = useState(true);
-  const [tipSuppressed, setTipSuppressed] = useState(false);
-  const [labelExpanded, setLabelExpanded] = useState(false);
 
   const [value, setValue] = useState("");
   const [messages, setMessages] = useState<BubbleMessage[]>([]);
@@ -349,7 +353,7 @@ export function SiteRagChat() {
           setAmplitude(0.7);
         },
         onEngine: (engine) => {
-          setVoicePrep((current) => ({ ...current, engine }));
+          voiceEngineRef.current = engine;
         },
       })
         .catch(() => undefined)
@@ -513,9 +517,11 @@ export function SiteRagChat() {
   /* --------------------------------------------------------------- voice input */
 
   async function ensureSpeech() {
+    // The page language is the hint the recogniser decodes with; it is re-read
+    // on every turn so switching site language switches the voice too.
+    setSTTLanguage(document.documentElement.lang || "en");
     if (sttReadyRef.current && isSTTLoaded()) return true;
     sttReadyRef.current = true;
-    setSTTLanguage("en");
     return loadSTT();
   }
 
@@ -536,6 +542,7 @@ export function SiteRagChat() {
       callActiveRef.current = false;
       return;
     }
+    const turn = ++turnRef.current;
     streamRef.current = stream;
     listeningRef.current = true;
     chunksRef.current = [];
@@ -567,6 +574,9 @@ export function SiteRagChat() {
       vadRef.current?.stop();
       vadRef.current = null;
       setAmplitude(0);
+      // The visitor already left this turn (switched to typing, closed the
+      // Mind): finish quietly, never resurrect a stale status or reply.
+      if (turnRef.current !== turn) return;
       if (seconds < 0.35 || blob.size < 1200) {
         // Nothing was said: never submit empty audio.
         if (callActiveRef.current) {
@@ -580,7 +590,21 @@ export function SiteRagChat() {
       setStatus("transcribing");
       await ensureSpeech().catch(() => false);
       setHumanFinal(true);
-      const transcript = isSTTLoaded() ? await transcribeAudio(blob).catch(() => "") : "";
+      const note = (kind: string, detail: string) => {
+        console.debug(`[mind] ${kind}`, detail);
+        const log = (window as unknown as { __mindTranscripts?: string[] }).__mindTranscripts ?? [];
+        log.push(`${kind}: ${detail}`);
+        (window as unknown as { __mindTranscripts?: string[] }).__mindTranscripts = log.slice(-12);
+      };
+      let transcript = "";
+      try {
+        if (!isSTTLoaded()) throw new Error("stt_unavailable");
+        transcript = await transcribeAudio(blob);
+      } catch (error) {
+        note("stt-error", error instanceof Error ? error.message : String(error));
+      }
+      if (turnRef.current !== turn) return;
+      if (transcript.trim()) note("transcript", `${document.documentElement.lang.slice(0, 2)}\t${Math.round(seconds * 1000)}ms\t${transcript.trim()}`);
       if (!transcript.trim()) {
         setStatus("idle");
         if (callActiveRef.current) void beginListening();
@@ -596,12 +620,6 @@ export function SiteRagChat() {
     recorder.start();
   }
 
-  function startVoiceQuestion() {
-    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
-    setCallActive(false);
-    callActiveRef.current = false;
-    void beginListening();
-  }
 
   function startCall() {
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
@@ -611,6 +629,14 @@ export function SiteRagChat() {
   }
 
   function endCall() {
+    turnRef.current += 1;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      try {
+        recorderRef.current.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
     setCallActive(false);
     callActiveRef.current = false;
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
@@ -678,7 +704,6 @@ export function SiteRagChat() {
     }
     void ensureKnowledge();
     // Voice is the product: this deliberate click starts the call.
-    setTipSuppressed(true);
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
     setCallActive(true);
     callActiveRef.current = true;
@@ -701,20 +726,26 @@ export function SiteRagChat() {
         }
         await ensureKnowledge();
         if (cancelled) return;
-        if (!hasNeuralVoice("en") || metered) {
-          setVoicePrep({ ready: true, engine: "system" });
-          setPreparing(false);
-          return;
+        // Priority: the neural voice. When the connection or the visitor's
+        // data-saver says no, the system voice stays the honest fallback.
+        let engine: "neural" | "system" = "system";
+        if (hasNeuralVoice("en") && !metered) {
+          engine = (await loadTTS()) ? "neural" : "system";
         }
-        const ok = await loadTTS((ratio) => {
-          if (!cancelled) setVoicePrep((current) => ({ ...current, ratio }));
-        });
+        voiceEngineRef.current = engine;
+        // Speech recognition is what makes voice-first real: prepare it in the
+        // same quiet pass so the first utterance never waits for a download.
+        let stt = false;
+        if (!metered) stt = await loadSTT();
         if (cancelled) return;
-        setVoicePrep({ ready: ok, engine: ok ? "neural" : "system" });
         setPreparing(false);
+        (window as unknown as { __mindReady?: { tts: string; stt: boolean } }).__mindReady = {
+          tts: engine,
+          stt,
+        };
       })().catch(() => {
         if (!cancelled) {
-          setVoicePrep({ ready: true, engine: "system" });
+          voiceEngineRef.current = "system";
           setPreparing(false);
         }
       });
@@ -762,9 +793,18 @@ export function SiteRagChat() {
         if (cancelled) return;
         return loadLLM((pct, state) => {
           if (cancelled) return;
-          setPreparingPct(state === "ready" ? null : pct);
-          if (state === "ready") modelReadyRef.current = true;
-        }, model.id).catch(() => {
+          if (state === "ready") {
+            modelReadyRef.current = true;
+            setPreparingPct(null);
+            return;
+          }
+          // Only real progress is shown: a 0% line sitting there for minutes is
+          // noise, and a failed download must vanish instead of stalling.
+          setPreparingPct(state === "downloading" && pct > 0 ? pct : null);
+        }, model.id).then((ok) => {
+          if (!cancelled && !ok) setPreparingPct(null);
+          return ok;
+        }).catch(() => {
           if (!cancelled) setPreparingPct(null);
         });
       })();
@@ -797,8 +837,6 @@ export function SiteRagChat() {
   }, [collapse, expanded]);
 
   if (path.startsWith("/admin")) return null;
-
-  const voiceMode = expanded && !textMode;
 
   return (
     <>
@@ -840,56 +878,11 @@ export function SiteRagChat() {
             />
           </button>
 
-          {/* Hover affordance before activation; persistent discreet label after. */}
-          {!expanded && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-[#398ED5] transition-opacity duration-200"
-              style={{ opacity: hovered ? 1 : 0 }}
-            >
-              {discovery ? "" : "Explore my mind"}
-            </span>
-          )}
         </div>
 
-        {/* Persistent discreet label after activation, with the full explanation on hover/focus. */}
-        {expanded && textMode && (
-          <div className="mt-1 flex flex-col items-center">
-            <button
-              type="button"
-              onPointerEnter={() => setLabelExpanded(true)}
-              onPointerLeave={() => setLabelExpanded(false)}
-              onFocus={() => setLabelExpanded(true)}
-              onBlur={() => setLabelExpanded(false)}
-              onClick={() => setLabelExpanded((current) => !current)}
-              className="pointer-events-auto text-[10px] uppercase tracking-[0.16em] text-[#398ED5]/80 transition-colors hover:text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
-            >
-              Explore my mind
-            </button>
-            {labelExpanded && (
-              <p className="pointer-events-auto mt-1 max-w-[min(320px,calc(100vw-2rem))] text-center text-[11px] leading-relaxed text-[rgb(var(--tc-gray-1000))]">
-                This is Mattia Ciuni&apos;s AI-powered Personal Mind, built with ToMinds. It answers from his published work. It is AI, not Mattia himself.
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Voice is the product: the top surface is the call, not a text box. */}
-        {voiceMode && (
-          <MindVoiceBar
-            status={status}
-            humanTranscript={humanTranscript}
-            humanFinal={humanFinal}
-            spokenSentence={spokenSentence}
-            prep={voicePrep}
-            onTypeInstead={switchToText}
-            onEnd={collapse}
-            onStop={stopCurrent}
-          />
-        )}
-
-        {/* Text is opt-in: revealed only when the visitor asks for it. */}
-        {(textMode || attachments.length > 0) && (
+        {/* One unified interaction surface: the same shell hosts voice and text,
+            only the input modality differs. Nothing else changes position. */}
+        {expanded && (
           <MindComposer
             value={value}
             onChange={setValue}
@@ -899,8 +892,11 @@ export function SiteRagChat() {
             humanFinal={humanFinal}
             spokenSentence={spokenSentence}
             callActive={callActive}
+            textMode={textMode}
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
             preparingPct={preparingPct}
+            onType={switchToText}
+            onEnd={collapse}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
             onStartVoice={switchToVoice}
@@ -913,11 +909,12 @@ export function SiteRagChat() {
         )}
       </div>
 
-      {preparing && !expanded && !tipSuppressed && (
-        <span className="mind-preparing" role="status" aria-live="polite">
-          Preparing Mind…
-        </span>
-      )}
+      <MindDiscoveryLabel
+        language="en"
+        preparing={preparing}
+        hidden={expanded || (discovery && !preparing)}
+        onOpen={activate}
+      />
 
       <MindTooltip
         language={"en"}

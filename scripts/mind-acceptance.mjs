@@ -25,7 +25,7 @@ const record = (name, ok, detail = "") => {
 
 const brain = (page) => page.locator("[data-mind-root] button").first();
 const composer = (page) => page.locator("#mind-input");
-const voiceBar = (page) => page.locator("[data-mind-voice]");
+const voiceBar = (page) => page.locator("[data-mind-surface]");
 const bubbles = (page) => page.locator("[data-mind-bubbles]");
 const lastAnswer = (page) => bubbles(page).locator("> div:last-child");
 
@@ -56,9 +56,10 @@ async function activate(page, { systemVoice = true } = {}) {
 
 async function toText(page) {
   await activate(page);
-  const typeInstead = page.getByRole("button", { name: /type instead/i }).first();
+  const typeInstead = page.locator("[data-mind-surface]").getByRole("button", { name: /type instead/i }).first();
   if (await typeInstead.count().catch(() => 0)) await typeInstead.click();
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => Boolean(document.querySelector("#mind-input")), null, { timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(200);
 }
 
 async function ask(page, text, wait = 2400) {
@@ -89,7 +90,11 @@ const browser = await chromium.launch({
   }));
   record("idle · only the brain is present", idle.hasBrain && !idle.composer && idle.bubbles === 0, JSON.stringify(idle));
 
-  await page.waitForTimeout(3500);
+  // Cold provisioning (voice + speech recognition + knowledge) happens in the
+  // background: wait for the real ready state, never a fixed guess.
+  await page.waitForFunction(() => Boolean(window.__mindReady), null, { timeout: 90000 }).catch(() => undefined);
+  await page.waitForSelector("[data-mind-tooltip]", { timeout: 30000 }).catch(() => undefined);
+  await page.waitForTimeout(1200);
   const tooltip = page.locator("[data-mind-tooltip]");
   const tip = await tooltip.evaluate((el) => {
     const style = getComputedStyle(el);
@@ -97,26 +102,29 @@ const browser = await chromium.launch({
     const lines = [...el.children].map((child) => (child.textContent ?? "").trim());
     return {
       lines,
+      text: (el.textContent ?? "").replace(/\s+/g, " ").trim(),
       width: Math.round(rect.width),
       height: Math.round(rect.height),
       y: Math.round(rect.top),
       font: style.fontFamily,
       shadow: style.boxShadow,
       background: style.backgroundColor,
-      headingFont: getComputedStyle(el.children[0]).fontFamily,
+      headingFont: style.fontFamily,
     };
   }).catch(() => null);
   const brainBox = await brain(page).boundingBox();
+  const persistentLabel = page.locator("[data-mind-discovery-label]");
   record(
-    "discovery · exactly the two approved lines",
-    !!tip && tip.lines.length === 2 && tip.lines[0] === "Explore my mind" && /Talk to Mattia Ciuni/.test(tip.lines[1]),
-    JSON.stringify(tip?.lines),
+    "discovery · single-line tooltip plus persistent label",
+    !!tip && tip.text === "Explore my mind" &&
+      (await persistentLabel.count()) === 1,
+    `tooltip=${JSON.stringify(tip?.lines)} label=${await persistentLabel.count()}`,
   );
   record(
     "discovery · compact monochrome pixel tooltip",
     !!tip && !!brainBox &&
-      tip.width <= 240 && tip.height <= 56 && tip.y >= brainBox.y + brainBox.height + 2 &&
-      /Silkscreen|pixel|monospace/i.test(tip.headingFont) &&
+      tip.width <= 220 && tip.height <= 48 && tip.y >= brainBox.y + brainBox.height + 2 &&
+      /pixel|monospace/i.test(tip.headingFont) &&
       tip.shadow === "none",
     tip ? `${tip.width}×${tip.height} y=${tip.y} font=${tip.headingFont.slice(0, 40)} shadow=${tip.shadow}` : "missing",
   );
@@ -148,10 +156,20 @@ const browser = await chromium.launch({
   await page.screenshot({ path: path.join(OUT, "v8-02-voice.png") });
 
   /* ---------------------------------------------- 3. TEXT ON DEMAND */
-  const typeInstead = page.getByRole("button", { name: /type instead/i }).first();
+  const shellBefore = await voiceBar(page).locator("form").boundingBox();
+  const typeInstead = voiceBar(page).getByRole("button", { name: /type instead/i }).first();
   if (await typeInstead.count()) await typeInstead.click();
-  await page.waitForTimeout(700);
-  record("text · revealed only on request, one action", (await composer(page).count()) === 1 && (await voiceBar(page).count()) === 0);
+  await page.waitForFunction(() => Boolean(document.querySelector("#mind-input")), null, { timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(300);
+  const shellAfter = await voiceBar(page).locator("form").boundingBox();
+  const sameShell = !!shellBefore && !!shellAfter &&
+    Math.abs(shellBefore.x - shellAfter.x) <= 1 && Math.abs(shellBefore.y - shellAfter.y) <= 1 &&
+    Math.abs(shellBefore.width - shellAfter.width) <= 1 && Math.abs(shellBefore.height - shellAfter.height) <= 1;
+  record(
+    "text · revealed only on request, one action (same surface)",
+    (await composer(page).count()) === 1 && (await voiceBar(page).count()) === 1 && sameShell,
+    JSON.stringify({ before: shellBefore, after: shellAfter }),
+  );
 
   /* ------------------------------------------------------- 4. CHAT */
   const identity = await ask(page, "Chi è Mattia Ciuni?");
@@ -249,16 +267,16 @@ const browser = await chromium.launch({
   else await brain(page).click();
   await page.waitForTimeout(1000);
   const voiceLive = await page.evaluate(() => ({
-    voice: document.querySelectorAll("[data-mind-voice]").length,
+    voice: document.querySelectorAll("[data-mind-surface]").length,
     composer: document.querySelectorAll("#mind-input").length,
   }));
   record("voice · live surface opens with one action", voiceLive.voice === 1 && voiceLive.composer === 0, JSON.stringify(voiceLive));
   await page.screenshot({ path: path.join(OUT, "v8-05-voice-live.png") });
-  const endButton = page.getByRole("button", { name: /end the call/i }).first();
+  const endButton = voiceBar(page).getByRole("button", { name: /end the call|close the mind/i }).first();
   if (await endButton.count()) await endButton.click();
   await page.waitForTimeout(600);
   const ended = await page.evaluate(() => ({
-    voice: document.querySelectorAll("[data-mind-voice]").length,
+    voice: document.querySelectorAll("[data-mind-surface]").length,
     composer: document.querySelectorAll("#mind-input").length,
   }));
   record("voice · End is one action and releases the mic", ended.voice === 0 && ended.composer === 0, JSON.stringify(ended));
@@ -271,14 +289,15 @@ const browser = await chromium.launch({
   if (await tip2.count()) await tip2.click();
   else await brain(page).click();
   await page.waitForTimeout(800);
-  const type2 = page.getByRole("button", { name: /type instead/i }).first();
+  const type2 = voiceBar(page).getByRole("button", { name: /type instead/i }).first();
   if (await type2.count()) await type2.click();
-  await page.waitForTimeout(500);
-  const micButton = page.getByRole("button", { name: /ask by voice/i }).first();
+  await page.waitForFunction(() => Boolean(document.querySelector("#mind-input")), null, { timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(300);
+  const micButton = voiceBar(page).getByRole("button", { name: /ask by voice/i }).first();
   if (await micButton.count()) await micButton.click();
   await page.waitForTimeout(1000);
   const backToVoice = await page.evaluate(() => ({
-    voice: document.querySelectorAll("[data-mind-voice]").length,
+    voice: document.querySelectorAll("[data-mind-surface]").length,
     composer: document.querySelectorAll("#mind-input").length,
   }));
   record("voice · returns from text in one action", backToVoice.voice === 1 && backToVoice.composer === 0, JSON.stringify(backToVoice));

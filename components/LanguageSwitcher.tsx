@@ -58,17 +58,41 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Native Popover API handles light-dismiss and Escape; we only sync state.
+  // Native Popover API handles light-dismiss and Escape; we sync state and
+  // anchor the top-layer panel to the trigger (top-layer boxes use the
+  // viewport as containing block, not the relative wrapper).
   useEffect(() => {
-    const menu = document.getElementById(menuId);
-    if (!menu) return;
+    const menu = document.getElementById(menuId) as HTMLElement | null;
+    const trigger = triggerRef.current;
+    if (!menu || !trigger) return;
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      menu.style.left = `${rect.left + rect.width / 2}px`;
+      menu.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+    };
+    const onBeforeToggle = (event: Event) => {
+      if ((event as ToggleEvent).newState === "open") place();
+    };
     const onToggle = (event: Event) => {
       const state = (event as ToggleEvent).newState;
+      if (state === "open") place();
       setOpen(state === "open");
     };
+    const onViewportChange = () => {
+      if (menu.matches(":popover-open")) place();
+    };
+    menu.addEventListener("beforetoggle", onBeforeToggle);
     menu.addEventListener("toggle", onToggle);
-    return () => menu.removeEventListener("toggle", onToggle);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
+    return () => {
+      menu.removeEventListener("beforetoggle", onBeforeToggle);
+      menu.removeEventListener("toggle", onToggle);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
+    };
   }, [menuId]);
 
   function hrefFor(locale: Locale) {
@@ -92,6 +116,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
   return (
     <div ref={rootRef} className="relative w-[158px]">
       <button
+        ref={triggerRef}
         type="button"
         aria-label={label}
         aria-haspopup="true"
@@ -112,7 +137,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
       <div
         id={menuId}
         popover="auto"
-        className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-30 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        className="fixed bottom-[calc(100%+0.5rem)] left-1/2 right-auto top-auto z-30 m-0 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
       >
           {LOCALES.map((locale) => (
             <Link

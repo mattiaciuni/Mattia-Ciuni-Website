@@ -218,6 +218,23 @@ const LX = -0.45;
 const LY = 0.72;
 const LZ = 0.52;
 
+// Scroll inertia tuning (all values are applied inside the projection only:
+// the canvas element and its container are never translated or scaled).
+const VEL_MAX = 2800; // px/s clamp on raw scroll velocity
+const ACC_MAX = 12000; // px/s^2 clamp on scroll acceleration
+const VEL_DAMP = 5.5; // 1/s exponential damping of velocity once scrolling stops
+const ACC_DAMP = 7; // 1/s exponential damping of acceleration
+const ROT_FROM_VEL = 0.000085; // rad per px/s of scroll inertia (yaw)
+const ROT_FROM_VEL_MAX = 0.13;
+const PITCH_FROM_ACC = 0.00001; // rad per px/s^2 (perspective pitch)
+const PITCH_FROM_ACC_MAX = 0.06;
+const PERSP_FROM_ACC = 0.0000032; // focal shift per px/s^2
+const PERSP_FROM_ACC_MAX = 0.03;
+const FLOW_FROM_VEL = 0.000011; // normalized dot displacement per px/s
+const FLOW_FROM_VEL_MAX = 0.028;
+const DEPTH_FROM_VEL = 0.000007; // depth redistribution per px/s
+const DEPTH_FROM_VEL_MAX = 0.12;
+
 // Module-level scroll nudge so a scroll listener can call it before mount.
 // Values are clamped -1..1 and decay back to neutral inside the render loop.
 let scrollTargetX = 0;
@@ -310,6 +327,15 @@ export default function BrainEntity({
     let clock = 0;
     let smoothed = 0;
     const scrollRef = { x: 0, y: 0 };
+    // Scroll inertia: signed velocity, acceleration and directional flow.
+    let prevScrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    let scrollVel = 0;
+    let scrollAcc = 0;
+    let prevScrollVel = 0;
+    let flowX = 0;
+    let flowY = 0;
+    let perspShift = 0;
+    let depthShift = 0;
 
     const draw = (now: number, staticFrame: boolean) => {
       const dt = staticFrame ? 0 : last ? Math.min(0.05, (now - last) / 1000) : 0.016;
@@ -357,11 +383,43 @@ export default function BrainEntity({
                   : 0;
       const level = !staticFrame && (s === "listening" || s === "speaking") ? smoothed : 0;
 
-      // Scroll nudge: follow the target briefly then damp back to neutral.
+      // Scroll inertia: measure signed velocity and acceleration from the
+      // native scroll position, damp both exponentially, and decay to exact
+      // rest shortly after scrolling stops. No listener, no layout read cost.
       if (staticFrame) {
         scrollRef.x = 0;
         scrollRef.y = 0;
+        prevScrollY = 0;
+        scrollVel = 0;
+        scrollAcc = 0;
+        prevScrollVel = 0;
+        flowX = 0;
+        flowY = 0;
+        perspShift = 0;
+        depthShift = 0;
       } else {
+        const nowScrollY = window.scrollY;
+        const rawVel = dt > 0.0005 ? (nowScrollY - prevScrollY) / dt : 0;
+        prevScrollY = nowScrollY;
+        const velTarget = Math.max(-VEL_MAX, Math.min(VEL_MAX, rawVel));
+        if (rawVel === 0) {
+          // Inertial coasting: decay smoothly to exact rest after scrolling stops.
+          scrollVel *= Math.exp(-dt * VEL_DAMP);
+          scrollAcc *= Math.exp(-dt * ACC_DAMP);
+        } else {
+          const kVel = 1 - Math.exp(-dt * 9);
+          scrollVel += (velTarget - scrollVel) * kVel;
+          const rawAcc = (scrollVel - prevScrollVel) / Math.max(dt, 0.008);
+          const accTarget = Math.max(-ACC_MAX, Math.min(ACC_MAX, rawAcc));
+          const kAcc = 1 - Math.exp(-dt * ACC_DAMP);
+          scrollAcc += (accTarget - scrollAcc) * kAcc;
+        }
+        prevScrollVel = scrollVel;
+        // Snap to exact zero so the resting frame is deterministic again.
+        if (rawVel === 0 && Math.abs(scrollVel) < 2) scrollVel = 0;
+        if (rawVel === 0 && Math.abs(scrollAcc) < 20) scrollAcc = 0;
+
+        // Legacy directional nudge (setBrainScrollInput), damped to neutral.
         scrollRef.x += (scrollTargetX - scrollRef.x) * Math.min(1, dt * 6);
         scrollRef.y += (scrollTargetY - scrollRef.y) * Math.min(1, dt * 6);
         const decay = Math.exp(-dt * 2.6);
@@ -369,25 +427,33 @@ export default function BrainEntity({
         scrollTargetY *= decay;
         if (Math.abs(scrollTargetX) < 0.001) scrollTargetX = 0;
         if (Math.abs(scrollTargetY) < 0.001) scrollTargetY = 0;
+
+        flowY = Math.max(-FLOW_FROM_VEL_MAX, Math.min(FLOW_FROM_VEL_MAX, -scrollVel * FLOW_FROM_VEL));
+        flowX = Math.max(-FLOW_FROM_VEL_MAX, Math.min(FLOW_FROM_VEL_MAX, scrollRef.x * 0.012));
+        perspShift = Math.max(-PERSP_FROM_ACC_MAX, Math.min(PERSP_FROM_ACC_MAX, scrollAcc * PERSP_FROM_ACC));
+        depthShift = Math.max(-DEPTH_FROM_VEL_MAX, Math.min(DEPTH_FROM_VEL_MAX, scrollVel * DEPTH_FROM_VEL));
       }
 
-      // Perspective: gentle ambient sway, hover tilt and scroll nudge
+      // Perspective: gentle ambient sway, hover tilt and scroll inertia
       // (a few degrees only, never enough to lose the anatomical read).
       const tilt = tiltRef.current;
       const rotY = staticFrame
         ? 0
         : (s === "hover" || s === "active" ? 0.07 : 0.025) * Math.sin(t * 0.55) +
           tilt.x * 0.28 +
-          scrollRef.x * 0.06;
+          scrollRef.x * 0.06 +
+          Math.max(-ROT_FROM_VEL_MAX, Math.min(ROT_FROM_VEL_MAX, scrollVel * ROT_FROM_VEL));
       const rotX = staticFrame
         ? 0
         : (s === "hover" || s === "active" ? 0.035 : 0.012) * Math.cos(t * 0.4) +
           tilt.y * 0.2 +
-          scrollRef.y * 0.055;
+          scrollRef.y * 0.055 +
+          Math.max(-PITCH_FROM_ACC_MAX, Math.min(PITCH_FROM_ACC_MAX, scrollAcc * PITCH_FROM_ACC));
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
+      const focal = 0.16 + perspShift;
 
       const dotScale = staticFrame
         ? 1
@@ -419,17 +485,18 @@ export default function BrainEntity({
         const yy = y * cosX - zz * sinX;
         const zz2 = y * sinX + zz * cosX;
 
-        const persp = 1 / (1 - zz2 * 0.16);
-        const sx = half + xz * persp * scale;
-        const sy = half - (yy - cyOffset) * persp * scale;
-
         // Directional lighting from the rotated normal.
         const nxy = d.nx * cosY + d.nz * sinY;
         const nzz = -d.nx * sinY + d.nz * cosY;
         const nyy = d.ny * cosX - nzz * sinX;
         const nz2 = d.ny * sinX + nzz * cosX;
         const light = 0.34 + 0.66 * Math.max(0, nxy * LX + nyy * LY + nz2 * LZ);
-        const depth = Math.max(0, Math.min(1, (zz2 + 0.8) / 1.6));
+        const depth = Math.max(0, Math.min(1, (zz2 + 0.8) / 1.6 + depthShift));
+
+        const persp = 1 / (1 - zz2 * focal);
+        const depthParallax = 0.45 + 0.55 * depth;
+        const sx = half + xz * persp * scale + flowX * depthParallax * scale;
+        const sy = half - (yy - cyOffset) * persp * scale + flowY * depthParallax * scale;
 
         const brightness = light * 0.72 + depth * 0.22 + wave * 0.14 + level * 0.16;
         let colorIdx = Math.min(4, Math.max(0, Math.floor(brightness * 5)));
@@ -463,8 +530,13 @@ export default function BrainEntity({
       rafId = requestAnimationFrame(render);
       if (!visible) return;
       const s = stateRef.current;
-      const active = s !== "idle" || smoothed > 0.01 || ampRef.current > 0.01;
-      // Idle breathing runs at 30fps; active states run at full rate.
+      const scrollActive =
+        Math.abs(scrollVel) > 0.5 ||
+        Math.abs(scrollAcc) > 0.5 ||
+        Math.abs(scrollTargetX) > 0.001 ||
+        Math.abs(scrollTargetY) > 0.001;
+      const active = s !== "idle" || smoothed > 0.01 || ampRef.current > 0.01 || scrollActive;
+      // Idle breathing runs at 30fps; active states and scroll inertia run at full rate.
       if (!active && now - lastDraw < 30) return;
       lastDraw = now;
       draw(now, false);
