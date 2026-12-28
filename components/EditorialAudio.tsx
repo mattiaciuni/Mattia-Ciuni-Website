@@ -202,68 +202,6 @@ function useReadAlong(slug: string, state: AudioState, ui: AudioUi) {
     const episode = getAudioEpisode(slug);
     if (!episode) return;
 
-    function rangesFor(sentenceText: string, block: number): Range | null {
-      const roots: Element[] = [];
-      if (block === -1) {
-        const h1 = container!.querySelector("h1");
-        if (h1) roots.push(h1);
-      } else {
-        const blockEl = container!.querySelector(`[data-audio-block="${block}"]`);
-        if (blockEl) roots.push(blockEl);
-      }
-      if (!roots.length) roots.push(container!);
-      const targetNorm = sentenceText.replace(/\s+/g, "");
-      if (!targetNorm) return null;
-      for (const root of roots) {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const nodes: { node: Text; start: number; end: number }[] = [];
-        let raw = "";
-        let current: Node | null = walker.nextNode();
-        while (current) {
-          const text = current as Text;
-          nodes.push({ node: text, start: raw.length, end: raw.length + text.data.length });
-          raw += text.data;
-          current = walker.nextNode();
-        }
-        const compactChars: string[] = [];
-        const map: number[] = [];
-        for (let i = 0; i < raw.length; i++) {
-          if (!/\s/.test(raw[i])) {
-            compactChars.push(raw[i]);
-            map.push(i);
-          }
-        }
-        const compact = compactChars.join("");
-        const probe = targetNorm.slice(0, Math.min(90, targetNorm.length));
-        const hit = compact.indexOf(probe);
-        if (hit < 0) continue;
-        const rawStart = map[hit];
-        const rawEnd = map[Math.min(compact.length - 1, hit + targetNorm.length - 1)] + 1;
-        let startNode: Text | undefined;
-        let startOffset = 0;
-        let endNode: Text | undefined;
-        let endOffset = 0;
-        for (const item of nodes) {
-          if (!startNode && rawStart >= item.start && rawStart < item.end) {
-            startNode = item.node;
-            startOffset = rawStart - item.start;
-          }
-          if (rawEnd > item.start && rawEnd <= item.end) {
-            endNode = item.node;
-            endOffset = rawEnd - item.start;
-            break;
-          }
-        }
-        if (startNode && endNode) {
-          const range = document.createRange();
-          range.setStart(startNode, startOffset);
-          range.setEnd(endNode, endOffset);
-          return range;
-        }
-      }
-      return null;
-    }
-
     const styleId = "audio-read-along-style";
     if (!document.getElementById(styleId)) {
       const style = document.createElement("style");
@@ -441,8 +379,6 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
   const saved = state.saved.includes(slug);
   const offline = state.offline.includes(slug);
   const downloading = state.downloading.includes(slug);
-  const prefix = locale === "en" ? "" : `/${locale}`;
-
   function startFromResume() {
     void actions.playEpisode(slug, { startAt: resume, fresh: true });
   }
