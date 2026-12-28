@@ -2704,6 +2704,169 @@ const raw: Post[] = [
       },
     ],
   },
+  {
+    slug: "why-im-building-tominds",
+    title: "Why I'm Building ToMinds",
+    category: "Thoughts",
+    description: "A founder's argument for connecting human intelligence, creating new economic opportunities, and building a network that treats people as more than data.",
+    date: "2027-01-05",
+    tags: ["Intelligence Network","Human Intelligence Economy","ToMinds"],
+    keywords: ["ToMinds founder","human intelligence economy","intelligence network","future of work","human knowledge"],
+    content: [
+          {
+                "type": "p",
+                "text": "There is something strange about the way we talk about artificial intelligence. We celebrate how much work it can do, how many tasks can be automated and how much less time a person needs to spend on a problem. Those are real benefits. I want software to become more capable. I also think we have been asking an incomplete question."
+          },
+          {
+                "type": "p",
+                "text": "What happens to the people whose knowledge makes intelligence useful?"
+          },
+          {
+                "type": "p",
+                "text": "I am building ToMinds because I believe the most interesting opportunity in this technology is not simply to make machines more useful. It is to change what people are capable of doing, how their knowledge reaches other people, and how the economic value of that knowledge might be shared. That is a different starting point. It changes what you build, what you measure and what you refuse to optimize."
+          },
+          {
+                "type": "p",
+                "text": "I call the category an Intelligence Network. The economic ambition behind it is the Human Intelligence Economy. Neither is a claim that the problem is solved. Both are a way of describing the problem I want to spend my time solving."
+          },
+          {
+                "type": "h2",
+                "text": "Information is not the same as intelligence"
+          },
+          {
+                "type": "p",
+                "text": "The internet made information easier to distribute. Search made information easier to discover. Social platforms made it easier to follow people. These changes are related, but they are not interchangeable."
+          },
+          {
+                "type": "p",
+                "text": "Imagine you are trying to make a difficult professional decision. You can search for documents, read opinions, or ask a large language model for a synthesis. You may still need the judgment of someone who has encountered the specific trade-off you are facing. The person might not be famous. They might have never published an article anyone found. They might have learned the answer by getting something wrong five years ago."
+          },
+          {
+                "type": "p",
+                "text": "Their experience is potentially valuable even if it is difficult to discover. The gap between knowing that experience exists and being able to access it is a problem I find much more interesting than another feed of information."
+          },
+          {
+                "type": "p",
+                "text": "A useful intelligence network should start with the problem, not the identity of the person you already know. It should make relevant knowledge and different perspectives discoverable, and it should tell you where an answer comes from. It should be able to say that it does not know. It should not confuse confidence with correctness, or popularity with expertise."
+          },
+          {
+                "type": "p",
+                "text": "The objective is not to put a chatbot next to every profile. That would be an interface decision masquerading as a product thesis. The question is whether knowledge, context and capability can become accessible in a way that is useful to the person asking and fair to the person who contributes."
+          },
+          {
+                "type": "h2",
+                "text": "The economics matters as much as the interface"
+          },
+          {
+                "type": "p",
+                "text": "An attractive vision is not an economic system. A person cannot pay a bill with a new category name. If ToMinds is to create real opportunities, people need to be able to contribute something that another person or organization genuinely values. There has to be a reason someone is willing to fund that contribution, and the system has to account for what was actually delivered."
+          },
+          {
+                "type": "p",
+                "text": "Consider a hypothetical example. An independent professional repeatedly helps clients understand a particular kind of operational problem. Some of that work depends on experience that can be documented and reused with the professional's permission. Some of it depends on individualized judgment that requires direct participation. A network could make the first type of knowledge available more efficiently, while helping people find the professional for the second type of work."
+          },
+          {
+                "type": "p",
+                "text": "That is different from promising everyone a passive income. It also differs from paying people simply for producing more content. A useful answer, a resolved problem, a carefully authorized action and a verifiable commercial outcome are not necessarily the same thing. They need different measurements and different economic rules."
+          },
+          {
+                "type": "p",
+                "text": "I want to explore models that reward genuine contributions rather than raw activity. Any earning mechanism needs economic backing, sensible attribution, safeguards against abuse, transparent terms and a way to handle disputes. Credits that have not been backed by real value should not become withdrawable money just because an interface displays a number."
+          },
+          {
+                "type": "p",
+                "text": "This is why the business model cannot be an afterthought. The incentives determine what the network becomes."
+          },
+          {
+                "type": "h2",
+                "text": "Why this is not another social network"
+          },
+          {
+                "type": "p",
+                "text": "I do not want success to mean keeping someone in an app for as many minutes as possible. Sometimes the best interaction is the one that ends quickly. A person has a question, receives something useful, and gets back to living or working."
+          },
+          {
+                "type": "p",
+                "text": "An attention-based product has reasons to measure engagement. A knowledge service has reasons to measure outcomes. There can be overlap, but the distinction matters when the metrics create competing incentives."
+          },
+          {
+                "type": "p",
+                "text": "ToMinds should be useful to someone who has no followers. A technician, an educator, an independent consultant or a person with a very specific life experience might have relevant knowledge without possessing a public audience. There is no reason to assume that the distribution of expertise is the same as the distribution of followers."
+          },
+          {
+                "type": "p",
+                "text": "The network I want to build would have to prove that it can find useful knowledge on its merits. It would also have to treat commercial incentives carefully. If a business sponsors a recommendation, the relationship should be visible. Organic relevance should not be something a sponsor can secretly purchase. The person asking a question deserves to understand why an answer is being shown."
+          },
+          {
+                "type": "p",
+                "text": "These are product principles. They still need implementation, evaluation and scrutiny. A principle written on a website is not a guarantee of how a product will behave."
+          },
+          {
+                "type": "h2",
+                "text": "The boundaries are part of the product"
+          },
+          {
+                "type": "p",
+                "text": "I do not think the value of connecting intelligence justifies treating every person as raw material. Publicly accessible information is not, by itself, permission to impersonate its subject. Knowledge of a person is not an identity credential. A representation should not claim authority that the person never delegated."
+          },
+          {
+                "type": "p",
+                "text": "A useful digital representation must have boundaries. The person should be able to decide what is shared, what is private, what they authorize and when those permissions end. When identity or evidence is uncertain, the network should be able to express that uncertainty rather than invent a convincing answer."
+          },
+          {
+                "type": "p",
+                "text": "This is one reason the infrastructure interests me. Some of my earlier writing asked how software can be given authority without relying on a model's guesses. I wrote about the distinction between an inferred instruction and an actual mandate in [The mandate has to be written before the agent runs](/thoughts/the-mandate-has-to-be-written-before-the-agent-runs/). The same distinction becomes important when the subject is not just a transaction, but a person's identity and knowledge."
+          },
+          {
+                "type": "p",
+                "text": "Consent and revocation are not inconvenient features that can be postponed until a system is popular. They define which actions are legitimate in the first place."
+          },
+          {
+                "type": "h2",
+                "text": "Why I am changing direction"
+          },
+          {
+                "type": "p",
+                "text": "My previous work explored interfaces, context and controlled actions. The public history includes Celeste, Payle, Ceilya, Noesia and Know Computer. I want that history to remain accessible. Changing what I am building does not erase the questions I worked on before."
+          },
+          {
+                "type": "p",
+                "text": "One of those questions was how software could act on behalf of a person and remain accountable. A different question now feels equally important: how could software make knowledge accessible without separating the people behind it from the value it creates?"
+          },
+          {
+                "type": "p",
+                "text": "I do not see these as unrelated technical problems. They are connected by authority, trust, context and economic incentives. In [The agentic economy is a trust problem, not a technology problem](/notes/the-agentic-economy-is-a-trust-problem/), the earlier argument focused on what agents are permitted to do with money. The scope of the question I want to explore now is broader. It is about how a network can serve people, respect their boundaries, and support exchanges of genuine value."
+          },
+          {
+                "type": "p",
+                "text": "I am not claiming that every lesson from an earlier project will transfer. I am also not claiming the transition is a straight line. The useful thing a founder can do is explain why the current direction is worth pursuing and then make enough of the work visible for that argument to be challenged."
+          },
+          {
+                "type": "h2",
+                "text": "What success would actually mean"
+          },
+          {
+                "type": "p",
+                "text": "A world-scale infrastructure is an ambition, not a milestone. The first meaningful tests are smaller. Can a person find a useful answer from relevant knowledge? Can a contributor control what is represented and how it is used? Can a useful economic interaction be measured accurately? Can the system prevent an incentive from rewarding empty activity? Can it remain useful when it has to say no?"
+          },
+          {
+                "type": "p",
+                "text": "The answers to those questions matter more than a broad declaration about the future. If the network fails to create value for its early participants, the larger theory needs to change. If the economics works only by hiding costs, the economics does not work. If the product requires people to surrender control of their identities to participate, it contradicts the reason I want to build it."
+          },
+          {
+                "type": "p",
+                "text": "My ambition is larger than a single application. I want connected intelligence to become accessible infrastructure. But I do not expect an ambitious sentence to make that happen."
+          },
+          {
+                "type": "p",
+                "text": "The work starts with a much simpler idea: people are not merely the source material for intelligence. They should be able to participate in what intelligence makes possible."
+          },
+          {
+                "type": "p",
+                "text": "That is why I am building ToMinds."
+          }
+    ],
+  },
 ];
 
 // `post` e non `posts`: la Function scrive in `content/cms/<kind>/`, e `kind`

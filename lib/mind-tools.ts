@@ -128,7 +128,7 @@ export function tryCalculate(question: string): ToolResult | null {
     .replace(/^(what is|what's|whats|calculate|compute|quanto (?:fa|è|e')|calcola|how much is)\s+/i, "")
     .replace(/[?¿]+$/g, "")
     // Thousands separators are formatting, not two numbers.
-    .replace(/(\d)[,_](?=\d{3})/g, "$1")
+    .replace(/(\d)[,_](?=\d{3}\b)/g, "$1")
     .trim();
   if (!/^[\d\s+\-*/().,%^]+$/.test(expression) || !/[+\-*/^%]/.test(expression) || !/\d/.test(expression)) return null;
   try {

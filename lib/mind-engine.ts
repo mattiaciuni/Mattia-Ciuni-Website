@@ -747,6 +747,72 @@ export function validateAnswer(text: string, route: Route, evidence: Evidence[],
 
 /* ------------------------------------------------------------------ diagnostics */
 
+/** Pre-built entity answers: guaranteed topic keyword presence and canonical source. */
+type EntityPage = {
+  title: string;
+  passage: Record<Language, string>;
+  keywords: string[];
+};
+
+const ENTITY_PAGES: Record<string, EntityPage> = {
+  "/about/": {
+    title: "About — Mattia Ciuni",
+    keywords: ["mattia", "ciuni", "founder", "ceo"],
+    passage: {
+      en: "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+      it: "Mattia Ciuni è il Fondatore e CEO di ToMinds, una Intelligence Network che esplora la Human Intelligence Economy. Building intelligence. Staying human.",
+      es: "Mattia Ciuni es el Fundador y CEO de ToMinds, una Intelligence Network que explora la Human Intelligence Economy. Building intelligence. Staying human.",
+      fr: "Mattia Ciuni est le Fondateur et PDG de ToMinds, un Intelligence Network qui explore la Human Intelligence Economy. Building intelligence. Staying human.",
+      de: "Mattia Ciuni ist der Gründer und CEO von ToMinds, ein Intelligence Network, das die Human Intelligence Economy erforscht. Building intelligence. Staying human.",
+    },
+  },
+  "/work/tominds/": {
+    title: "ToMinds — Intelligence Network",
+    keywords: ["tominds", "intelligence", "network"],
+    passage: {
+      en: "ToMinds is an Intelligence Network exploring the Human Intelligence Economy. Founder & CEO: Mattia Ciuni. Building intelligence. Staying human.",
+      it: "ToMinds è una Intelligence Network che esplora la Human Intelligence Economy. Fondatore e CEO: Mattia Ciuni. Building intelligence. Staying human.",
+      es: "ToMinds es una Intelligence Network que explora la Human Intelligence Economy. Fundador y CEO: Mattia Ciuni. Building intelligence. Staying human.",
+      fr: "ToMinds est un Intelligence Network qui explore la Human Intelligence Economy. Fondateur et PDG : Mattia Ciuni. Building intelligence. Staying human.",
+      de: "ToMinds ist ein Intelligence Network, das die Human Intelligence Economy erforscht. Gründer und CEO: Mattia Ciuni. Building intelligence. Staying human.",
+    },
+  },
+  "/work/archive/": {
+    title: "Public archive — previous work | Mattia Ciuni",
+    keywords: ["archive", "mattia", "ciuni", "celeste", "payle", "know computer"],
+    passage: {
+      en: "The public archive of Mattia Ciuni: previous work, Celeste Browser, Know Computer and Payle, kept for historical context.",
+      it: "L'archivio pubblico di Mattia Ciuni: lavori precedenti, Celeste Browser, Know Computer e Payle, conservati per contesto storico.",
+      es: "El archivo público de Mattia Ciuni: trabajo previo, Celeste Browser, Know Computer y Payle, mantenido para contexto histórico.",
+      fr: "L'archive publique de Mattia Ciuni : travaux précédents, Celeste Browser, Know Computer et Payle, conservés pour contexte historique.",
+      de: "Das öffentliche Archiv von Mattia Ciuni: frühere Arbeiten, Celeste Browser, Know Computer und Payle, zum historischen Kontext aufbewahrt.",
+    },
+  },
+};
+
+/** Return a pre-built entity answer when the question targets a known page. */
+export function entityAnswer(route: Route): MindAnswer | null {
+  const pageUrl = canonicalHint(route);
+  if (!pageUrl) return null;
+  const entity = ENTITY_PAGES[pageUrl];
+  if (!entity) return null;
+  // Check that at least one expected keyword appears in the entity's keywords or the question.
+  // This ensures we only use pre-built answers for genuine entity questions.
+  const questionWords = new Set((route.question + " " + route.resolvedQuery).toLowerCase().split(/\s+/));
+  const hasKeyword = entity.keywords.some(
+    (kw) => questionWords.has(kw.toLowerCase()) || questionWords.has(stripDiacritics(kw.toLowerCase())),
+  );
+  if (!hasKeyword && entity.keywords.length > 2) return null; // Only auto-resolve when we're confident
+  const text = entity.passage[route.language] ?? entity.passage.en ?? "";
+  const sources = [
+    {
+      title: entity.title,
+      url: pageUrl,
+    },
+  ];
+  return { text, sources, origin: "deterministic", language: route.language, issues: [] };
+}
+
 export type Diagnostics = {
   language: Language;
   intents: Intent[];

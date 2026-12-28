@@ -33,7 +33,12 @@ interface MindComposerProps {
   spokenSentence?: string;
   callActive: boolean;
   attachments: ComposerAttachment[];
-  /** The local model can be enabled: an explicit, reversible offer. */
+  /** Voice and text share one surface; only the input modality differs. */
+  textMode?: boolean;
+  /** Switch the shared surface from voice to typing. */
+  onType?: () => void;
+  /** End the session and return to the resting brain. */
+  onEnd?: () => void;
   onAttach: (files: FileList) => void;
   onRemoveAttachment: (id: string) => void;
   onStartVoice: () => void;
@@ -71,7 +76,11 @@ export default function MindComposer(props: MindComposerProps) {
     humanFinal,
     spokenSentence,
     callActive,
+    textMode = false,
+    onType,
+    onEnd,
     attachments,
+
     onAttach,
     onRemoveAttachment,
     onStartVoice,
@@ -93,7 +102,7 @@ export default function MindComposer(props: MindComposerProps) {
     el.style.height = `${Math.min(96, Math.max(24, el.scrollHeight))}px`;
   }, [value]);
 
-  const voiceMode = status !== "idle" && status !== "generating" && status !== "thinking";
+  const voiceMode = !textMode;
   const busy = status === "thinking" || status === "generating" || status === "transcribing";
   const canSend = value.trim().length > 0 && !busy;
 
@@ -106,7 +115,7 @@ export default function MindComposer(props: MindComposerProps) {
   const transcript = humanTranscript?.trim() ?? "";
 
   return (
-    <div className="pointer-events-auto mt-2 flex w-[min(420px,calc(100vw-1.5rem))] flex-col items-center gap-1.5">
+    <div data-mind-surface="" className="pointer-events-auto mt-2 flex w-[min(420px,calc(100vw-1.5rem))] flex-col items-center gap-1.5">
       {attachments.length > 0 && (
         <div className="flex w-full flex-wrap items-center justify-center gap-1.5">
           {attachments.map((attachment) => (
@@ -233,6 +242,26 @@ export default function MindComposer(props: MindComposerProps) {
           >
             <span className="block h-[9px] w-[9px] rounded-[1px] bg-white" />
           </button>
+        ) : voiceMode ? (
+          <>
+            <button
+              type="button"
+              onClick={onType}
+              aria-label="Type instead"
+              title="Type instead"
+              className="flex h-7 shrink-0 items-center rounded-full px-2 text-[11px] text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+            >
+              Type
+            </button>
+            <button
+              type="button"
+              onClick={onEnd}
+              aria-label={callActive ? "End the call" : "Close the Mind"}
+              className="flex h-7 shrink-0 items-center justify-center rounded-full bg-[#0877D8] px-2.5 text-[11px] font-medium text-white transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+            >
+              {callActive ? "End" : "Close"}
+            </button>
+          </>
         ) : value.trim() ? (
           <button
             type="submit"

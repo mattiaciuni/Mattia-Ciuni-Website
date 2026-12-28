@@ -113,7 +113,9 @@ export function SiteRagChat() {
     return () => window.clearTimeout(timer);
   }, []);
   const [textMode, setTextMode] = useState(false);
-
+  // The voice engine is recorded for honest labelling, never shown as a control.
+  const voiceEngineRef = useRef<"neural" | "system">("neural");
+  const [preparing, setPreparing] = useState(true);
 
   const [value, setValue] = useState("");
   const [messages, setMessages] = useState<BubbleMessage[]>([]);
@@ -339,7 +341,7 @@ export function SiteRagChat() {
   }, []);
 
   const stopSpeaking = useCallback(() => {
-    window.speechSynthesis?.cancel();
+    stopLocalSpeech();
     bargeRef.current?.stop();
     bargeRef.current = null;
     setSpokenSentence("");
@@ -350,48 +352,27 @@ export function SiteRagChat() {
 
   const speak = useCallback(
     (text: string, messageId?: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const speech = text
-        .replace(/https?:\/\/\S+/g, "")
-        .replace(/[*_#`]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      const chunks = speech.match(/[^.!?]+[.!?]?/g) ?? [speech];
+      if (typeof window === "undefined") return;
       setSpeakingId(messageId ?? null);
       setStatus("speaking");
-      let sentenceIndex = 0;
-
-      const speakNext = () => {
-        if (sentenceIndex >= chunks.length) {
+      const language = /[àèéìòù]/.test(text) ? "it" : "en";
+      void speakLocal(text, language, {
+        onSentence: (sentence) => {
+          setSpokenSentence(sentence);
+          setAmplitude(0.7);
+        },
+        onEngine: (engine) => {
+          voiceEngineRef.current = engine;
+        },
+      })
+        .catch(() => undefined)
+        .then(() => {
           setSpokenSentence("");
           setSpeakingId(null);
           setAmplitude(0);
           setStatus("idle");
           if (callActiveRef.current) void beginListening();
-          return;
-        }
-        const sentence = chunks[sentenceIndex++].trim();
-        setSpokenSentence(sentence);
-        const utterance = new SpeechSynthesisUtterance(sentence);
-        utterance.lang = /[àèéìòù]/.test(sentence) ? "it-IT" : "en-US";
-        utterance.rate = 1.02;
-        let level = 0;
-        utterance.onboundary = () => {
-          level = 0.65;
-          setAmplitude(level);
-        };
-        utterance.onend = () => {
-          setAmplitude(0);
-          speakNext();
-        };
-        utterance.onerror = () => {
-          setAmplitude(0);
-          setStatus("idle");
-        };
-        window.speechSynthesis.speak(utterance);
-      };
-      speakNext();
+        });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -545,9 +526,11 @@ export function SiteRagChat() {
   /* --------------------------------------------------------------- voice input */
 
   async function ensureSpeech() {
+    // The page language is the hint the recogniser decodes with; it is re-read
+    // on every turn so switching site language switches the voice too.
+    setSTTLanguage(document.documentElement.lang || "en");
     if (sttReadyRef.current && isSTTLoaded()) return true;
     sttReadyRef.current = true;
-    setSTTLanguage("en");
     return loadSTT();
   }
 
@@ -568,6 +551,7 @@ export function SiteRagChat() {
       callActiveRef.current = false;
       return;
     }
+    const turn = ++turnRef.current;
     streamRef.current = stream;
     listeningRef.current = true;
     chunksRef.current = [];
@@ -599,6 +583,9 @@ export function SiteRagChat() {
       vadRef.current?.stop();
       vadRef.current = null;
       setAmplitude(0);
+      // The visitor already left this turn (switched to typing, closed the
+      // Mind): finish quietly, never resurrect a stale status or reply.
+      if (turnRef.current !== turn) return;
       if (seconds < 0.35 || blob.size < 1200) {
         // Nothing was said: never submit empty audio.
         if (callActiveRef.current) {
@@ -612,7 +599,21 @@ export function SiteRagChat() {
       setStatus("transcribing");
       await ensureSpeech().catch(() => false);
       setHumanFinal(true);
-      const transcript = isSTTLoaded() ? await transcribeAudio(blob).catch(() => "") : "";
+      const note = (kind: string, detail: string) => {
+        console.debug(`[mind] ${kind}`, detail);
+        const log = (window as unknown as { __mindTranscripts?: string[] }).__mindTranscripts ?? [];
+        log.push(`${kind}: ${detail}`);
+        (window as unknown as { __mindTranscripts?: string[] }).__mindTranscripts = log.slice(-12);
+      };
+      let transcript = "";
+      try {
+        if (!isSTTLoaded()) throw new Error("stt_unavailable");
+        transcript = await transcribeAudio(blob);
+      } catch (error) {
+        note("stt-error", error instanceof Error ? error.message : String(error));
+      }
+      if (turnRef.current !== turn) return;
+      if (transcript.trim()) note("transcript", `${document.documentElement.lang.slice(0, 2)}\t${Math.round(seconds * 1000)}ms\t${transcript.trim()}`);
       if (!transcript.trim()) {
         setStatus("idle");
         if (callActiveRef.current) void beginListening();
@@ -627,6 +628,7 @@ export function SiteRagChat() {
     recorderRef.current = recorder;
     recorder.start();
   }
+
 
   function startVoiceQuestion() {
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
@@ -643,6 +645,14 @@ export function SiteRagChat() {
   }
 
   function endCall() {
+    turnRef.current += 1;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      try {
+        recorderRef.current.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
     setCallActive(false);
     callActiveRef.current = false;
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
@@ -701,6 +711,8 @@ export function SiteRagChat() {
 
   const activate = useCallback(() => {
     setExpanded(true);
+    setTextMode(false);
+    setDiscovery(false);
     try {
       sessionStorage.setItem("mind-expanded", "true");
     } catch {
@@ -712,6 +724,11 @@ export function SiteRagChat() {
       if (capabilities.tier !== "constrained") enableModel();
     }
     void ensureKnowledge();
+    // Voice is the product: this deliberate click starts the call.
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setCallActive(true);
+    callActiveRef.current = true;
+    void beginListening();
   }, [ensureKnowledge]);
 
   function canAutoDownloadModel(): boolean {
@@ -730,8 +747,8 @@ export function SiteRagChat() {
 
   const enableModel = useCallback(() => {
     const capabilities = detectDevice();
+    if (capabilities.tier === "constrained" || modelReadyRef.current) return;
     const model = pickModelForDevice(capabilities);
-    if (capabilities.tier === "constrained") return;
     void loadLLM((_pct, state) => {
       if (state === "ready") modelReadyRef.current = true;
     }, model.id).catch(() => {
@@ -771,10 +788,7 @@ export function SiteRagChat() {
 
   if (path.startsWith("/admin")) return null;
 
-  const showComposer = expanded && !cursor.visible && !readOnlyVoice();
-  function readOnlyVoice() {
-    return false;
-  }
+  const showComposer = expanded && !cursor.visible;
 
   return (
     <>
@@ -820,7 +834,6 @@ export function SiteRagChat() {
             aria-label={expanded ? "Close the Living Mind" : "Open the Living Mind"}
             aria-expanded={expanded}
             className="pointer-events-auto rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-            style={{ transition: "transform 240ms ease", transform: `scale(${hovered && !expanded ? 1.06 : 1})` }}
           >
             <BrainEntity
               state={brainState}
@@ -891,6 +904,7 @@ export function SiteRagChat() {
             humanFinal={humanFinal}
             spokenSentence={spokenSentence}
             callActive={callActive}
+            textMode={textMode}
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
@@ -920,7 +934,7 @@ export function SiteRagChat() {
 
       <MindBubbles
         messages={messages}
-        hidden={callActive || status === "listening" || status === "transcribing" || status === "speaking"}
+        hidden={!textMode || callActive || status === "listening" || status === "transcribing" || status === "speaking"}
         onCite={(url, passage) => guideToSource(url, passage)}
         onCopy={(text) => void navigator.clipboard?.writeText(text)}
         onListen={(message) => speak(message.text, message.id)}

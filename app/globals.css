@@ -547,3 +547,192 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
     animation: none;
   }
 }
+
+
+/* The Mind's transcript scrolls but never shows a scrollbar: scrolling stays
+   available through wheel, touch, keyboard and screen readers. */
+[data-mind-bubbles]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ---------------------------------------------------------------- micro-tooltip
+   One line, pixel typeface, monochrome, content-sized: a tiny system
+   annotation under the brain, never a card. No shadow, no gradient, no blur. */
+.mind-microtip {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  box-shadow: none;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0;
+  color: #0b0b0c;
+  animation: mind-tip-in 150ms ease-out 1;
+}
+
+.dark .mind-microtip {
+  background: #0b0b0c;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f5f5f5;
+}
+
+.mind-microtip:focus-visible {
+  outline: 2px solid #69b8ed;
+  outline-offset: 2px;
+}
+
+@keyframes mind-tip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mind-microtip {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------- discovery label
+   Persistent text-only label under the brain (and under the initial tooltip,
+   which covers it while shown). Fixed position: zero layout shift, hit target
+   limited to the glyph box. Pixel font, monochrome, no box or border at rest. */
+.mind-discovery-label {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 12px;
+  letter-spacing: 0.02em;
+  color: #6b7280;
+}
+
+.mind-discovery-label[hidden] {
+  display: none;
+}
+
+.mind-discovery-label:hover {
+  color: #3f3f46;
+}
+
+.dark .mind-discovery-label {
+  color: #a1a1aa;
+}
+
+.dark .mind-discovery-label:hover {
+  color: #d4d4d8;
+}
+
+.mind-discovery-label:focus-visible {
+  outline: 2px solid #69b8ed;
+  outline-offset: 3px;
+}
+
+.mind-discovery-text {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.mind-discovery-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(2px);
+  animation: mind-char-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mind-char-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mind-discovery-pixels {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mind-discovery-pixels i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: mind-pixel-oscillate 900ms steps(2, end) infinite;
+}
+
+.mind-discovery-pixels i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.mind-discovery-pixels i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes mind-pixel-oscillate {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mind-discovery-char {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .mind-discovery-pixels i {
+    animation: none;
+    opacity: 0.55;
+  }
+}

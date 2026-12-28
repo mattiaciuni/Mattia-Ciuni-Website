@@ -1,0 +1,31 @@
+{
+  "state_version": 5,
+  "candidate_count": 600,
+  "editorial_inventory_count": 750,
+  "cornerstone_candidates": 12,
+  "status": "editorial_infrastructure_recovered",
+  "current_phase": "P3_editorial_execution",
+  "confirmed_target_repo": "mattiaciuni/Mattia-Ciuni-Website",
+  "branch": "tominds/editorial-excellence",
+  "full_drafts_in_kit": 1,
+  "founder_approved": 0,
+  "scheduled": 0,
+  "published": 0,
+  "social_published": 0,
+  "editorial_execution": {
+    "inventory_file": "EDITORIAL_INVENTORY.csv",
+    "candidates_file": "EDITORIAL_CANDIDATES.csv",
+    "categories": 15,
+    "topics_per_category": 50,
+    "total_topics": 750,
+    "cornerstone_candidates": 12,
+    "cornerstone_status": "cornerstone_candidate_unapproved",
+    "planned_time_et": "09:00",
+    "timezone": "America/New_York",
+    "approved_articles": 0,
+    "new_full_drafts_published": 0,
+    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-tominds. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all."
+  },
+  "next_action": "Founder reviews private priority brief, TM-001 draft and the 12 cornerstone candidates; approve at most 2 pieces per week. Resume: write first approved article, convert to Post in lib/posts.ts, set future date, build, test, commit, push.",
+  "resume_command": "cd repo && git checkout tominds/editorial-excellence && npx tsc --noEmit && npm run build && npx playwright test"
+}

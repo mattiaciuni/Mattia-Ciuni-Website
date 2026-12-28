@@ -9,6 +9,7 @@
  */
 
 import { DEFAULT_MODEL_ID, getModelById } from "./model-registry";
+import { clearCachedModel, withModelLock } from "./model-cache";
 
 export type LLMStatus = "idle" | "loading" | "ready" | "error" | "downloading";
 
@@ -44,8 +45,11 @@ export async function loadLLM(onProgress?: ProgressCallback, modelId?: string): 
   if (pipeline) return true;
   if (loadingPromise) return loadingPromise;
 
-  loadingPromise = (async () => {
+  loadingPromise = withModelLock(`llm:${currentModelId}`, async () => {
+    // Another tab may have finished the download while this one waited.
+    if (pipeline) return true;
     const started = Date.now();
+    const attempt = async (retry: boolean): Promise<boolean> => {
     try {
       const { pipeline: createPipeline, env } = await import("@xenova/transformers");
       env.allowLocalModels = false;
@@ -69,13 +73,20 @@ export async function loadLLM(onProgress?: ProgressCallback, modelId?: string): 
     } catch (error) {
       pipeline = null;
       tokenizer = null;
+      // A first failure is usually an interrupted or corrupted download: drop
+      // only this model's cached files and try one more time.
+      if (!retry && (await clearCachedModel(currentModelId)) > 0) return attempt(true);
       const model = getModelById(currentModelId);
       onProgress?.(0, `error: ${model ? model.name : currentModelId} — ${error instanceof Error ? error.message : String(error)}`);
       return false;
+    }
+    };
+    try {
+      return await attempt(false);
     } finally {
       loadingPromise = null;
     }
-  })();
+  });
 
   return loadingPromise;
 }
