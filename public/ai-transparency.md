@@ -1,6 +1,6 @@
-# AI Transparency | How AI is used on this site | Mattia Ciuni
+# AI Transparency | Mattia Ciuni | Mattia Ciuni
 
-> How artificial intelligence is used on mattiaciuni.com, including the Personal Mind widget, generated illustrations, and content labeling.
+> How Mattia Ciuni uses artificial intelligence on mattiaciuni.com: the Personal Mind widget, deterministic editorial illustrations and content labeling.
 
 - URL: https://mattiaciuni.com/ai-transparency
 - Type: Page

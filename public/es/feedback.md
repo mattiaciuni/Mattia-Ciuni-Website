@@ -1,6 +1,6 @@
 # Comentarios | Mattia Ciuni
 
-> Un registro público de las personas que observan el trabajo y de las correcciones que superan la revisión.
+> Comentarios de lectores e ingenieros, y las correcciones que surgieron de ellos.
 
 - URL: https://mattiaciuni.com/es/feedback
 - Type: Page

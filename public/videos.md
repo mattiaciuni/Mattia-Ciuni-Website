@@ -1,6 +1,6 @@
 # Videos | Building in public | Mattia Ciuni
 
-> Founder videos from Mattia Ciuni on building in public, working through hard problems and staying close to the work.
+> Videos from Mattia Ciuni about the work: what he is building, what failed, and what changed his mind.
 
 - URL: https://mattiaciuni.com/videos
 - Type: Page

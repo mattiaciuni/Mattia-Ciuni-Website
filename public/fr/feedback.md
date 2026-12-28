@@ -1,6 +1,6 @@
 # Retours | Mattia Ciuni
 
-> Un registre public des personnes qui observent le travail et des corrections retenues après examen.
+> Les retours de lecteurs et d'ingénieurs, et les corrections qui en ont suivi.
 
 - URL: https://mattiaciuni.com/fr/feedback
 - Type: Page

@@ -1,6 +1,6 @@
 # Feedback | Mattia Ciuni
 
-> Ein öffentliches Protokoll der Menschen, die die Arbeit beobachten, und der Korrekturen, die die Prüfung überstehen.
+> Feedback von Lesern und Ingenieuren und die Korrekturen, die daraus entstanden sind.
 
 - URL: https://mattiaciuni.com/de/feedback
 - Type: Page

@@ -1,6 +1,6 @@
 # Feedback | Mattia Ciuni
 
-> A public record of the people paying attention to the work and the corrections that survive review.
+> Feedback from readers and engineers, and the corrections that came out of it.
 
 - URL: https://mattiaciuni.com/en/feedback
 - Type: Page

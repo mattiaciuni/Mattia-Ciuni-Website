@@ -135,6 +135,7 @@ function makeSpecs(): CardSpec[] {
         width: W,
         height: H,
         kind: "cover",
+        title,
         concept: coverConcept,
         seed: seed + 101,
         variant: "cover",
@@ -283,26 +284,36 @@ async function main() {
           ctx.fillStyle = colorFor(d.heat, d.alpha);
           ctx.fillRect(d.x - d.size / 2, d.y - d.size / 2, d.size, d.size);
         }
-        if (spec.kind === "og") {
-          await window.__logoReady;
-          drawLogo(ctx, spec.width);
+        if (spec.kind === "og" || spec.kind === "cover") {
+          if (spec.kind === "og") {
+            await window.__logoReady;
+            drawLogo(ctx, spec.width);
+            stage.style.gridTemplateRows = "104px 1fr 56px";
+            stage.style.padding = spec.width > 1300 ? "0 200px 200px" : "0 120px 168px";
+          } else {
+            // Cover: no logo, title centered in the frame.
+            stage.style.gridTemplateRows = "1fr";
+            stage.style.padding = "0 120px";
+          }
           stage.style.display = "grid";
-          stage.style.padding = spec.width > 1300 ? "0 200px 200px" : "0 120px 168px";
           title.textContent = spec.title || "";
           title.style.fontSize = "88px";
           title.style.maxWidth = (spec.width - 260) + "px";
-          const wrap = title.parentElement;
-          const maxH = 285;
+          const maxH = spec.kind === "cover" ? 360 : 285;
           const maxW = spec.width - 280;
           let size = 88;
           while (size > 42 && (title.scrollHeight > maxH || title.scrollWidth > maxW)) {
             size -= 2;
             title.style.fontSize = size + "px";
           }
-          const ctaText = (spec.cta || "").replace(/\\s*↗\\s*$/, "");
-          document.getElementById("cta-text").textContent = ctaText;
-          cta.style.fontSize = (spec.width > 1300 ? 38 : 34) + "px";
-          cta.style.display = "inline-flex";
+          if (spec.kind === "og") {
+            const ctaText = (spec.cta || "").replace(/\\s*↗\\s*$/, "");
+            document.getElementById("cta-text").textContent = ctaText;
+            cta.style.fontSize = (spec.width > 1300 ? 38 : 34) + "px";
+            cta.style.display = "inline-flex";
+          } else {
+            cta.style.display = "none";
+          }
         } else {
           stage.style.display = "none";
         }

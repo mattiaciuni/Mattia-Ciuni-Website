@@ -1,6 +1,6 @@
 # Feedback | Mattia Ciuni
 
-> Un registro pubblico delle persone che osservano il lavoro e delle correzioni che superano la revisione.
+> Feedback di lettori e ingegneri, e le correzioni che ne sono nate.
 
 - URL: https://mattiaciuni.com/it/feedback
 - Type: Page
