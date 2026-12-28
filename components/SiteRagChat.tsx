@@ -5,7 +5,9 @@ import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage
 import { processDocument } from "@/lib/document-processor";
 import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
-import DiscoveryAnnotation, { readDiscoveryDismissed } from "@/components/DiscoveryAnnotation";
+import MindTooltip, { readTooltipDismissed } from "@/components/MindTooltip";
+import MindVoiceBar, { type VoicePrep } from "@/components/MindVoiceBar";
+import { hasNeuralVoice, loadTTS, speak as speakLocal, stopSpeaking as stopLocalSpeech } from "@/lib/local-tts";
 import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
 import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
 import { EnergyVAD } from "@/lib/local-vad";
@@ -96,7 +98,11 @@ export function SiteRagChat() {
   const [expanded, setExpanded] = useState(() => readExpanded());
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readDiscoveryDismissed()));
+  const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readTooltipDismissed()));
+  const [textMode, setTextMode] = useState(false);
+  const [voicePrep, setVoicePrep] = useState<VoicePrep>({ ready: false, engine: "neural", needsConsent: false });
+  const ttsConsentRef = useRef(false);
+  const ttsTriedRef = useRef(false);
   const [labelExpanded, setLabelExpanded] = useState(false);
 
   const [value, setValue] = useState("");
@@ -324,7 +330,7 @@ export function SiteRagChat() {
   }, []);
 
   const stopSpeaking = useCallback(() => {
-    window.speechSynthesis?.cancel();
+    stopLocalSpeech();
     bargeRef.current?.stop();
     bargeRef.current = null;
     setSpokenSentence("");
@@ -335,48 +341,27 @@ export function SiteRagChat() {
 
   const speak = useCallback(
     (text: string, messageId?: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const speech = text
-        .replace(/https?:\/\/\S+/g, "")
-        .replace(/[*_#`]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      const chunks = speech.match(/[^.!?]+[.!?]?/g) ?? [speech];
+      if (typeof window === "undefined") return;
       setSpeakingId(messageId ?? null);
       setStatus("speaking");
-      let sentenceIndex = 0;
-
-      const speakNext = () => {
-        if (sentenceIndex >= chunks.length) {
+      const language = /[àèéìòù]/.test(text) ? "it" : "en";
+      void speakLocal(text, language, {
+        onSentence: (sentence) => {
+          setSpokenSentence(sentence);
+          setAmplitude(0.7);
+        },
+        onEngine: (engine) => {
+          setVoicePrep((current) => ({ ...current, engine }));
+        },
+      })
+        .catch(() => undefined)
+        .then(() => {
           setSpokenSentence("");
           setSpeakingId(null);
           setAmplitude(0);
           setStatus("idle");
           if (callActiveRef.current) void beginListening();
-          return;
-        }
-        const sentence = chunks[sentenceIndex++].trim();
-        setSpokenSentence(sentence);
-        const utterance = new SpeechSynthesisUtterance(sentence);
-        utterance.lang = /[àèéìòù]/.test(sentence) ? "it-IT" : "en-US";
-        utterance.rate = 1.02;
-        let level = 0;
-        utterance.onboundary = () => {
-          level = 0.65;
-          setAmplitude(level);
-        };
-        utterance.onend = () => {
-          setAmplitude(0);
-          speakNext();
-        };
-        utterance.onerror = () => {
-          setAmplitude(0);
-          setStatus("idle");
-        };
-        window.speechSynthesis.speak(utterance);
-      };
-      speakNext();
+        });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -686,6 +671,7 @@ export function SiteRagChat() {
 
   const activate = useCallback(() => {
     setExpanded(true);
+    setTextMode(false);
     setDiscovery(false);
     try {
       sessionStorage.setItem("mind-expanded", "true");
@@ -699,7 +685,47 @@ export function SiteRagChat() {
       if (capabilities.tier !== "constrained") setModelOffer(true);
     }
     void ensureKnowledge();
+    // Voice is the product: this deliberate click starts the call.
+    const language = (document.documentElement.lang || "en").slice(0, 2);
+    const neural = hasNeuralVoice(language);
+    setVoicePrep({
+      ready: false,
+      engine: neural ? "neural" : "system",
+      needsConsent: neural && !ttsConsentRef.current && !ttsTriedRef.current,
+    });
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setCallActive(true);
+    callActiveRef.current = true;
+    void beginListening();
   }, [ensureKnowledge]);
+
+  const acceptVoiceDownload = useCallback(() => {
+    ttsConsentRef.current = true;
+    ttsTriedRef.current = true;
+    setVoicePrep((current) => ({ ...current, needsConsent: false, ratio: 0 }));
+    void loadTTS((ratio) => setVoicePrep((current) => ({ ...current, ratio })))
+      .then((ok) => setVoicePrep((current) => ({ ...current, ready: ok, engine: ok ? "neural" : "system" })))
+      .catch(() => setVoicePrep((current) => ({ ...current, ready: false, engine: "system" })));
+  }, []);
+
+  const useSystemVoice = useCallback(() => {
+    ttsTriedRef.current = true;
+    setVoicePrep((current) => ({ ...current, ready: true, needsConsent: false, engine: "system" }));
+  }, []);
+
+  const switchToText = useCallback(() => {
+    endCall();
+    setTextMode(true);
+    setExpanded(true);
+  }, [endCall]);
+
+  const switchToVoice = useCallback(() => {
+    setTextMode(false);
+    setCallActive(true);
+    callActiveRef.current = true;
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    void beginListening();
+  }, []);
 
   const enableModel = useCallback(() => {
     setModelOffer(false);
@@ -737,10 +763,7 @@ export function SiteRagChat() {
 
   if (path.startsWith("/admin")) return null;
 
-  const showComposer = expanded && !cursor.visible && !readOnlyVoice();
-  function readOnlyVoice() {
-    return false;
-  }
+  const voiceMode = expanded && !textMode;
 
   return (
     <>
@@ -796,7 +819,7 @@ export function SiteRagChat() {
         </div>
 
         {/* Persistent discreet label after activation, with the full explanation on hover/focus. */}
-        {expanded && (
+        {expanded && textMode && (
           <div className="mt-1 flex flex-col items-center">
             <button
               type="button"
@@ -817,8 +840,24 @@ export function SiteRagChat() {
           </div>
         )}
 
-        {/* Live voice transcript doubles as the composer in voice mode. */}
-        {(showComposer || status !== "idle" || callActive || attachments.length > 0) && (
+        {/* Voice is the product: the top surface is the call, not a text box. */}
+        {voiceMode && (
+          <MindVoiceBar
+            status={status}
+            humanTranscript={humanTranscript}
+            humanFinal={humanFinal}
+            spokenSentence={spokenSentence}
+            prep={voicePrep}
+            onAcceptDownload={acceptVoiceDownload}
+            onUseSystemVoice={useSystemVoice}
+            onTypeInstead={switchToText}
+            onEnd={collapse}
+            onStop={stopCurrent}
+          />
+        )}
+
+        {/* Text is opt-in: revealed only when the visitor asks for it. */}
+        {(textMode || attachments.length > 0) && (
           <MindComposer
             value={value}
             onChange={setValue}
@@ -835,7 +874,7 @@ export function SiteRagChat() {
             onDeclineModel={() => setModelOffer(false)}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
-            onStartVoice={startVoiceQuestion}
+            onStartVoice={switchToVoice}
             onStartCall={startCall}
             onStop={stopCurrent}
             onEndCall={endCall}
@@ -845,11 +884,11 @@ export function SiteRagChat() {
         )}
       </div>
 
-      <DiscoveryAnnotation language={"en"} show={discovery && !expanded} onDismiss={() => setDiscovery(false)} />
+      <MindTooltip language={"en"} show={discovery && !expanded} onDismiss={() => setDiscovery(false)} />
 
       <MindBubbles
         messages={messages}
-        hidden={callActive || status === "listening" || status === "transcribing" || status === "speaking"}
+        hidden={!textMode || callActive || status === "listening" || status === "transcribing" || status === "speaking"}
         onCite={(url, passage) => guideToSource(url, passage)}
         onCopy={(text) => void navigator.clipboard?.writeText(text)}
         onListen={(message) => speak(message.text, message.id)}

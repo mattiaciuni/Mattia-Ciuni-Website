@@ -47,20 +47,31 @@ export default function MindBubbles({
   hidden,
 }: MindBubblesProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const nearBottomRef = useRef(true);
 
+  // Autoscroll only when the visitor is already reading the newest message:
+  // reviewing older messages must not be yanked away.
   useEffect(() => {
     const el = listRef.current;
-    if (!el) return;
+    if (!el || !nearBottomRef.current) return;
     el.scrollTop = el.scrollHeight;
   }, [messages.length, messages[messages.length - 1]?.text]);
+
+  const onScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
 
   if (hidden || !messages.length) return null;
 
   return (
     <div
       ref={listRef}
+      onScroll={onScroll}
       data-mind-bubbles=""
       className="pointer-events-none fixed bottom-[max(20px,env(safe-area-inset-bottom))] right-[max(20px,env(safe-area-inset-right))] z-30 flex max-h-[min(46vh,460px)] w-[min(360px,calc(100vw-1.5rem))] flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5"
+      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       aria-live="polite"
     >
       {messages.slice(-6).map((message) => {
