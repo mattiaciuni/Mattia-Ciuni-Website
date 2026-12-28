@@ -93,15 +93,15 @@ export default function WorkPage() {
       <nav aria-label="Explore the work" className="border-t border-gray-300">
         <Link href="/about/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">About Mattia Ciuni</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Founder &amp; CEO of ToMinds →</span>
+          <span className="text-sm text-gray-1000">Founder &amp; CEO of ToMinds →</span>
         </Link>
         <Link href="/thoughts/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Thoughts</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">The arguments and decisions →</span>
+          <span className="text-sm text-gray-1000">The arguments and decisions →</span>
         </Link>
         <Link href="/notes/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Notes</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">The slower context →</span>
+          <span className="text-sm text-gray-1000">The slower context →</span>
         </Link>
       </nav>
     </main>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { ChevronRight } from "@/components/icons";
 import { identityPages } from "@/lib/identity-pages";
+import { site } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 
 function hrefFor(locale: Locale, href: string) {
@@ -12,6 +13,7 @@ function hrefFor(locale: Locale, href: string) {
 
 export function ToMindsPage({ locale }: { locale: Locale }) {
   const copy = identityPages[locale].project;
+  const base = site.url.replace(/\/$/, "");
 
   return (
     <main id="content" className="mx-auto max-w-[692px] px-6 py-12 leading-relaxed sm:py-24">
@@ -21,11 +23,14 @@ export function ToMindsPage({ locale }: { locale: Locale }) {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": `${base}/#organization`,
+            url: `${base}${locale === "en" ? "" : `/${locale}`}/work/tominds/`,
             name: "ToMinds",
+            alternateName: "ToMinds — Intelligence Network",
             description: copy.description,
             slogan: "Building intelligence. Staying human.",
-            founder: { "@type": "Person", name: "Mattia Ciuni", jobTitle: "Founder & CEO of ToMinds" },
-            knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks"],
+            founder: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: "Mattia Ciuni", jobTitle: "Founder & CEO of ToMinds" },
+            knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks", "Human Agency", "Future of Work"],
           }),
         }}
       />
@@ -59,7 +64,7 @@ export function ToMindsPage({ locale }: { locale: Locale }) {
         {copy.links.map((link) => (
           <Link key={link.href} href={hrefFor(locale, link.href)} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
             <span className="font-serif text-lg">{link.label}</span>
-            <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+            <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
           </Link>
         ))}
       </nav>

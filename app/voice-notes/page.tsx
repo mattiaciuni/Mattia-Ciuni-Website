@@ -14,7 +14,7 @@ const card = socialImages("/og.png", "Voice Notes | Mattia Ciuni");
 
 export const metadata: Metadata = {
   title: "Voice Notes | Spoken, unedited",
-  description: "Unedited spoken notes from Mattia Ciuni on building in public, work and the questions between decisions.",
+  description: "Unedited spoken notes from Mattia Ciuni about building, decisions and the work behind them.",
   authors: [{ name: "Mattia Ciuni", url: site.url }],
   alternates: { canonical: "/voice-notes/", languages: languageAlternates("/voice-notes/") },
   openGraph: {
@@ -22,10 +22,10 @@ export const metadata: Metadata = {
     url: "/voice-notes/",
     siteName: "Mattia Ciuni",
     title: pageTitle,
-    description: "Unedited spoken notes from Mattia Ciuni on building in public.",
+    description: "Unedited spoken notes from Mattia Ciuni about building, decisions and the work behind them.",
     images: card.og,
   },
-  twitter: { card: "summary_large_image", title: pageTitle, description: "Unedited spoken notes from Mattia Ciuni on building in public.", images: card.twitter },
+  twitter: { card: "summary_large_image", title: pageTitle, description: "Unedited spoken notes from Mattia Ciuni about building, decisions and the work behind them.", images: card.twitter },
 };
 
 export default function VoiceNotesPage() {
@@ -38,7 +38,7 @@ export default function VoiceNotesPage() {
       </nav>
       <header className="mb-16 sm:mb-24">
         <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">Voice Notes</h1>
-        <p className="mt-5 max-w-[580px] text-text-paragraph">Some thoughts arrive before the sentence does. This is where I will leave them in my own voice, between a decision and the work that follows.</p>
+        <p className="mt-5 max-w-[580px] text-text-paragraph">Unedited spoken notes from Mattia Ciuni, published as they are recorded.</p>
       </header>
       {voiceNotes.length ? (
         <ol className="m-0 list-none divide-y divide-gray-300 p-0">
@@ -53,8 +53,8 @@ export default function VoiceNotesPage() {
           ))}
         </ol>
       ) : (
-        <section className="border-t border-gray-300 pt-6" aria-label="Voice notes coming soon">
-          <p className="m-0 font-serif text-2xl leading-tight">The microphone is on its way.</p>
+        <section className="border-t border-gray-300 pt-6" aria-label="Voice notes">
+          <p className="m-0 font-serif text-2xl leading-tight">No recordings yet.</p>
           <p className="mt-3 max-w-[560px] text-text-paragraph">The first recording will be a thought I did not want to flatten into text. Until then, the written notes are here.</p>
           <Link href="/notes/" className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read the notes</Link>
         </section>

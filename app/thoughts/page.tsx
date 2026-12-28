@@ -69,8 +69,8 @@ export default function BlogIndex() {
           Thoughts
         </h1>
         <p className="m-0 max-w-[600px] text-text-paragraph">
-          Thoughts on intelligence networks, AI and building in public. Short,
-          no fluff. Written for myself, public by default.
+          Essays on intelligence networks, AI and building in public. I write
+          them for myself and publish them by default.
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export default function BlogIndex() {
               <span className="min-w-0 break-words font-serif font-medium [overflow-wrap:anywhere]">{p.title}</span>
               <span className="flex min-w-0 max-w-full items-center gap-2 break-words text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
                 {p.category} · {p.date}
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4" />
               </span>
             </Link>
           </li>
@@ -96,10 +96,10 @@ export default function BlogIndex() {
           href="/notes/"
           className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 py-3.5"
         >
-          <span className="text-gray-1000">Longer, slower pieces</span>
+          <span className="text-gray-1000">Longer pieces</span>
           <span className="flex items-center gap-2 font-medium">
             Notes
-            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <ChevronRight className="h-4 w-4" />
           </span>
         </Link>
       </nav>

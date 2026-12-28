@@ -43,7 +43,7 @@ const profileJsonLd = {
     name: identity.person,
     url: site.url,
     jobTitle: identity.role,
-    worksFor: { "@id": `${base}/#organization` },
+    worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: identity.currentProject, url: `${base}${identity.currentProjectPath}` },
     description: site.description,
     sameAs: Object.values(site.social),
     knowsAbout: [
@@ -52,7 +52,9 @@ const profileJsonLd = {
       "Human Knowledge Networks",
       "Human Agency",
       "Future of Work",
-      "AI that amplifies people",
+      "AI agents",
+      "agentic commerce",
+      "software engineering",
     ],
   },
 };
@@ -80,7 +82,7 @@ export default function AboutPage() {
         <h2 id="work-title" className="mb-4 font-serif text-2xl font-medium">What Mattia Ciuni does</h2>
         <div className="space-y-4 text-text-paragraph">
           <p>
-            Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network in development. ToMinds is not a traditional social network, an ordinary chatbot or just another AI assistant. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
+            Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network in development. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
           </p>
           <p>
             The core thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable. ToMinds communicates this as a vision and does not present unimplemented features as established facts.
@@ -89,7 +91,7 @@ export default function AboutPage() {
             Mattia writes about intelligence networks, the Human Intelligence Economy, founders, technology and building in public.
           </p>
           <p>
-            {identity.previousWorkNote.replace("public archive", "")}{" "}
+            Explore my previous work in the{" "}
             <Link href={site.archivePath} className="article-underline">public archive</Link>.
           </p>
         </div>
@@ -98,23 +100,23 @@ export default function AboutPage() {
       <nav aria-label="Explore Mattia Ciuni's work" className="border-t border-gray-300">
         <Link href={site.currentProjectPath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">ToMinds</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">An Intelligence Network in development →</span>
+          <span className="text-sm text-gray-1000">An Intelligence Network in development →</span>
         </Link>
         <Link href="/work/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Work</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Current focus and previous work →</span>
+          <span className="text-sm text-gray-1000">Current focus and previous work →</span>
         </Link>
         <Link href={site.archivePath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Public archive</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Previous work in the public archive →</span>
+          <span className="text-sm text-gray-1000">Previous work in the public archive →</span>
         </Link>
         <Link href="/thoughts/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Thoughts</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Essays on intelligence networks and building in public →</span>
+          <span className="text-sm text-gray-1000">Essays on intelligence networks and building in public →</span>
         </Link>
         <Link href="/notes/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Notes</span>
-          <span className="text-sm text-gray-1000 transition-transform group-hover:translate-x-1">Longer, slower pieces →</span>
+          <span className="text-sm text-gray-1000">Longer pieces on AI and software →</span>
         </Link>
       </nav>
     </main>

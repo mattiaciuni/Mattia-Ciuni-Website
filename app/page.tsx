@@ -36,16 +36,16 @@ const personJsonLd = {
   url: site.url,
   mainEntityOfPage: { "@type": "WebPage", "@id": `${base}/#webpage` },
   knowsAbout: [
-    "Intelligence networks",
+    "Intelligence Networks",
     "Human Intelligence Economy",
-    "consent and data rights",
+    "Human Knowledge Networks",
+    "Human Agency",
+    "Future of Work",
     "AI agents",
     "agentic commerce",
-    "payments infrastructure",
     "software engineering",
-    "founder-led companies",
   ],
-  sameAs: [site.social.github, site.social.linkedin, site.social.x, site.social.instagram, site.social.crunchbase],
+  sameAs: Object.values(site.social),
   email: `mailto:${site.email}`,
   description: site.description,
   address: {
@@ -143,7 +143,7 @@ export default function Home() {
           .
         </p>
         <p className="m-0">
-          I build in public, test what I ship, and care more about working systems than impressive demos. Reach me at <CopyEmail /> or on{" "}
+          The work is public: what I ship, what breaks and what I change. Reach me at <CopyEmail /> or on{" "}
           <a
             href={site.social.x}
             rel="me noopener"
@@ -213,10 +213,10 @@ export default function Home() {
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
         <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
-          Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable, not less, as AI advances. Building intelligence. Staying human.
+          Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. Building intelligence. Staying human.
         </p>
         <p className="mt-4 m-0 text-text-paragraph">
-          What does Mattia Ciuni do? He leads ToMinds, whose long-term thesis is that the next economic revolution should not make human intelligence economically irrelevant, but should make it more valuable. ToMinds is in development; this site separates its vision from verified product evidence.
+          He leads ToMinds on the thesis that the next economic revolution should make human intelligence more valuable. ToMinds is in development: this site describes its vision and does not present it as product evidence.
         </p>
       </section>
 
@@ -224,31 +224,31 @@ export default function Home() {
         <h2 id="principles" className="mb-4 font-serif text-3xl font-medium">Principles</h2>
         <ul className="m-0 list-disc space-y-5 pl-5">
           <li>
-            <p className="m-0 font-serif italic">Build the hard part first.</p>
+            <p className="m-0 font-serif italic">Start with the part that can fail.</p>
             <p className="m-0 text-gray-1000">
-              Everyone ships the demo; the money path is where products die. I
-              start where the risk lives.
+              Demos are easy to ship. The money path is where products fail, so
+              I start there.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">Verification over vibes.</p>
+            <p className="m-0 font-serif italic">Check claims before publishing.</p>
             <p className="m-0 text-gray-1000">
-              If a claim can&apos;t survive an audit, a test, or a skeptical
-              engineer, it doesn&apos;t go on the internet. Including this site.
+              If a claim cannot survive an audit, a test or a skeptical
+              engineer, it does not go on this site.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">Small teams, heavy leverage.</p>
+            <p className="m-0 font-serif italic">Keep the team small.</p>
             <p className="m-0 text-gray-1000">
-              AI tools multiplied my output; discipline multiplied the AI. Two
-              people with tests beat ten with meetings.
+              I use AI tools to get more done with fewer people. Tests and
+              written decisions keep the speed honest.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">The best ideas survive attack.</p>
+            <p className="m-0 font-serif italic">Publish the architecture first.</p>
             <p className="m-0 text-gray-1000">
-              I post my architecture before I have a pitch. What survives the
-              comments is what gets built.
+              I put the design up for review before I have a pitch. The parts
+              that survive criticism are the parts I build.
             </p>
           </li>
         </ul>
@@ -265,8 +265,8 @@ export default function Home() {
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
               <span className="font-medium">ToMinds</span>
-              <span className="text-gray-1000">An Intelligence Network exploring the Human Intelligence Economy. In development.</span>
-              <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+              <span className="text-gray-1000">Current work: an Intelligence Network in development.</span>
+              <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
             </Link>
           </li>
           <li>
@@ -275,8 +275,8 @@ export default function Home() {
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
               <span className="font-medium">Public archive</span>
-              <span className="text-gray-1000">Previous work in the public archive.</span>
-              <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+              <span className="text-gray-1000">Earlier projects, kept with their original dates.</span>
+              <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
             </Link>
           </li>
           <li>
@@ -288,7 +288,7 @@ export default function Home() {
               <span className="text-gray-1000">
                 Essays on intelligence networks, AI and building in public.
               </span>
-              <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+              <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
             </Link>
           </li>
         </ul>
@@ -315,7 +315,7 @@ export default function Home() {
                 <span className="min-w-0 font-serif font-[450]">{p.title}</span>
                 <span className="flex items-center gap-2 text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
                   {p.category}
-                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4" />
                 </span>
               </Link>
             </li>
@@ -329,7 +329,7 @@ export default function Home() {
           <Link href="/notes/" className="text-sm text-gray-1000 article-underline">All notes</Link>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
-          Longer, slower pieces on the systems, people and ideas behind the work.
+          Longer pieces on AI, software and the ideas behind the work.
         </p>
         {/* Solo le ultime tre note in home: l'archivio completo ha portato la
             pagina fuori dal budget di peso di `verify.js` (147KB contro 128),
@@ -349,7 +349,7 @@ export default function Home() {
           <Link href="/feedback/" className="text-sm text-gray-1000 article-underline">All feedback</Link>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
-          Honest feedback shapes what I build. I publish what it changes, corrections included.
+          Feedback from readers and engineers, and the changes I made because of it.
         </p>
         {/* I contributi non sono un altro elenco di pezzi miei: è un pannello
             grigio, senza bordo e **senza filetto in cima** (il `border-t-2` nero
@@ -368,7 +368,7 @@ export default function Home() {
                 </span>
                 <span className="flex items-center gap-2 text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
                   {f.author}
-                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4" />
                 </span>
               </Link>
             </li>
@@ -382,18 +382,18 @@ export default function Home() {
           <span className="text-sm text-gray-1000">in progress</span>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
-          Some things are better heard. Some are better seen. I am making room for both.
+          Voice notes and videos, added as they are ready.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Link href="/voice-notes/" className="group border-t border-gray-300 pt-4">
             <span className="font-serif text-3xl font-medium">Voice Notes</span>
             <p className="mt-2 text-sm leading-relaxed text-gray-1000">Unedited thoughts, spoken before they become essays.</p>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Listen when ready <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Listen <ChevronRight className="h-4 w-4" /></span>
           </Link>
           <Link href="/videos/" className="group border-t border-gray-300 pt-4">
             <span className="font-serif text-3xl font-medium">Videos</span>
             <p className="mt-2 text-sm leading-relaxed text-gray-1000">A visual log of building, thinking and changing my mind.</p>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Watch when ready <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Watch <ChevronRight className="h-4 w-4" /></span>
           </Link>
         </div>
       </section>

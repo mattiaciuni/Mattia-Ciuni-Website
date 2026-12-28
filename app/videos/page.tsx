@@ -14,7 +14,7 @@ const pageTitle = "Videos | Mattia Ciuni | Building in public";
 // come l'unica senza card completa.
 const card = socialImages("/og.png", "Videos | Mattia Ciuni");
 const pageDescription =
-  "Founder videos from Mattia Ciuni on building in public, working through hard problems and staying close to the work.";
+  "Videos from Mattia Ciuni about the work: what he is building, what failed, and what changed his mind.";
 
 export const metadata: Metadata = {
   title: "Videos | Building in public",
@@ -121,8 +121,8 @@ export default function VideosPage() {
           ))}
         </div>
       ) : (
-        <section className="border-t border-gray-300 pt-6" aria-label="Videos coming soon">
-          <p className="m-0 font-serif text-2xl leading-tight">The camera is waiting.</p>
+        <section className="border-t border-gray-300 pt-6" aria-label="Videos">
+          <p className="m-0 font-serif text-2xl leading-tight">No videos yet.</p>
           <p className="mt-3 max-w-[560px] text-text-paragraph">The first videos will stay close to the work: what I am building, what failed, and what changed my mind.</p>
           <Link href="/thoughts/" className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read the thoughts</Link>
         </section>

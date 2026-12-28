@@ -57,8 +57,8 @@ export default function NotesIndex() {
           Notes
         </h1>
         <p className="m-0 max-w-[600px] text-text-paragraph">
-          Longer, slower pieces on AI agents, payments and how to build things
-          that last. Not news, but thinking.
+          Longer pieces on AI agents, payments and how to build software that
+          lasts. I write them slowly and update them when something changes.
         </p>
       </div>
 
@@ -75,14 +75,14 @@ export default function NotesIndex() {
                   alt={n.title}
                   width={800}
                   height={420}
-                  className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.01] motion-reduce:transition-none"
+                  className="h-auto w-full"
                 />
               </div>
               <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
                 <span className="min-w-0 font-serif font-medium">{n.title}</span>
                 <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-1000 sm:text-base">
                   {n.date}
-                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4" />
                 </span>
               </div>
             </Link>
@@ -95,10 +95,10 @@ export default function NotesIndex() {
           href="/thoughts/"
           className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 py-3.5"
         >
-          <span className="text-gray-1000">Shorter, faster pieces</span>
+          <span className="text-gray-1000">Essays and shorter posts</span>
           <span className="flex items-center gap-2 font-medium">
             Thoughts
-            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <ChevronRight className="h-4 w-4" />
           </span>
         </Link>
       </nav>

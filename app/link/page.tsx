@@ -66,9 +66,9 @@ const profiles = [
 
 // Le pagine di questo sito che valgono un tocco: articoli, log, feedback.
 const sections = [
-  { label: "Thoughts", note: "Long-form writing", href: "/thoughts/" },
-  { label: "Notes", note: "Short logs, built in public", href: "/notes/" },
-  { label: "Feedback", note: "Send a correction, reviewed in public", href: "/feedback/" },
+  { label: "Thoughts", note: "Essays on intelligence networks and AI", href: "/thoughts/" },
+  { label: "Notes", note: "Longer pieces on AI and software", href: "/notes/" },
+  { label: "Feedback", note: "A public record of feedback", href: "/feedback/" },
 ];
 
 /**
@@ -103,7 +103,7 @@ function Row({
       {external ? (
         <ArrowUpRightIcon size={16} className="inline-flex shrink-0 text-gray-1000" />
       ) : (
-        <ChevronRight className="h-4 w-4 shrink-0 text-gray-1000 transition-transform group-hover:translate-x-1" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-gray-1000" />
       )}
     </a>
   );

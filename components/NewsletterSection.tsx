@@ -27,8 +27,9 @@ const hasNotSubscribed = () => false;
  * Default English copy: Every Sunday I send one email: what I shipped, what broke, what I decided and why.
  * Loading label: Subscribing... The success message is: Every Sunday, I&apos;ll send the honest version.
  */
-export function NewsletterSection({ variant = "section", locale = "en" }: { variant?: "section" | "card"; locale?: Locale }) {
+export function NewsletterSection({ variant = "section", locale = "en", showHeading = true }: { variant?: "section" | "card"; locale?: Locale; showHeading?: boolean }) {
   const copy = newsletterCopy[locale];
+  const privacyLabel = locale === "it" ? "Informativa privacy" : locale === "fr" ? "Politique de confidentialité" : locale === "es" ? "Política de privacidad" : locale === "de" ? "Datenschutzerklärung" : "Privacy policy";
   const [email, setEmail] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "success" | "error" | "duplicate">("idle");
@@ -218,7 +219,7 @@ export function NewsletterSection({ variant = "section", locale = "en" }: { vari
   }
 
   return (
-    <section aria-labelledby="newsletter-title" className="mx-auto mb-14 max-w-[692px] px-5 sm:mb-24 sm:px-6">
+    <section aria-labelledby={showHeading ? "newsletter-title" : undefined} aria-label={showHeading ? undefined : copy.heading} className="mx-auto mb-14 max-w-[692px] px-5 sm:mb-24 sm:px-6">
       <div className="mx-auto max-w-[560px]">
         {displayState === "success" ? (
           <div className="mt-2 text-center" role="status" aria-live="polite">
@@ -238,9 +239,11 @@ export function NewsletterSection({ variant = "section", locale = "en" }: { vari
           </div>
         ) : (
           <>
-            <h2 id="newsletter-title" className="max-w-[30rem] text-balance font-serif text-xl leading-[1.18] text-gray-1200 sm:text-3xl sm:leading-tight">
-              {copy.heading}
-            </h2>
+            {showHeading ? (
+              <h2 id="newsletter-title" className="max-w-[30rem] text-balance font-serif text-xl leading-[1.18] text-gray-1200 sm:text-3xl sm:leading-tight">
+                {copy.heading}
+              </h2>
+            ) : null}
             <p className="mt-3 max-w-[520px] text-[15px] leading-[1.55] text-gray-1000 sm:text-base sm:leading-relaxed">
               {copy.description}
             </p>
@@ -250,8 +253,8 @@ export function NewsletterSection({ variant = "section", locale = "en" }: { vari
               {state === "error" ? error : ""}
             </p>
             <p className="mt-4 max-w-[520px] text-[13px] leading-[1.55] text-gray-1000 sm:mt-5 sm:leading-relaxed">
-              {copy.privacy} {" "}
-              <Link href={locale === "en" ? "/privacy/" : `/${locale}/privacy/`} className="underline decoration-gray-400 underline-offset-4 hover:text-gray-1200">{locale === "it" ? "privacy" : "privacy"}</Link>
+              {copy.privacy}{" "}
+              <Link href={locale === "en" ? "/privacy/" : `/${locale}/privacy/`} className="underline decoration-gray-400 underline-offset-4 hover:text-gray-1200">{privacyLabel}</Link>
             </p>
           </>
         )}

@@ -70,15 +70,13 @@ export default function FeedbackIndex() {
       {/* Hero: la pagina parla di chi contribuisce prima che dei post. */}
       <section className="mb-16 sm:mb-20">
         <h1 className="max-w-[560px] text-balance font-serif text-3xl font-medium leading-[1.15] text-gray-1200 sm:text-4xl">
-          You share what you see. It gets better. I publish it.
+          A public record of what readers noticed, and what changed because of it.
         </h1>
         <p className="mt-5 max-w-[560px] text-text-paragraph">
-          This is a public record of the people paying attention to the
-          work: what interests them, what they would use, and what they want
-          to see next. Every useful signal that survives review is published
-          here, credited with your name or just an initial, your choice. Over
-          time, these exchanges show the traction and intent behind what I am
-          building.
+          This page collects feedback from readers and engineers: what
+          interested them, what they would use, and what they wanted to see
+          next. Each submission is reviewed before publication, with the
+          author&apos;s name or an initial, as they choose.
         </p>
         <div className="mt-7">
           <FeedbackModalButton label="Give feedback" />
@@ -89,7 +87,7 @@ export default function FeedbackIndex() {
           con l'autore in testa e il bordo che si stringe all'hover. */}
       <section aria-label="Published feedback exchanges">
         <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-xl font-medium">What people are saying</h2>
+          <h2 className="font-serif text-xl font-medium">Published exchanges</h2>
           <span className="text-sm text-gray-1000">{feedback.length} published</span>
         </div>
         {/* La card non è più un unico `<a>`: conteneva il link al GitHub
@@ -138,7 +136,7 @@ export default function FeedbackIndex() {
       {/* La promessa, in una riga: chiudo con il gesto, non con la prosa. */}
       <section className="mt-14 rounded-3xl bg-gray-1200 px-6 py-10 text-center sm:py-12" aria-label="Send your feedback">
         <p className="mx-auto max-w-[420px] font-serif text-xl leading-snug text-gray-background sm:text-2xl">
-          The next Feedback post might be about your perspective.
+          Send a correction, a question or an idea.
         </p>
         <div className="mt-5">
           <FeedbackModalButton
