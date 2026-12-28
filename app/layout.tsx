@@ -180,7 +180,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LanguageSuggestion />
         <DeferredSiteRagChat />
         <EditorialAudioDock />
-        <AnnouncementPill />
         <MindOfflineShell />
       </body>
     </html>

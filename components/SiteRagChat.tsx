@@ -908,6 +908,7 @@ export function SiteRagChat() {
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
+            onType={() => setTextMode(true)}
             onStartVoice={startVoiceQuestion}
             onStartCall={startCall}
             onStop={stopCurrent}
