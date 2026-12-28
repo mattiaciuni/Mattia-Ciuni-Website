@@ -140,6 +140,23 @@ const quoted = new Map([
   ["docs/identity-migration.md", ["tominds.co"]],
   ["app/work/tominds/page.tsx", ["tominds.md"]],
   ["app/[locale]/work/tominds/page.tsx", ["tominds.md"]],
+  // Component filenames in audits/tests contain a dot, so the host rule reads
+  // them as hosts; the tokens below are protocol, event and benchmark names,
+  // never brand hosts or public identity prose. Each literal is exact and
+  // per-file so the same words in new prose still fail.
+  ["TECHNOLOGY_MATRIX.md", ["ToMindsPage.tsx"]],
+  ["docs/audits/ZERO_AI_SLOP.md", ["ToMindsPage.tsx"]],
+  ["scripts/test-zero-ai-slop.mjs", ["ToMindsPage.tsx"]],
+  ["TOMINDS_PROGRESS.md", ["tominds 26/26"]],
+  ["docs/audits/EDITORIAL_AUDIO.md", ["urn:tominds:editorial-audio:"]],
+  ["lib/podcast.ts", ["urn:tominds:editorial-audio:"]],
+  ["scripts/test-audio.mjs", ["urn:tominds:editorial-audio:"]],
+  ["scripts/verify.js", ["urn:tominds:editorial-audio:"]],
+  ["lib/audio-store.ts", ["tominds:audio-focus"]],
+  ["lib/mind-engine.ts", ["tominds|"]],
+  ["lib/mind-retrieval.ts", ['"tominds"']],
+  ["scripts/mind-bench/dataset.mjs", ['"tominds"']],
+  ["scripts/mind-bench/run-bench.ts", ['"tominds"', "|tominds|"]],
 ]);
 
 // Preserved content and its generated seed keep the words of their own date.
@@ -150,8 +167,17 @@ const historicalContent = new Set([
   "lib/feedback.ts",
   "lib/generated/cms-seed.ts",
   "content/visual-specs/index.json",
+  // Audio manifest embeds article titles and spoken sentences verbatim from
+  // lib/posts.ts (which contains preserved historical titles). Host rules
+  // below still apply to every episode and sentence.
+  "content/audio/manifest.json",
 ]);
-const isHistoricalContent = (file) => historicalContent.has(file) || file.startsWith("content/cms/job/");
+const isHistoricalContent = (file) =>
+  historicalContent.has(file) ||
+  file.startsWith("content/cms/job/") ||
+  // Archived benchmark transcripts record what a model answered on a fixed
+  // date, like archived search snapshots; host rules still apply.
+  file.startsWith("mind-bench/baseline/");
 
 // The card sources are held to a stricter rule than the rest of the repo: no
 // retired brand name at all, not even historical. Everywhere else a bare

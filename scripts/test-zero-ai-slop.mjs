@@ -17,7 +17,7 @@ const newsletter = read("lib/newsletter-copy.ts");
 const newsletterComponent = read("components/NewsletterSection.tsx");
 const feedbackForm = read("components/FeedbackForm.tsx");
 const careersForm = read("components/CareersApplicationForm.tsx");
-const toMindsPage = read("components/ToMindsPage.tsx");
+const projectPageSource = read("components/ToMindsPage.tsx");
 
 // 01 - Retired generic or aphoristic homepage copy does not come back.
 for (const retired of [
@@ -103,8 +103,8 @@ assert.deepEqual(motionOffenders, [], `hover scaling or sliding is still present
 // 07 - Person and Organization entities agree across pages.
 assert.ok(home.includes('"@id": `${base}/#organization`'));
 assert.ok(home.includes("Object.values(site.social)"));
-assert.ok(toMindsPage.includes('"@id": `${base}/#organization`'));
-assert.ok(toMindsPage.includes('"@id": `${base}/#mattia-ciuni`'));
+assert.ok(projectPageSource.includes('"@id": `${base}/#organization`'));
+assert.ok(projectPageSource.includes('"@id": `${base}/#mattia-ciuni`'));
 assert.ok(about.includes('"@id": `${base}/#organization`'));
 
 // 08 - Link labels match the actual collections and section headings are specific.
