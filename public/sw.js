@@ -1,4 +1,4 @@
-const CACHE_NAME = "tominds-mind-v1";
+const CACHE_NAME = "tominds-mind-v2";
 const STATIC_ASSETS = [
   "/",
   "/rag/index.json",
