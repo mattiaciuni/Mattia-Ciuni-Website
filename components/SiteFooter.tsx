@@ -6,7 +6,8 @@ import { ForAICard } from "@/components/ForAICard";
 import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon } from "@/components/ui/static-icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AmbientToggle } from "@/components/AmbientToggle";
+// Ambient motion toggle hidden site-wide while background dots are paused (kept for later).
+// import { AmbientToggle } from "@/components/AmbientToggle";
 import { DottedLogo } from "@/components/DottedLogo";
 import { copy, isLocale, type Locale } from "@/lib/i18n";
 import { cmsPageIndex } from "@/lib/generated/cms-copy";
@@ -92,8 +93,9 @@ export function SiteFooter() {
         <LanguageSwitcher currentLocale={locale} label={text.language} />
         <span aria-hidden="true" className="text-gray-400">·</span>
         <ThemeToggle />
-        <span aria-hidden="true" className="text-gray-400">·</span>
-        <AmbientToggle locale={locale} />
+        {/* Ambient motion toggle hidden site-wide while background dots are paused (kept for later). */}
+        {/* <span aria-hidden="true" className="text-gray-400">·</span> */}
+        {/* <AmbientToggle locale={locale} /> */}
       </div>
       <DottedLogo className="mx-auto mt-16" />
     </footer>

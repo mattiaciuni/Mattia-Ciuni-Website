@@ -10,7 +10,8 @@ import { DeferredAnalytics } from "@/components/DeferredAnalytics";
 import { UmamiAnalytics } from "@/components/UmamiAnalytics";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
-import { GenerativeDots } from "@/components/GenerativeDots";
+// Background generative dots paused site-wide (kept for later; disabled 2026-12-28).
+// import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
 import EditorialAudioDock from "@/components/EditorialAudio";
@@ -141,7 +142,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans text-base leading-relaxed text-gray-1200">
-        <GenerativeDots />
+        {/* Background generative dots paused site-wide (kept for later; disabled 2026-12-28). */}
+        {/* <GenerativeDots /> */}
         <Script id="webmcp-tools" src="/webmcp.js" strategy="afterInteractive" />
         <Script id="tominds-clock" src="/clock.js" strategy="afterInteractive" />
         <DeferredAnalytics />
