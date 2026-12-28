@@ -140,6 +140,10 @@ const quoted = new Map([
   ["docs/identity-migration.md", ["tominds.co"]],
   ["app/work/tominds/page.tsx", ["tominds.md"]],
   ["app/[locale]/work/tominds/page.tsx", ["tominds.md"]],
+  ["lib/mind-engine.ts", ["tominds"]],
+  ["lib/mind-retrieval.ts", ["tominds"]],
+  ["scripts/mind-bench/dataset.mjs", ["tominds"]],
+  ["scripts/mind-bench/run-bench.ts", ["tominds"]],
 ]);
 
 // Preserved content and its generated seed keep the words of their own date.
