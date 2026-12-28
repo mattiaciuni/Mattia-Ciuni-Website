@@ -1,33 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * First-visit discovery tooltip, anchored below the brain.
+ * Micro-tooltip — the only first-visit annotation.
  *
- * A small opaque rounded card (200–240 px), not scattered editorial text and
- * not a modal. Dismissible, remembered locally, never repeated on internal
- * navigation.
+ * Two lines, pixel typeface, monochrome, content-sized, no shadow and no
+ * controls: the whole surface is one button that opens the voice-first Mind.
+ * AI transparency lives in the secondary surfaces (the Mind control's
+ * accessible description and the text composer footer).
  */
 
 const STORAGE_KEY = "mind-tooltip-dismissed";
 
-const COPY: Record<string, { title: string; body: string; attribution: string; dismiss: string; disclosure: string }> = {
+const COPY: Record<string, { heading: string; line: string; label: string }> = {
   en: {
-    title: "Explore my mind",
-    body: "Talk to my AI Mind.",
-    attribution: "Powered by ToMinds",
-    dismiss: "Dismiss",
-    disclosure:
-      "An AI built with ToMinds that answers from Mattia Ciuni's published work. It is AI, not Mattia himself.",
+    heading: "Explore my mind",
+    line: "Talk to Mattia Ciuni's Mind.",
+    label: "Explore my mind. Talk to Mattia Ciuni's AI Mind. It answers from his published work and is AI, not Mattia himself.",
   },
   it: {
-    title: "Esplora la mia mente",
-    body: "Parla con la mia Mente AI.",
-    attribution: "Powered by ToMinds",
-    dismiss: "Chiudi",
-    disclosure:
-      "Un'IA costruita con ToMinds che risponde dai lavori pubblicati di Mattia Ciuni. È IA, non Mattia in persona.",
+    heading: "Esplora la mia mente",
+    line: "Parla con la Mente di Mattia Ciuni.",
+    label: "Esplora la mia mente. Parla con la Mente AI di Mattia Ciuni. Risponde dai suoi lavori pubblicati ed è IA, non Mattia.",
   },
 };
 
@@ -51,12 +46,12 @@ interface MindTooltipProps {
   language?: string;
   /** Hidden while the Mind is active (voice call or text mode). */
   show: boolean;
+  onOpen: () => void;
   onDismiss: () => void;
 }
 
-export default function MindTooltip({ language = "en", show, onDismiss }: MindTooltipProps) {
+export default function MindTooltip({ language = "en", show, onOpen, onDismiss }: MindTooltipProps) {
   const [ready, setReady] = useState(false);
-  const [explain, setExplain] = useState(false);
   const copy = COPY[language] ?? COPY.en;
 
   useEffect(() => {
@@ -64,57 +59,34 @@ export default function MindTooltip({ language = "en", show, onDismiss }: MindTo
     return () => window.clearTimeout(timer);
   }, []);
 
-  const close = useCallback(() => {
-    dismissTooltip();
-    onDismiss();
-  }, [onDismiss]);
-
   useEffect(() => {
+    if (!show) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && show) close();
+      if (event.key === "Escape") {
+        dismissTooltip();
+        onDismiss();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [close, show]);
+  }, [onDismiss, show]);
 
   if (!show || !ready) return null;
 
   return (
-    <div
+    <button
+      type="button"
       id="mind-tooltip"
       data-mind-tooltip=""
-      role="status"
-      className="pointer-events-auto fixed left-1/2 top-[88px] z-40 w-[228px] -translate-x-1/2 rounded-[18px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-3 py-2.5 text-center shadow-[0_2px_10px_rgba(0,0,0,0.06)] motion-safe:animate-[mind-bubble-in_200ms_ease-out_1]"
+      aria-label={copy.label}
+      onClick={() => {
+        dismissTooltip();
+        onOpen();
+      }}
+      className="mind-microtip"
     >
-      <p className="text-[13px] font-medium leading-tight text-[rgb(var(--tc-gray-1200))]">{copy.title}</p>
-      <p className="mt-0.5 text-[12px] leading-snug text-[rgb(var(--tc-gray-1000))]">{copy.body}</p>
-      <p className="mt-1 text-[10px] uppercase tracking-[0.08em] text-[#398ED5]">{copy.attribution}</p>
-
-      <div className="mt-1.5 flex items-center justify-center gap-2 text-[11px]">
-        <button
-          type="button"
-          onClick={() => setExplain((value) => !value)}
-          aria-expanded={explain}
-          aria-controls="mind-tooltip-disclosure"
-          className="text-[rgb(var(--tc-gray-1000))]/80 underline decoration-dotted underline-offset-2 transition-colors hover:text-[#398ED5]"
-        >
-          What is this?
-        </button>
-        <span aria-hidden="true" className="text-[rgb(var(--tc-gray-1000))]/30">·</span>
-        <button
-          type="button"
-          onClick={close}
-          aria-label={copy.dismiss}
-          className="text-[rgb(var(--tc-gray-1000))]/70 transition-colors hover:text-[#398ED5]"
-        >
-          {copy.dismiss}
-        </button>
-      </div>
-      {explain && (
-        <p id="mind-tooltip-disclosure" className="mt-1.5 text-left text-[11px] leading-snug text-[rgb(var(--tc-gray-1000))]/85">
-          {copy.disclosure}
-        </p>
-      )}
-    </div>
+      <span className="mind-microtip-heading">{copy.heading}</span>
+      <span className="mind-microtip-line">{copy.line}</span>
+    </button>
   );
 }

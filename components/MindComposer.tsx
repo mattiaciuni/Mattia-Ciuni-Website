@@ -35,9 +35,6 @@ interface MindComposerProps {
   attachments: ComposerAttachment[];
   preparingPct?: number | null;
   /** The local model can be enabled: an explicit, reversible offer. */
-  modelOffer?: boolean;
-  onEnableModel?: () => void;
-  onDeclineModel?: () => void;
   onAttach: (files: FileList) => void;
   onRemoveAttachment: (id: string) => void;
   onStartVoice: () => void;
@@ -77,9 +74,6 @@ export default function MindComposer(props: MindComposerProps) {
     callActive,
     attachments,
     preparingPct,
-    modelOffer,
-    onEnableModel,
-    onDeclineModel,
     onAttach,
     onRemoveAttachment,
     onStartVoice,
@@ -275,18 +269,6 @@ export default function MindComposer(props: MindComposerProps) {
           </>
         )}
       </form>
-
-      {modelOffer && (
-        <div className="flex items-center gap-2 text-[11px] text-[rgb(var(--tc-gray-1000))]/75" aria-live="polite">
-          <span>Answer from local AI? Downloads about 460 MB, once.</span>
-          <button type="button" onClick={onEnableModel} className="underline decoration-dotted underline-offset-2 text-[#398ED5] hover:text-[#0877D8]">
-            Enable
-          </button>
-          <button type="button" onClick={onDeclineModel} className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">
-            Not now
-          </button>
-        </div>
-      )}
 
       {/* Status is a single quiet line, never a dashboard. */}
       {(label || preparingPct != null) && (

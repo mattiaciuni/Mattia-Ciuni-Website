@@ -51,6 +51,8 @@ type Dot = {
 type Cloud = { dots: Dot[] };
 
 const GRID = 0.038;
+// Transparent margin around the visible brain, in multiples of its size.
+const OVERSCAN = 1.45;
 
 type Shape = {
   cx: number;
@@ -287,11 +289,15 @@ export default function BrainEntity({
     let dark = darkQuery.matches;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const px = Math.round(size * dpr);
+    // The visible brain stays `size`, but the drawing surface is OVERSCAN times
+    // larger on each side: rotation, perspective and particle displacement move
+    // dots past the resting silhouette, and without this margin the canvas edge
+    // clipped the cortex during hover and scroll.
+    const px = Math.round(size * dpr * OVERSCAN);
     canvas.width = px;
     canvas.height = px;
 
-    const scale = px * 0.57;
+    const scale = size * dpr * 0.57;
     const half = px / 2;
     const cyOffset = -0.09;
     const dots = cloud.dots;
@@ -527,11 +533,24 @@ export default function BrainEntity({
   }, [size]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className={className}
-      style={{ width: size, height: size, display: "block" }}
-      aria-hidden="true"
-    />
+    <span
+      style={{ position: "relative", display: "block", width: size, height: size, pointerEvents: "none" }}
+    >
+      <canvas
+        ref={canvasRef}
+        className={className}
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: size * OVERSCAN,
+          height: size * OVERSCAN,
+          transform: "translate(-50%, -50%)",
+          display: "block",
+          pointerEvents: "none",
+        }}
+        aria-hidden="true"
+      />
+    </span>
   );
 }

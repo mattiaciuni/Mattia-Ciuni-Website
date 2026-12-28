@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Instrument_Serif, Inter, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
@@ -18,6 +18,17 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+});
+
+// Pixel display face used only by the Mind's micro-tooltip. Self-hosted by
+// next/font, latin subset only, two weights, never preloaded: it must not
+// compete with the editorial fonts above the fold.
+const silkscreen = Pixelify_Sans({
+  weight: ["400", "600"],
+  subsets: ["latin"],
+  variable: "--font-pixel",
+  display: "swap",
+  preload: false,
 });
 
 // Il serif del sito, self-hosted come Inter.
@@ -130,7 +141,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // pagine localizzate; il resto del sito resta sulla lingua predefinita.
   const language = site.language;
   return (
-    <html lang={language} className={`${inter.variable} ${instrumentSerif.className}`} suppressHydrationWarning>
+    <html lang={language} className={`${inter.variable} ${silkscreen.variable} ${instrumentSerif.className}`} suppressHydrationWarning>
       <head>
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

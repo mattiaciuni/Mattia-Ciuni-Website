@@ -51,10 +51,6 @@ async function activate(page, { systemVoice = true } = {}) {
   if (await composer(page).count()) return; // already active in text mode
   if (!(await voiceBar(page).count())) await brain(page).click();
   await page.waitForTimeout(900);
-  if (systemVoice) {
-    const system = page.getByRole("button", { name: /use system voice/i }).first();
-    if (await system.count().catch(() => 0)) await system.click({ timeout: 2000 }).catch(() => undefined);
-  }
   await page.waitForTimeout(400);
 }
 
@@ -93,21 +89,40 @@ const browser = await chromium.launch({
   }));
   record("idle · only the brain is present", idle.hasBrain && !idle.composer && idle.bubbles === 0, JSON.stringify(idle));
 
+  await page.waitForTimeout(3500);
   const tooltip = page.locator("[data-mind-tooltip]");
-  const tipBox = await tooltip.boundingBox().catch(() => null);
+  const tip = await tooltip.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const lines = [...el.children].map((child) => (child.textContent ?? "").trim());
+    return {
+      lines,
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+      y: Math.round(rect.top),
+      font: style.fontFamily,
+      shadow: style.boxShadow,
+      background: style.backgroundColor,
+      headingFont: getComputedStyle(el.children[0]).fontFamily,
+    };
+  }).catch(() => null);
   const brainBox = await brain(page).boundingBox();
   record(
-    "discovery · compact tooltip below the brain",
-    !!tipBox && !!brainBox && tipBox.width <= 260 && tipBox.y >= brainBox.y + brainBox.height - 2,
-    tipBox ? `${Math.round(tipBox.width)}×${Math.round(tipBox.height)} at y=${Math.round(tipBox.y)}` : "missing",
+    "discovery · exactly the two approved lines",
+    !!tip && tip.lines.length === 2 && tip.lines[0] === "Explore my mind" && /Talk to Mattia Ciuni/.test(tip.lines[1]),
+    JSON.stringify(tip?.lines),
   );
-  await page.getByRole("button", { name: /what is this/i }).click();
-  await page.waitForTimeout(200);
-  const disclosure = await page.locator("#mind-tooltip-disclosure").innerText().catch(() => "");
-  record("discovery · AI disclosure is available", /AI/i.test(disclosure), disclosure.slice(0, 60));
+  record(
+    "discovery · compact monochrome pixel tooltip",
+    !!tip && !!brainBox &&
+      tip.width <= 240 && tip.height <= 56 && tip.y >= brainBox.y + brainBox.height + 2 &&
+      /Silkscreen|pixel|monospace/i.test(tip.headingFont) &&
+      tip.shadow === "none",
+    tip ? `${tip.width}×${tip.height} y=${tip.y} font=${tip.headingFont.slice(0, 40)} shadow=${tip.shadow}` : "missing",
+  );
+  const label = await tooltip.getAttribute("aria-label").catch(() => "");
+  record("discovery · AI disclosure on the accessible label", /AI/i.test(label || ""), (label || "").slice(0, 60));
   await page.screenshot({ path: path.join(OUT, "v8-01-idle.png") });
-  await page.getByRole("button", { name: /dismiss/i }).first().click();
-  await page.waitForTimeout(300);
 
   /* ---------------------------------------------------- 2. VOICE-FIRST */
   const before = await page.evaluate(() => {
@@ -115,9 +130,12 @@ const browser = await chromium.launch({
     const rect = main?.getBoundingClientRect();
     return rect ? `${rect.top}:${rect.height}` : "";
   });
-  await brain(page).click();
-  await page.waitForTimeout(1200);
+  // The tooltip itself is the activation: one intentional action.
+  await tooltip.click();
+  await page.waitForTimeout(900);
   await dismissSite(page);
+  record("discovery · clicking the tooltip opens the Mind", (await voiceBar(page).count()) === 1 && (await tooltip.count()) === 0);
+  await page.waitForTimeout(300);
   const after = await page.evaluate(() => {
     const main = document.querySelector("main");
     const rect = main?.getBoundingClientRect();
@@ -132,7 +150,6 @@ const browser = await chromium.launch({
   /* ---------------------------------------------- 3. TEXT ON DEMAND */
   const typeInstead = page.getByRole("button", { name: /type instead/i }).first();
   if (await typeInstead.count()) await typeInstead.click();
-  else await page.getByRole("button", { name: /use system voice/i }).first().click().then(() => page.getByRole("button", { name: /type instead/i }).first().click().catch(() => undefined));
   await page.waitForTimeout(700);
   record("text · revealed only on request, one action", (await composer(page).count()) === 1 && (await voiceBar(page).count()) === 0);
 
@@ -201,24 +218,41 @@ const browser = await chromium.launch({
         utterance.onend?.(new Event("end"));
       };
     }
+    // The neural engine plays through WebAudio: count those starts too.
+    const original = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.__spoken.push("audio");
+      return original.apply(this, args);
+    };
   });
   const listen = bubbles(page).getByRole("button", { name: /^Listen$/ }).first();
   if (await listen.count()) {
     await listen.click();
-    await page.waitForTimeout(700);
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(1000);
+      if ((await page.evaluate(() => window.__spoken?.length ?? 0)) > 0) break;
+    }
   }
   const spoken = await page.evaluate(() => window.__spoken?.length ?? 0);
   record("speech · Listen speaks the answer", spoken > 0, `chunks=${spoken}`);
 
   /* -------------------------------------------------- 9. VOICE LIFECYCLE */
-  await toText(page);
-  await page.getByRole("button", { name: /ask by voice/i }).first().click().catch(() => undefined);
+  const interrupt = page.getByRole('button', { name: /^Interrupt$/ }).first();
+  if (await interrupt.count().catch(() => 0)) await interrupt.click().catch(() => undefined);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => sessionStorage.clear());
+  await open(page);
   await page.waitForTimeout(1200);
-  const backToVoice = await page.evaluate(() => ({
+  const tipAgain = page.locator("[data-mind-tooltip]");
+  if (await tipAgain.count()) await tipAgain.click();
+  else await brain(page).click();
+  await page.waitForTimeout(1000);
+  const voiceLive = await page.evaluate(() => ({
     voice: document.querySelectorAll("[data-mind-voice]").length,
     composer: document.querySelectorAll("#mind-input").length,
   }));
-  record("voice · returns from text in one action", backToVoice.voice === 1 && backToVoice.composer === 0, JSON.stringify(backToVoice));
+  record("voice · live surface opens with one action", voiceLive.voice === 1 && voiceLive.composer === 0, JSON.stringify(voiceLive));
   await page.screenshot({ path: path.join(OUT, "v8-05-voice-live.png") });
   const endButton = page.getByRole("button", { name: /end the call/i }).first();
   if (await endButton.count()) await endButton.click();
@@ -228,6 +262,28 @@ const browser = await chromium.launch({
     composer: document.querySelectorAll("#mind-input").length,
   }));
   record("voice · End is one action and releases the mic", ended.voice === 0 && ended.composer === 0, JSON.stringify(ended));
+
+  /* ---------------------------------------------- 9b. BACK TO VOICE FROM TEXT */
+  await page.evaluate(() => sessionStorage.clear());
+  await open(page);
+  await page.waitForTimeout(1000);
+  const tip2 = page.locator("[data-mind-tooltip]");
+  if (await tip2.count()) await tip2.click();
+  else await brain(page).click();
+  await page.waitForTimeout(800);
+  const type2 = page.getByRole("button", { name: /type instead/i }).first();
+  if (await type2.count()) await type2.click();
+  await page.waitForTimeout(500);
+  const micButton = page.getByRole("button", { name: /ask by voice/i }).first();
+  if (await micButton.count()) await micButton.click();
+  await page.waitForTimeout(1000);
+  const backToVoice = await page.evaluate(() => ({
+    voice: document.querySelectorAll("[data-mind-voice]").length,
+    composer: document.querySelectorAll("#mind-input").length,
+  }));
+  record("voice · returns from text in one action", backToVoice.voice === 1 && backToVoice.composer === 0, JSON.stringify(backToVoice));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
 
   /* -------------------------------------------------------- 10. SCROLL */
   await open(page);

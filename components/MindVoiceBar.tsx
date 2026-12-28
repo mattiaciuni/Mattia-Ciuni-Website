@@ -10,7 +10,7 @@ import type { ComposerStatus } from "@/components/MindComposer";
  * action to switch to text and one to end the call. No chat bubbles, no scroll.
  */
 
-export type VoicePrep = { ready: boolean; ratio?: number; engine: "neural" | "system"; needsConsent: boolean };
+export type VoicePrep = { ready: boolean; ratio?: number; engine: "neural" | "system" };
 
 interface MindVoiceBarProps {
   status: ComposerStatus;
@@ -18,8 +18,6 @@ interface MindVoiceBarProps {
   humanFinal: boolean;
   spokenSentence: string;
   prep: VoicePrep;
-  onAcceptDownload: () => void;
-  onUseSystemVoice: () => void;
   onTypeInstead: () => void;
   onEnd: () => void;
   onStop: () => void;
@@ -36,7 +34,7 @@ const STATUS: Partial<Record<ComposerStatus, string>> = {
 };
 
 export default function MindVoiceBar(props: MindVoiceBarProps) {
-  const { status, humanTranscript, humanFinal, spokenSentence, prep, onAcceptDownload, onUseSystemVoice, onTypeInstead, onEnd, onStop } = props;
+  const { status, humanTranscript, humanFinal, spokenSentence, prep, onTypeInstead, onEnd, onStop } = props;
   const label = STATUS[status] ?? "";
   const transcript = humanTranscript.trim();
   const busy = status === "thinking" || status === "generating" || status === "transcribing";
@@ -47,24 +45,7 @@ export default function MindVoiceBar(props: MindVoiceBarProps) {
       className="pointer-events-auto mt-2 flex w-[min(400px,calc(100vw-1.5rem))] flex-col gap-1.5 rounded-[20px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-3 py-2"
       aria-live="polite"
     >
-      {prep.needsConsent ? (
-        <div className="flex flex-col gap-1 text-[12px] leading-snug text-[rgb(var(--tc-gray-1200))]">
-          <p>Natural voice needs a one-time 90 MB download, done on this device.</p>
-          <div className="flex items-center gap-3 text-[11px]">
-            <button type="button" onClick={onAcceptDownload} className="rounded-full bg-[#398ED5] px-2.5 py-[3px] font-medium text-white transition-opacity hover:opacity-85">
-              Download voice
-            </button>
-            <button type="button" onClick={onUseSystemVoice} className="underline decoration-dotted underline-offset-2 text-[rgb(var(--tc-gray-1000))] hover:text-[#398ED5]">
-              Use system voice
-            </button>
-            <button type="button" onClick={onTypeInstead} className="underline decoration-dotted underline-offset-2 text-[rgb(var(--tc-gray-1000))] hover:text-[#398ED5]">
-              Type instead
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="min-h-[20px]">
+      <div className="min-h-[20px]">
             {spokenSentence ? (
               <p className="truncate text-[13px] leading-snug text-[#398ED5]">{spokenSentence}</p>
             ) : transcript ? (
@@ -110,8 +91,6 @@ export default function MindVoiceBar(props: MindVoiceBarProps) {
               </button>
             </span>
           </div>
-        </>
-      )}
     </div>
   );
 }

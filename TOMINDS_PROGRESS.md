@@ -68,3 +68,35 @@ Benchmark: 301/342 (88.0%) with zero fabricated citations and zero injection bre
 4. **500-case generative benchmark**: extend the harness to record model outputs, latency
    and failures on a held-out split.
 5. **Full duplex**: echo-aware VAD while speaking is still an interruptible loop.
+
+## V8.1 — micro-tooltip, unclipped brain, automatic provisioning
+
+Delivered and verified in a real Chromium session at `localhost:3000`:
+
+| Gate | Status | Evidence |
+|---|---|---|
+| Micro-tooltip: exactly two lines (`Explore my mind` / `Talk to Mattia Ciuni's Mind.`) | PASS | 152×44 px, y=84, one `<button>`, no shadow/shape/controls |
+| Pixel typeface | PASS | Pixelify Sans (next/font, self-hosted, latin, `display: swap`, preload off) |
+| Monochrome, compact | PASS | light `#0b0b0c`/`#6b7280` on `#fff`; dark `#f5f5f5`/`#a1a1aa` on `#0b0b0c` |
+| AI transparency kept | PASS | accessible name of the tooltip carries "…is AI, not Mattia himself" |
+| No brain clipping on hover / scroll | PASS | canvas overscan 1.45× (93 px buffer for a 64 px brain), 0 opaque pixels on any buffer border at 5 pointer positions, opaque bbox 66×53 px (not shrunk) |
+| No widget scale on hover | PASS | transform stays `scale(1)`; the response is internal tilt + dot movement |
+| No layout shift | PASS | `main` 0 : 3750.578 on hover, on tooltip, on activation |
+| Manual model/voice/runtime configuration removed | PASS | 0 visible 'Download voice' / 'Use system voice' / 'Enable' / 'Download model' controls in any state |
+| Automatic provisioning | PASS | `Preparing Mind…` at ~0.95 s, ready at 15.4 s cold (7 HF requests), then tooltip replaces the status |
+| Persistent browser cache | PASS | warm reload 3.5 s (4.1× faster), 0 HF requests; second tab 3.9 s, 0 HF requests |
+| `navigator.storage.persist()` | PASS | requested exactly once per load and per tab |
+| Microphone privacy | PASS | `getUserMedia` and permission queries before a deliberate click = 0 |
+| Metered / data-saver | PASS | with `saveData: true` the voice model is never fetched (0 HF requests), system voice used |
+| Storage headroom guard | PASS | generative model download requires ≥ 900 MB free estimate |
+| Voice-first contract | PASS | no `#mind-input` on activation, text only via "Type instead", back to voice in one action, no visible scrollbar |
+| Keyboard / AX | PASS | tooltip is tab-reachable, `Enter` opens, `Escape` ends, visible focus ring, AX names verified |
+| Reduced motion | PASS | static brain frame, tooltip animated `none` |
+| Mobile 390×844 / zoom 200% | PASS | tooltip fully on screen, `scrollWidth == innerWidth` |
+| Fast path with blocked CDNs | PASS | grounded answers from the local index in 2.2 s; voice falls back to the system voice, labelled as such |
+| Acceptance suite | PASS | `node scripts/mind-acceptance.mjs` → 27/27 |
+
+Honest limits after V8.1:
+- A full offline reload needs a service worker; the site has none, so only the assets cached by the browser survive (voice and retrieval work, page reload does not).
+- The idle label shows `Preparing Mind…` without a percentage; the real loader ratio exists in state and is shown only in the voice bar.
+- Italian neural voice, a Mattia Ciuni voice clone and `MattiaCiuni-Mind-1` remain blocked on data/authorisation, unchanged.

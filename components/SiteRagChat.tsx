@@ -100,9 +100,9 @@ export function SiteRagChat() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readTooltipDismissed()));
   const [textMode, setTextMode] = useState(false);
-  const [voicePrep, setVoicePrep] = useState<VoicePrep>({ ready: false, engine: "neural", needsConsent: false });
-  const ttsConsentRef = useRef(false);
-  const ttsTriedRef = useRef(false);
+  const [voicePrep, setVoicePrep] = useState<VoicePrep>({ ready: false, engine: "neural" });
+  const [preparing, setPreparing] = useState(true);
+  const [tipSuppressed, setTipSuppressed] = useState(false);
   const [labelExpanded, setLabelExpanded] = useState(false);
 
   const [value, setValue] = useState("");
@@ -116,7 +116,6 @@ export function SiteRagChat() {
   const [humanFinal, setHumanFinal] = useState(false);
   const [spokenSentence, setSpokenSentence] = useState("");
   const [callActive, setCallActive] = useState(false);
-  const [modelOffer, setModelOffer] = useState(false);
 
   const knowledgeRef = useRef<MindEntry[] | null>(null);
   const indexRef = useRef<ReturnType<typeof buildIndex> | null>(null);
@@ -128,7 +127,6 @@ export function SiteRagChat() {
   const abortRef = useRef<AbortController | null>(null);
   const turnRef = useRef(0);
   const modelReadyRef = useRef(false);
-  const consentAskedRef = useRef(false);
   const sttReadyRef = useRef(false);
   const messagesRef = useRef<BubbleMessage[]>([]);
   const pendingRevealRef = useRef<string | null>(typeof window === "undefined" ? null : takePendingReveal());
@@ -678,40 +676,54 @@ export function SiteRagChat() {
     } catch {
       /* ignore */
     }
-    // The model downloads only when the visitor asks for it, never on sight.
-    if (!modelReadyRef.current && !consentAskedRef.current) {
-      consentAskedRef.current = true;
-      const capabilities = detectDevice();
-      if (capabilities.tier !== "constrained") setModelOffer(true);
-    }
     void ensureKnowledge();
     // Voice is the product: this deliberate click starts the call.
-    const language = (document.documentElement.lang || "en").slice(0, 2);
-    const neural = hasNeuralVoice(language);
-    setVoicePrep({
-      ready: false,
-      engine: neural ? "neural" : "system",
-      needsConsent: neural && !ttsConsentRef.current && !ttsTriedRef.current,
-    });
+    setTipSuppressed(true);
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
     setCallActive(true);
     callActiveRef.current = true;
     void beginListening();
   }, [ensureKnowledge]);
 
-  const acceptVoiceDownload = useCallback(() => {
-    ttsConsentRef.current = true;
-    ttsTriedRef.current = true;
-    setVoicePrep((current) => ({ ...current, needsConsent: false, ratio: 0 }));
-    void loadTTS((ratio) => setVoicePrep((current) => ({ ...current, ratio })))
-      .then((ok) => setVoicePrep((current) => ({ ...current, ready: ok, engine: ok ? "neural" : "system" })))
-      .catch(() => setVoicePrep((current) => ({ ...current, ready: false, engine: "system" })));
-  }, []);
-
-  const useSystemVoice = useCallback(() => {
-    ttsTriedRef.current = true;
-    setVoicePrep((current) => ({ ...current, ready: true, needsConsent: false, engine: "system" }));
-  }, []);
+  /* Automatic provisioning: no configuration screens. The voice model is
+     prepared in the background on a suitable connection and cached by the
+     browser; the visitor only ever sees "Preparing Mind…" and then the Mind. */
+  useEffect(() => {
+    let cancelled = false;
+    const connection = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const metered = Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType ?? "");
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          await navigator.storage?.persist?.();
+        } catch {
+          /* not supported: the browser keeps what it can */
+        }
+        await ensureKnowledge();
+        if (cancelled) return;
+        if (!hasNeuralVoice("en") || metered) {
+          setVoicePrep({ ready: true, engine: "system" });
+          setPreparing(false);
+          return;
+        }
+        const ok = await loadTTS((ratio) => {
+          if (!cancelled) setVoicePrep((current) => ({ ...current, ratio }));
+        });
+        if (cancelled) return;
+        setVoicePrep({ ready: ok, engine: ok ? "neural" : "system" });
+        setPreparing(false);
+      })().catch(() => {
+        if (!cancelled) {
+          setVoicePrep({ ready: true, engine: "system" });
+          setPreparing(false);
+        }
+      });
+    }, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [ensureKnowledge]);
 
   const switchToText = useCallback(() => {
     endCall();
@@ -727,17 +739,40 @@ export function SiteRagChat() {
     void beginListening();
   }, []);
 
-  const enableModel = useCallback(() => {
-    setModelOffer(false);
+  /* The generative model is provisioned automatically too: same rules as the
+     voice — capable device, unmetered connection, cached by the browser — and
+     the grounded local engine answers meanwhile, so nothing is ever blocked. */
+  useEffect(() => {
+    let cancelled = false;
+    const connection = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const metered = Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType ?? "");
     const capabilities = detectDevice();
+    if (metered || capabilities.tier === "constrained" || modelReadyRef.current) return;
     const model = pickModelForDevice(capabilities);
-    if (capabilities.tier === "constrained") return;
-    void loadLLM((pct, state) => {
-      setPreparingPct(state === "ready" ? null : pct > 0 ? pct : pct);
-      if (state === "ready") modelReadyRef.current = true;
-    }, model.id).catch(() => {
-      setPreparingPct(null);
-    });
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        // Never start a large download the browser cannot keep.
+        try {
+          const estimate = await navigator.storage?.estimate?.();
+          const headroom = estimate && estimate.quota != null && estimate.usage != null ? estimate.quota - estimate.usage : Number.POSITIVE_INFINITY;
+          if (headroom < 900 * 1024 * 1024) return;
+        } catch {
+          /* no estimate available: proceed on the device tier only */
+        }
+        if (cancelled) return;
+        return loadLLM((pct, state) => {
+          if (cancelled) return;
+          setPreparingPct(state === "ready" ? null : pct);
+          if (state === "ready") modelReadyRef.current = true;
+        }, model.id).catch(() => {
+          if (!cancelled) setPreparingPct(null);
+        });
+      })();
+    }, 6000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const collapse = useCallback(() => {
@@ -793,7 +828,6 @@ export function SiteRagChat() {
             aria-label={expanded ? "Close the Living Mind" : "Open the Living Mind"}
             aria-expanded={expanded}
             className="pointer-events-auto rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-            style={{ transition: "transform 240ms ease", transform: `scale(${hovered && !expanded ? 1.06 : 1})` }}
           >
             <BrainEntity
               state={brainState}
@@ -848,8 +882,6 @@ export function SiteRagChat() {
             humanFinal={humanFinal}
             spokenSentence={spokenSentence}
             prep={voicePrep}
-            onAcceptDownload={acceptVoiceDownload}
-            onUseSystemVoice={useSystemVoice}
             onTypeInstead={switchToText}
             onEnd={collapse}
             onStop={stopCurrent}
@@ -869,9 +901,6 @@ export function SiteRagChat() {
             callActive={callActive}
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
             preparingPct={preparingPct}
-            modelOffer={modelOffer}
-            onEnableModel={enableModel}
-            onDeclineModel={() => setModelOffer(false)}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
             onStartVoice={switchToVoice}
@@ -884,7 +913,18 @@ export function SiteRagChat() {
         )}
       </div>
 
-      <MindTooltip language={"en"} show={discovery && !expanded} onDismiss={() => setDiscovery(false)} />
+      {preparing && !expanded && !tipSuppressed && (
+        <span className="mind-preparing" role="status" aria-live="polite">
+          Preparing Mind…
+        </span>
+      )}
+
+      <MindTooltip
+        language={"en"}
+        show={discovery && !expanded && !preparing}
+        onOpen={activate}
+        onDismiss={() => setDiscovery(false)}
+      />
 
       <MindBubbles
         messages={messages}
