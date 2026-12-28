@@ -629,21 +629,7 @@ export default function EditorialAudioDock() {
   if (segment === "admin") return null;
 
   if (!state.dockOpen) {
-    return (
-      <button
-        type="button"
-        onClick={() => actions.openDock()}
-        aria-label={ui.listenAll}
-        style={dockStyle}
-        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[45] inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-gray-background/95 px-2.5 py-1.5 text-[11px] text-gray-1000 backdrop-blur-sm transition-colors hover:border-[#69B8ED] hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
-      >
-        <span aria-hidden="true" className="grid grid-cols-2 gap-[2px]">
-          <span className="h-1 w-1 bg-[#0877D8]" /><span className="h-1 w-1 bg-[#69B8ED]" />
-          <span className="h-1 w-1 bg-[#8FCDF4]" /><span className="h-1 w-1 bg-[#398ED5]" />
-        </span>
-        {ui.listenShort}
-      </button>
-    );
+    return null;
   }
 
   // Minimal pill: only play/pause, title and close. No expanded panel.
@@ -655,7 +641,7 @@ export default function EditorialAudioDock() {
       data-editorial-audio-dock=""
       data-mind-bubbles=""
       style={dockStyle}
-      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[45] w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 rounded-full border border-gray-300 bg-gray-background/95 text-gray-1200 backdrop-blur-sm"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[55] w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 rounded-full border border-gray-300 bg-gray-background/95 text-gray-1200 backdrop-blur-sm"
     >
       <div className="flex items-center gap-2 px-3 py-1.5">
         <button
@@ -676,7 +662,14 @@ export default function EditorialAudioDock() {
             <span className="block truncate text-xs font-medium">{ui.listenAll}</span>
           )}
         </div>
-        <IconButton label={ui.close} onClick={() => actions.closeDock()}><span aria-hidden="true">×</span></IconButton>
+        <button
+          type="button"
+          aria-label={ui.close}
+          onClick={() => actions.closeDock()}
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-1000 transition-colors hover:border-[#69B8ED] hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+        >
+          <span aria-hidden="true" className="text-sm leading-none">×</span>
+        </button>
       </div>
 
       {showPanel ? (

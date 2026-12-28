@@ -5,7 +5,6 @@ import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage
 import { processDocument } from "@/lib/document-processor";
 import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
-import DiscoveryAnnotation, { readDiscoveryDismissed } from "@/components/DiscoveryAnnotation";
 import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
 import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
 import { EnergyVAD } from "@/lib/local-vad";
@@ -94,10 +93,17 @@ const nextId = () => `m${Date.now().toString(36)}-${++idCounter}`;
 export function SiteRagChat() {
   const [path, setPath] = useState(() => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/$/, "") || "/"));
   const [expanded, setExpanded] = useState(() => readExpanded());
+  const [autoModel, setAutoModel] = useState(true);
+  useEffect(() => {
+    try {
+      setAutoModel(localStorage.getItem("mind-auto-model") !== "0");
+    } catch {
+      /* ignore */
+    }
+  }, []);
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [discovery, setDiscovery] = useState(() => (typeof window === "undefined" ? false : !readDiscoveryDismissed()));
-  const [labelExpanded, setLabelExpanded] = useState(false);
+
 
   const [value, setValue] = useState("");
   const [messages, setMessages] = useState<BubbleMessage[]>([]);
@@ -105,12 +111,11 @@ export function SiteRagChat() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [amplitude, setAmplitude] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [preparingPct, setPreparingPct] = useState<number | null>(null);
   const [humanTranscript, setHumanTranscript] = useState("");
   const [humanFinal, setHumanFinal] = useState(false);
   const [spokenSentence, setSpokenSentence] = useState("");
   const [callActive, setCallActive] = useState(false);
-  const [modelOffer, setModelOffer] = useState(false);
+
 
   const knowledgeRef = useRef<MindEntry[] | null>(null);
   const indexRef = useRef<ReturnType<typeof buildIndex> | null>(null);
@@ -122,9 +127,9 @@ export function SiteRagChat() {
   const abortRef = useRef<AbortController | null>(null);
   const turnRef = useRef(0);
   const modelReadyRef = useRef(false);
-  const consentAskedRef = useRef(false);
   const sttReadyRef = useRef(false);
   const messagesRef = useRef<BubbleMessage[]>([]);
+  const leaveTimerRef = useRef<number | null>(null);
   const pendingRevealRef = useRef<string | null>(typeof window === "undefined" ? null : takePendingReveal());
   const streamElRef = useRef<string>("");
 
@@ -686,33 +691,52 @@ export function SiteRagChat() {
 
   const activate = useCallback(() => {
     setExpanded(true);
-    setDiscovery(false);
     try {
       sessionStorage.setItem("mind-expanded", "true");
     } catch {
       /* ignore */
     }
-    // The model downloads only when the visitor asks for it, never on sight.
-    if (!modelReadyRef.current && !consentAskedRef.current) {
-      consentAskedRef.current = true;
+    // Auto-initialize the local model in the background; never block.
+    if (!modelReadyRef.current && canAutoDownloadModel()) {
       const capabilities = detectDevice();
-      if (capabilities.tier !== "constrained") setModelOffer(true);
+      if (capabilities.tier !== "constrained") enableModel();
     }
     void ensureKnowledge();
   }, [ensureKnowledge]);
 
+  function canAutoDownloadModel(): boolean {
+    try {
+      if (localStorage.getItem("mind-auto-model") === "0") return false;
+    } catch {
+      /* ignore */
+    }
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+    const conn = nav.connection;
+    if (conn?.saveData) return false;
+    const et = conn?.effectiveType;
+    if (et && (et === "slow-2g" || et === "2g")) return false;
+    return true;
+  }
+
   const enableModel = useCallback(() => {
-    setModelOffer(false);
     const capabilities = detectDevice();
     const model = pickModelForDevice(capabilities);
     if (capabilities.tier === "constrained") return;
-    void loadLLM((pct, state) => {
-      setPreparingPct(state === "ready" ? null : pct > 0 ? pct : pct);
+    void loadLLM((_pct, state) => {
       if (state === "ready") modelReadyRef.current = true;
     }, model.id).catch(() => {
-      setPreparingPct(null);
+      /* ignore */
     });
   }, []);
+
+  // Auto-initialize the local AI engine in the background on first mount.
+  useEffect(() => {
+    if (!canAutoDownloadModel()) return;
+    const capabilities = detectDevice();
+    if (capabilities.tier !== "constrained") {
+      enableModel();
+    }
+  }, [enableModel]);
 
   const collapse = useCallback(() => {
     abortRef.current?.abort();
@@ -746,18 +770,34 @@ export function SiteRagChat() {
     <>
       <MindCursor x={cursor.x} y={cursor.y} visible={cursor.visible} underline={underline} />
 
+      {/* Immersive blur overlay when a conversation is open. */}
+      {expanded && (
+        <div
+          aria-hidden="true"
+          onClick={() => { if (!callActiveRef.current) collapse(); }}
+          className="fixed inset-0 z-[50] bg-black/30 backdrop-blur-md transition-opacity duration-200"
+          style={{ opacity: 1 }}
+        />
+      )}
+
       <div
         data-mind-root=""
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col-reverse items-center gap-2 bg-preview-bg/70 py-2 backdrop-blur-lg"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[55] flex flex-col-reverse items-center gap-2 bg-gradient-to-t from-preview-bg/80 to-transparent py-2"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <div className="relative flex flex-col items-center">
           <button
             type="button"
             onClick={() => (expanded ? collapse() : activate())}
-            onPointerEnter={() => setHovered(true)}
+            onPointerEnter={() => {
+              if (leaveTimerRef.current) {
+                window.clearTimeout(leaveTimerRef.current);
+                leaveTimerRef.current = null;
+              }
+              setHovered(true);
+            }}
             onPointerLeave={() => {
-              setHovered(false);
+              leaveTimerRef.current = window.setTimeout(() => setHovered(false), 150);
               setTilt({ x: 0, y: 0 });
             }}
             onPointerMove={(event) => {
@@ -783,39 +823,52 @@ export function SiteRagChat() {
             />
           </button>
 
-          {/* Hover affordance before activation; persistent discreet label after. */}
+          {/* Hover pill before activation: text (left) + voice (right). */}
           {!expanded && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-[#398ED5] transition-opacity duration-200"
-              style={{ opacity: hovered ? 1 : 0 }}
+            <div
+              className="pointer-events-auto absolute left-1/2 bottom-full -translate-x-1/2 mb-2 flex items-center gap-0 rounded-xl border border-white/60 bg-white/70 px-1 py-1 shadow-lg backdrop-blur-md transition-all duration-150 ease-out"
+              style={{
+                opacity: hovered ? 1 : 0,
+                transform: hovered ? "translateY(0)" : "translateY(4px)",
+                pointerEvents: hovered ? "auto" : "none",
+              }}
+              onPointerEnter={() => setHovered(true)}
+              onPointerLeave={() => {
+                leaveTimerRef.current = window.setTimeout(() => setHovered(false), 150);
+              }}
             >
-              {discovery ? "" : "Explore my mind"}
-            </span>
+              <button
+                type="button"
+                onClick={() => activate()}
+                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg text-[#0877D8] transition-colors hover:bg-[#69B8ED]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                aria-label="Text conversation"
+                title="Text"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M2 3h12v8H5l-3 3V3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M5 6h6M5 8h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+              <span aria-hidden="true" className="h-5 w-px bg-[#69B8ED]/40" />
+              <button
+                type="button"
+                onClick={() => {
+                  activate();
+                  startCall();
+                }}
+                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg text-[#0877D8] transition-colors hover:bg-[#69B8ED]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                aria-label="Voice conversation"
+                title="Voice"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M2 8h1.5M4.5 5v6M7 3v10M9.5 5v6M12 7v2M14 8h-0.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
           )}
         </div>
 
         {/* Persistent discreet label after activation, with the full explanation on hover/focus. */}
-        {expanded && (
-          <div className="mt-1 flex flex-col items-center">
-            <button
-              type="button"
-              onPointerEnter={() => setLabelExpanded(true)}
-              onPointerLeave={() => setLabelExpanded(false)}
-              onFocus={() => setLabelExpanded(true)}
-              onBlur={() => setLabelExpanded(false)}
-              onClick={() => setLabelExpanded((current) => !current)}
-              className="pointer-events-auto text-[10px] uppercase tracking-[0.16em] text-[#398ED5]/80 transition-colors hover:text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
-            >
-              Explore my mind
-            </button>
-            {labelExpanded && (
-              <p className="pointer-events-auto mt-1 max-w-[min(320px,calc(100vw-2rem))] text-center text-[11px] leading-relaxed text-[rgb(var(--tc-gray-1000))]">
-                This is Mattia Ciuni&apos;s AI-powered Personal Mind, built with ToMinds. It answers from his published work. It is AI, not Mattia himself.
-              </p>
-            )}
-          </div>
-        )}
 
         {/* Live voice transcript doubles as the composer in voice mode. */}
         {(showComposer || status !== "idle" || callActive || attachments.length > 0) && (
@@ -829,10 +882,6 @@ export function SiteRagChat() {
             spokenSentence={spokenSentence}
             callActive={callActive}
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
-            preparingPct={preparingPct}
-            modelOffer={modelOffer}
-            onEnableModel={enableModel}
-            onDeclineModel={() => setModelOffer(false)}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
             onStartVoice={startVoiceQuestion}
@@ -843,9 +892,21 @@ export function SiteRagChat() {
             onDismissAttachments={() => setAttachments([])}
           />
         )}
+        {expanded && (
+          <button
+            type="button"
+            onClick={() => {
+              const next = !autoModel;
+              setAutoModel(next);
+              try { localStorage.setItem("mind-auto-model", next ? "1" : "0"); } catch { /* ignore */ }
+              if (next && !modelReadyRef.current) enableModel();
+            }}
+            className="pointer-events-auto font-pixel text-[10px] text-[rgb(var(--tc-gray-1000))]/60 transition-colors hover:text-[#398ED5]"
+          >
+            {autoModel ? "AI model: auto" : "AI model: off (click to enable)"}
+          </button>
+        )}
       </div>
-
-      <DiscoveryAnnotation language={"en"} show={discovery && !expanded} onDismiss={() => setDiscovery(false)} />
 
       <MindBubbles
         messages={messages}

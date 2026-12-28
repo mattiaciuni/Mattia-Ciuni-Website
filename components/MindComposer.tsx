@@ -33,11 +33,7 @@ interface MindComposerProps {
   spokenSentence?: string;
   callActive: boolean;
   attachments: ComposerAttachment[];
-  preparingPct?: number | null;
   /** The local model can be enabled: an explicit, reversible offer. */
-  modelOffer?: boolean;
-  onEnableModel?: () => void;
-  onDeclineModel?: () => void;
   onAttach: (files: FileList) => void;
   onRemoveAttachment: (id: string) => void;
   onStartVoice: () => void;
@@ -76,10 +72,6 @@ export default function MindComposer(props: MindComposerProps) {
     spokenSentence,
     callActive,
     attachments,
-    preparingPct,
-    modelOffer,
-    onEnableModel,
-    onDeclineModel,
     onAttach,
     onRemoveAttachment,
     onStartVoice,
@@ -148,8 +140,8 @@ export default function MindComposer(props: MindComposerProps) {
 
       <form
         onSubmit={submit}
-        className="flex w-full items-end gap-1 rounded-[22px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-2 py-1.5 transition-colors duration-200 focus-within:border-[#69B8ED]"
-        style={{ minHeight: 44 }}
+        className="relative flex w-full items-end gap-1 rounded-[22px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-2 py-1.5 transition-colors duration-200 focus-within:border-[#69B8ED]"
+        style={{ minHeight: 48 }}
       >
         {/* Attachment */}
         <button
@@ -179,14 +171,14 @@ export default function MindComposer(props: MindComposerProps) {
         {voiceMode ? (
           <div className="min-w-0 flex-1 px-1 py-[3px]" aria-live="polite">
             {spokenSentence ? (
-              <p className="truncate text-[13px] leading-snug text-[#398ED5]">{spokenSentence}</p>
+              <p className="truncate font-pixel text-[13px] leading-snug text-[#398ED5]">{spokenSentence}</p>
             ) : transcript ? (
-              <p className={`truncate text-[13px] leading-snug ${humanFinal ? "text-[rgb(var(--tc-gray-1200))]" : "text-[rgb(var(--tc-gray-1000))]/70"}`}>
+              <p className={`truncate font-pixel text-[13px] leading-snug ${humanFinal ? "text-[rgb(var(--tc-gray-1200))]" : "text-[rgb(var(--tc-gray-1000))]/70"}`}>
                 {transcript}
                 {!humanFinal && <span className="ml-0.5 text-[#69B8ED]">…</span>}
               </p>
             ) : (
-              <p className="truncate text-[13px] leading-snug text-[rgb(var(--tc-gray-1000))]/60">
+              <p className="truncate font-pixel text-[13px] leading-snug text-[rgb(var(--tc-gray-1000))]/60">
                 {status === "listening" ? "Listening…" : label ? `${label}…` : "Ask Mattia anything…"}
               </p>
             )}
@@ -196,6 +188,11 @@ export default function MindComposer(props: MindComposerProps) {
             <label htmlFor="mind-input" className="sr-only">
               Ask the Living Mind about this page
             </label>
+            {!value && (
+              <span aria-hidden="true" className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 font-pixel text-[13px] text-[rgb(var(--tc-gray-1000))]/45">
+                Ask Mattia anything…
+              </span>
+            )}
             <textarea
               id="mind-input"
               ref={inputRef}
@@ -208,10 +205,10 @@ export default function MindComposer(props: MindComposerProps) {
                   if (canSend) onSubmit();
                 }
               }}
-              placeholder="Ask Mattia anything…"
+              placeholder=""
               autoComplete="off"
               disabled={busy}
-              className="min-w-0 flex-1 resize-none appearance-none border-0 bg-transparent px-1 py-[3px] text-[13px] leading-[1.45] text-[rgb(var(--tc-gray-1200))] shadow-none outline-none placeholder:text-[rgb(var(--tc-gray-1000))]/55 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none"
+              className="min-w-0 flex-1 resize-none appearance-none border-0 bg-transparent px-1 py-[3px] font-pixel text-[13px] leading-[1.45] text-[rgb(var(--tc-gray-1200))] shadow-none outline-none placeholder:text-[rgb(var(--tc-gray-1000))]/55 focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none"
               style={{ outline: "none", boxShadow: "none", border: "none", background: "transparent" }}
             />
           </>
@@ -276,22 +273,10 @@ export default function MindComposer(props: MindComposerProps) {
         )}
       </form>
 
-      {modelOffer && (
-        <div className="flex items-center gap-2 text-[11px] text-[rgb(var(--tc-gray-1000))]/75" aria-live="polite">
-          <span>Answer from local AI? Downloads about 460 MB, once.</span>
-          <button type="button" onClick={onEnableModel} className="underline decoration-dotted underline-offset-2 text-[#398ED5] hover:text-[#0877D8]">
-            Enable
-          </button>
-          <button type="button" onClick={onDeclineModel} className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">
-            Not now
-          </button>
-        </div>
-      )}
-
       {/* Status is a single quiet line, never a dashboard. */}
-      {(label || preparingPct != null) && (
+      {label && (
         <div className="flex items-center gap-2 text-[11px] text-[rgb(var(--tc-gray-1000))]/75" aria-live="polite">
-          <span>{preparingPct != null ? `Preparing ${Math.round(preparingPct)}%` : `${label}…`}</span>
+          <span>{label}…</span>
           {(status === "thinking" || status === "generating" || status === "listening") && (
             <button type="button" onClick={onStop} className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">
               Stop

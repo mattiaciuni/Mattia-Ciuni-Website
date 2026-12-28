@@ -7,6 +7,7 @@ import { socialImages } from "@/lib/social";
 import Script from "next/script";
 import { DeferredNewsletter } from "@/components/DeferredNewsletter";
 import { DeferredAnalytics } from "@/components/DeferredAnalytics";
+import { DeferredSiteRagChat } from "@/components/DeferredSiteRagChat";
 import { UmamiAnalytics } from "@/components/UmamiAnalytics";
 import { ClarityAnalytics } from "@/components/ClarityAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -14,6 +15,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 // import { GenerativeDots } from "@/components/GenerativeDots";
 import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import EditorialAudioDock from "@/components/EditorialAudio";
+import AnnouncementPill from "@/components/AnnouncementPill";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -157,12 +159,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <AnnouncementPill />
         {children}
         <div id="newsletter-slot">
           <DeferredNewsletter />
         </div>
         <SiteFooter />
         <LanguageSuggestion />
+        <DeferredSiteRagChat />
         <EditorialAudioDock />
       </body>
     </html>

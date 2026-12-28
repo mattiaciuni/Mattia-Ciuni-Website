@@ -71,11 +71,11 @@ export default function MindBubbles({
             className={`flex ${isUser ? "justify-end" : "justify-start"} motion-safe:animate-[mind-bubble-in_240ms_ease-out_1]`}
           >
             {isUser ? (
-              <p className="max-w-[86%] rounded-2xl rounded-br-md border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-3 py-1.5 text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]">
+              <p className="max-w-[86%] rounded-2xl rounded-br-md border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-3 py-1.5 font-pixel text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]">
                 {message.text}
               </p>
             ) : (
-              <div className="pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(230,245,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
+              <div className="pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 font-pixel text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(230,245,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
                 <p className="whitespace-pre-wrap">
                   {message.text}
                   {message.streaming && <span className="ml-0.5 inline-block h-[10px] w-[2px] translate-y-[1px] animate-pulse bg-[#398ED5]" aria-hidden="true" />}
@@ -97,7 +97,7 @@ export default function MindBubbles({
                 ) : null}
 
                 {!message.streaming && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-[rgb(var(--tc-gray-1000))]/70">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 font-pixel text-[10px] text-[rgb(var(--tc-gray-1000))]/70">
                     <button type="button" onClick={() => onCopy(message.text)} className="transition-colors hover:text-[#0877D8]">
                       Copy
                     </button>
