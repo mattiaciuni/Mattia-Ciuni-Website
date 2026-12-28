@@ -376,9 +376,6 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
   const progress = isCurrent && duration > 0 ? currentTime / duration : 0;
   const playing = isCurrent && state.playing;
   const resume = resumeTimeFor(slug, state.history);
-  const saved = state.saved.includes(slug);
-  const offline = state.offline.includes(slug);
-  const downloading = state.downloading.includes(slug);
   function startFromResume() {
     void actions.playEpisode(slug, { startAt: resume, fresh: true });
   }
@@ -390,11 +387,9 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
       data-audio-slug={slug}
       className="my-6 border-y border-gray-300 py-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="flex items-center justify-between gap-x-3">
         <p className="text-[11px] uppercase tracking-[0.16em] text-gray-1000">{ui.listen}</p>
-        <p className="text-[11px] text-gray-1000">
-          {formatAudioDurationLong(duration)} · {episode.voiceDisplayName}
-        </p>
+        <p className="text-[11px] tabular-nums text-gray-1000">{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</p>
       </div>
       <div className="mt-2 flex items-center gap-3">
         <button
@@ -419,9 +414,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
             else void actions.playEpisode(slug, { startAt: time });
           }}
         />
-        <span className="shrink-0 text-xs tabular-nums text-gray-1000" aria-live="off">
-          {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
-        </span>
+
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <IconButton label={ui.skipBack} onClick={() => actions.skip(-15)} disabled={!isCurrent}>
@@ -448,23 +441,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
             {ui.resume} · {formatAudioTime(resume)}
           </IconButton>
         ) : null}
-        <IconButton label={saved ? ui.saved : ui.save} onClick={() => actions.toggleSaved(slug)}>
-          {saved ? ui.saved : ui.save}
-        </IconButton>
-        <IconButton label={offline ? ui.downloaded : ui.download} onClick={() => void actions.downloadOffline(slug)} disabled={downloading || !state.cacheSupported}>
-          {downloading ? ui.downloading : offline ? ui.downloaded : ui.download}
-        </IconButton>
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-gray-1000">
-          <input
-            type="checkbox"
-            checked={state.autoScroll}
-            onChange={(event) => actions.setAutoScroll(event.target.checked)}
-            className="h-3.5 w-3.5 accent-[#398ED5]"
-          />
-          {ui.autoScroll}
-        </label>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-gray-1000">{ui.aiNote}</p>
       {isCurrent && state.error ? (
         <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-1100">
           <span>{ui.loadError}</span>
