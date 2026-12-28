@@ -953,10 +953,10 @@ export function SiteRagChat() {
       </div>
       )}
 
-      {expanded && (
       <MindBubbles
         messages={messages}
-        hidden={!textMode || callActive || status === "listening" || status === "transcribing" || status === "speaking"}
+        hidden={false}
+        expanded={expanded}
         onCite={(url, passage) => guideToSource(url, passage)}
         onCopy={(text) => void navigator.clipboard?.writeText(text)}
         onListen={(message) => speak(message.text, message.id)}
@@ -971,8 +971,8 @@ export function SiteRagChat() {
         speakingId={speakingId}
         onStopSpeaking={stopSpeaking}
         onDismiss={(id) => setMessages((current) => current.filter((item) => item.id !== id))}
+        onContinue={!expanded && messages.length > 0 ? () => activate() : undefined}
       />
-      )}
     </>
   );
 }
