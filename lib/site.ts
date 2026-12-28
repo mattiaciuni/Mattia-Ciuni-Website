@@ -24,18 +24,10 @@ const siteDefaults = {
   // Current canonical host: mattiaciuni.com (declared in lib/site-origin.ts).
   url: SITE_ORIGIN,
   description: identity.profileDescriptor,
-  email: "m@knowcomputer.com",
+  email: identity.email,
   locale: "en_US",
   language: "en",
-  social: {
-    linkedin: "https://www.linkedin.com/in/mattiaciuni",
-    github: "https://github.com/0AIDev",
-    x: "https://x.com/mattiaciuni",
-    instagram: "https://www.instagram.com/mciunim",
-    crunchbase: "https://www.crunchbase.com/person/mattia-ciuni",
-    youtube: "https://www.youtube.com/@mattiaciuni",
-    spotify: "https://open.spotify.com/show/7n9YvyiUCS1xX4tp6518JQ",
-  },
+  social: identity.social,
 } as const;
 
 /**

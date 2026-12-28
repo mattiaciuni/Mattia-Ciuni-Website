@@ -6,9 +6,9 @@ import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 
-const pageTitle = "About — Founder & CEO of ToMinds";
+const pageTitle = "About — Founder of ToMinds";
 const description =
-  "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
+  "Mattia Ciuni is the founder of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
 const card = socialImages("/og.png", pageTitle);
 
 export const metadata: Metadata = {
@@ -70,7 +70,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-title" className="mb-16 sm:mb-24">
         <h1 id="about-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
-          Mattia Ciuni is the Founder &amp; CEO of ToMinds.
+          Mattia Ciuni is the founder of ToMinds.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">
           ToMinds is an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.

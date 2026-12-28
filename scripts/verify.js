@@ -105,7 +105,7 @@ check("index: Google Search Console verification", index.includes('name="google-
 const person = ldJson(index).find((j) => j["@type"] === "Person");
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
 const worksForId = person?.worksFor?.["@id"] || person?.worksFor?.url;
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder & CEO of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 7);
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 7);
 check("index: Organization JSON-LD valid", !!organization && organization.name === "ToMinds" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);

@@ -96,9 +96,9 @@ Thanks for taking the time. Most visitors browse; you wrote.
 
 Mattia Ciuni
 
-Founder & CEO of ToMinds
+Founder of ToMinds
 
-m@knowcomputer.com
+minds@mattiaciuni.com
 
 You are receiving this e-mail because you submitted feedback through the personal website of Mattia Ciuni.`;
 
@@ -141,8 +141,8 @@ Thanks for taking the time. Most visitors browse; you wrote.
 
 Mattia Ciuni
 
-Founder & CEO of ToMinds
+Founder of ToMinds
 
-m@knowcomputer.com
+minds@mattiaciuni.com
 
 You are receiving this e-mail because you submitted feedback through the personal website of Mattia Ciuni.`;

@@ -15,25 +15,37 @@
  */
 export const identity = {
   person: "Mattia Ciuni",
-  role: "Founder & CEO of ToMinds",
+  role: "Founder of ToMinds",
+  handle: "@mattia0dev",
+  email: "minds@mattiaciuni.com",
   currentProject: "ToMinds",
   category: "Intelligence Network",
   vision: "Human Intelligence Economy",
   tagline: "Building intelligence. Staying human.",
   status: "in development",
-  homeTitle: "Mattia Ciuni | Founder & CEO of ToMinds",
+  homeTitle: "Mattia Ciuni | Founder of ToMinds",
   profileDescriptor:
-    "Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+    "Founder of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   descriptor:
     "ToMinds is an Intelligence Network in development, exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   thesis:
     "The next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable.",
   intro:
-    "I'm the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.",
+    "I'm the founder of ToMinds, building the next era of human intelligence. I build in public, test what I ship, and care more about working systems than impressive demos.",
+  bio: "I'm the founder of ToMinds, building the next era of human intelligence. I build in public, test what I ship, and care more about working systems than impressive demos.\n\nMy inbox is always open. Reach me at minds@mattiaciuni.com or find me on X, GitHub, LinkedIn, Instagram, YouTube, Spotify and Crunchbase.",
   historicalNote:
-    "I'm the Founder & CEO of ToMinds. You can explore my previous work in the public archive.",
+    "I'm the Founder of ToMinds. You can explore my previous work in the public archive.",
   previousWorkNote:
     "Explore my previous work in the public archive.",
   currentProjectPath: "/work/tominds/",
   archivePath: "/work/archive/",
+  social: {
+    x: "https://x.com/mattia0dev",
+    github: "https://github.com/mattiaciuni",
+    linkedin: "https://www.linkedin.com/in/mattiaciuni",
+    instagram: "https://www.instagram.com/mattia0dev",
+    youtube: "https://www.youtube.com/@mattiaciuni",
+    spotify: "https://open.spotify.com/show/7n9YvyiUCS1xX4tp6518JQ",
+    crunchbase: "https://www.crunchbase.com/person/mattia-ciuni",
+  },
 } as const;

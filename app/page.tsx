@@ -30,7 +30,7 @@ const personJsonLd = {
   "@type": "Person",
   "@id": `${base}/#mattia-ciuni`,
   name: identity.person,
-  alternateName: ["Mattia Ciuni, founder & CEO of ToMinds"],
+  alternateName: ["Mattia Ciuni, founder of ToMinds"],
   jobTitle: identity.role,
   worksFor: { "@id": `${base}/#organization` },
   url: site.url,
@@ -143,14 +143,14 @@ export default function Home() {
           .
         </p>
         <p className="m-0">
-          The work is public: what I ship, what breaks and what I change. Reach me at <CopyEmail /> or on{" "}
+          My inbox is always open. Reach me at <CopyEmail /> or find me on{" "}
           <a
             href={site.social.x}
             rel="me noopener"
             className="article-underline inline-flex items-center gap-1.5"
           >
             <TwitterIcon size={15} className="inline-flex shrink-0" />
-            @mattiaciuni
+            @mattia0dev
           </a>
           ,{" "}
           <a
@@ -177,7 +177,7 @@ export default function Home() {
             className="article-underline inline-flex items-center gap-1.5"
           >
             <InstagramIcon size={15} className="inline-flex shrink-0" />
-            Instagram
+            @mattia0dev
           </a>
           ,{" "}
           <a

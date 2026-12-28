@@ -56,9 +56,9 @@ const personJsonLd = {
 // motori che quel profilo è la stessa persona, non un link qualsiasi.
 const profiles = [
   { label: "LinkedIn", note: "in/mattiaciuni", href: site.social.linkedin, Icon: LinkedinIcon, color: "#0A66C2" },
-  { label: "X", note: "@mattiaciuni", href: site.social.x, Icon: TwitterIcon, color: "#000000" },
-  { label: "GitHub", note: "@0AIDev", href: site.social.github, Icon: GithubIcon, color: "#181717" },
-  { label: "Instagram", note: "@mciunim", href: site.social.instagram, Icon: InstagramIcon, color: "#E1306C" },
+  { label: "X", note: "@mattia0dev", href: site.social.x, Icon: TwitterIcon, color: "#000000" },
+  { label: "GitHub", note: "@mattiaciuni", href: site.social.github, Icon: GithubIcon, color: "#181717" },
+  { label: "Instagram", note: "@mattia0dev", href: site.social.instagram, Icon: InstagramIcon, color: "#E1306C" },
   { label: "YouTube", note: "@mattiaciuni", href: site.social.youtube, Icon: YoutubeIcon, color: "#FF0000" },
   { label: "Spotify", note: "Podcast", href: site.social.spotify, Icon: SpotifyIcon, color: "#1DB954" },
   { label: "Crunchbase", note: "person/mattia-ciuni", href: site.social.crunchbase, Icon: CrunchbaseIcon, color: "#1460FF" },
