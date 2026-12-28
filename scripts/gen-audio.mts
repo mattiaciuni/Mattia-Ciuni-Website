@@ -71,7 +71,7 @@ type JobSentence = { block: number; text: string; speech: string };
 
 const args = process.argv.slice(2);
 const FORCE = args.includes("--force");
-const CHECK = args.includes("--check");
+const CHECK = args.includes("--check") || Boolean(process.env.CI || process.env.CF_PAGES || process.env.GITHUB_ACTIONS);
 const ONLY = args.find((a) => a.startsWith("--only="))?.slice(7);
 const JOBS = Math.max(1, Number(args.find((a) => a.startsWith("--jobs="))?.slice(7) || 6));
 

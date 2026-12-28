@@ -13,7 +13,7 @@
     "dev:pages": "node scripts/dev-pages.mjs",
     "preview": "npm run dev:pages",
     "predev": "node scripts/gen-cards.mjs && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs",
-    "prebuild": "node scripts/gen-cms-copy.mjs && tsx scripts/gen-cms-seed.mts && node scripts/check-heading-sizes.mjs && node scripts/check-brand.mjs && tsx scripts/gen-audio.mts",
+    "prebuild": "node scripts/gen-cms-copy.mjs && tsx scripts/gen-cms-seed.mts && node scripts/check-heading-sizes.mjs && node scripts/check-brand.mjs && tsx scripts/gen-audio.mts --check",
     "audio:generate": "tsx scripts/gen-audio.mts",
     "audio:check": "tsx scripts/gen-audio.mts --check",
     "test:audio": "node scripts/test-audio.mjs",
