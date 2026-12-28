@@ -385,7 +385,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
       aria-label={ui.listen}
       data-editorial-audio-inline=""
       data-audio-slug={slug}
-      className="my-6 border-y border-gray-300 py-4"
+      className="my-6 rounded-full border border-[#69B8ED]/25 bg-white/65 px-4 py-3 shadow-sm backdrop-blur-md dark:bg-black/40"
     >
       <div className="flex items-center justify-between gap-x-3">
         <p className="text-[11px] uppercase tracking-[0.16em] text-gray-1000">{ui.listen}</p>
@@ -423,18 +423,19 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
         <IconButton label={ui.skipForward} onClick={() => actions.skip(15)} disabled={!isCurrent}>
           <span aria-hidden="true">+15s</span>
         </IconButton>
-        <label className="inline-flex items-center gap-1 text-[11px] text-gray-1000">
+        <label className="inline-flex items-center gap-2 text-[11px] text-gray-1000">
           <span className="sr-only">{ui.speed}</span>
-          <select
+          <span className="tabular-nums">{state.speed}x</span>
+          <input
+            type="range"
             aria-label={ui.speed}
+            min={0.5}
+            max={2}
+            step={0.25}
             value={state.speed}
             onChange={(event) => actions.setSpeed(Number(event.target.value))}
-            className="h-8 rounded-md border border-gray-300 bg-transparent px-1.5 text-xs text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
-          >
-            {availableSpeeds().map((speed) => (
-              <option key={speed} value={speed}>{speed}x</option>
-            ))}
-          </select>
+            className="h-1 w-20 cursor-pointer accent-[#398ED5]"
+          />
         </label>
         {resume > 0 && !isCurrent ? (
           <IconButton label={`${ui.resume} ${formatAudioTime(resume)}`} onClick={startFromResume}>
@@ -458,7 +459,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
             clearSelection();
             window.getSelection()?.removeAllRanges();
           }}
-          className="fixed z-[60] inline-flex items-center gap-1.5 rounded-md border border-[#398ED5] bg-[#E6F5FF] px-2.5 py-1.5 text-xs font-medium text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+          className="fixed z-[60] inline-flex items-center gap-1.5 rounded-full border border-[#69B8ED]/25 bg-white/65 px-3 py-1.5 text-xs font-medium text-[#0877D8] shadow-sm backdrop-blur-md transition-colors hover:bg-[#69B8ED]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:bg-black/40 dark:text-[#69B8ED]"
         >
           <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-[#0877D8]" />
           {ui.playFromHere}
