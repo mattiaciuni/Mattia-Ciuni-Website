@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
+
+export const metadata: Metadata = {
+  alternates: { languages: {} },
+};
 
 export default function NotFound() {
   return (

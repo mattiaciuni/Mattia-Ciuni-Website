@@ -67,7 +67,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
   },
   de: {
     accessibility: [
-      "Diese Website strebt WCAG 2.2 Level AA an. Das Ziel ist eine Website, die mit Tastatur, Screenreader, reduzierter Bewegung sowie hellem und dunklem Thema funktioniert.",
+      "Diese Website strebt WCAG 2.2 Level AA an. Nutzbar mit Tastatur, Screenreader, reduzierter Bewegung sowie hellem und dunklem Thema.",
       "Die Oberfläche nutzt semantisches HTML, native Dialoge und Formularelemente, sichtbare Fokus-Zustände und Alternativtexte für Bilder. Dekorative Bilder sind für assistive Technologien ausgeblendet.",
       "Barrierefreiheitsprobleme können an m@knowcomputer.com gemeldet werden. Meldungen werden gelesen und behoben, wenn sie bestätigt sind.",
     ],

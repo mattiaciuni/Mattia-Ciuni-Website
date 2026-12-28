@@ -73,6 +73,19 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
 
   function hrefFor(locale: Locale) {
     const barePath = pathWithoutLocale(pathname);
+    // Solo le sezioni realmente localizzate possono essere puntate nelle altre
+    // lingue: per tutto il resto (404, not-found, flussi di candidatura, pagine
+    // CMS in /p/) la variante localizzata non esiste, quindi si torna alla home.
+    const segments = barePath.split("/").filter(Boolean);
+    const firstSegment = (segments[0] || "").toLowerCase();
+    const localizedSections = new Set(["", "about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "accessibility", "ai-transparency", "careers"]);
+    // /careers/confirmed, /preview, /thank-you sono flussi non localizzati.
+    if (firstSegment === "careers" && ["confirmed", "preview", "thank-you"].includes((segments[1] || "").toLowerCase())) {
+      return withQuery(locale === "en" ? "/" : localizedPath(locale, "/"));
+    }
+    if (!localizedSections.has(firstSegment)) {
+      return withQuery(locale === "en" ? "/" : localizedPath(locale, "/"));
+    }
     // Il default inglese vive sugli URL senza prefisso: puntare a `/en/...`
     // (che è un redirect verso sé stessa) perderebbe la posizione corrente.
     return withQuery(locale === "en" ? barePath : localizedPath(locale, barePath));
