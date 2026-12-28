@@ -7,7 +7,7 @@ import type { Config } from "tailwindcss";
 // solo serve come fallback se le variabili non sono caricate, e dice a Tailwind
 // che il colore e' opaco (gli opacity modifier restano validi perche' il valore
 // della variabile e' un colore intero, non un canale).
-const varColor = (name: string, fallback: string) => `rgb(var(${name}) / <alpha-value>)`;
+const varColor = (name: string, fallback: string) => `rgb(var(${name}, ${fallback}) / <alpha-value>)`;
 
 // Esagono -> canali rgb per i fallback e per le variabili in globals.css.
 const rgbChannels = (hex: string) => {

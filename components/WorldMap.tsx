@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geoEqualEarth, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
-import type { Topology, GeometryCollection } from "topojson-specification";
-import type { FeatureCollection, Geometry } from "geojson";
 import geoIds from "./geo-ids.json";
 
 /**
@@ -25,6 +23,12 @@ import geoIds from "./geo-ids.json";
  */
 
 type GeoRow = Record<string, unknown>;
+
+// Types come from the installed topojson-client and d3-geo declarations, so
+// this file names no undeclared package even for type-only imports.
+type CountriesTopology = Parameters<typeof feature>[0];
+type CountriesGeometryCollection = Extract<Parameters<typeof feature>[1], { type: "GeometryCollection" }>;
+type CountriesFeatureCollection = Extract<ReturnType<typeof feature>, { type: "FeatureCollection" }>;
 
 type Props = { rows: GeoRow[] };
 
@@ -58,7 +62,7 @@ function countryName(code: string): string {
 }
 
 export function WorldMap({ rows }: Props) {
-  const [borders, setBorders] = useState<FeatureCollection<Geometry, { name?: string }> | null>(null);
+  const [borders, setBorders] = useState<CountriesFeatureCollection | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(720);
 
@@ -81,9 +85,10 @@ export function WorldMap({ rows }: Props) {
     let cancelled = false;
     fetch("/admin/geo/countries-110m.json", { cache: "force-cache" })
       .then((response) => (response.ok ? response.json() : null))
-      .then((topology: Topology | null) => {
-        if (cancelled || !topology) return;
-        const collection = feature(topology, (topology.objects as Record<string, GeometryCollection>).countries) as unknown as FeatureCollection<Geometry, { name?: string }>;
+      .then((data: unknown) => {
+        if (cancelled || !data) return;
+        const topology = data as CountriesTopology;
+        const collection = feature(topology, topology.objects.countries as CountriesGeometryCollection);
         setBorders(collection);
       })
       .catch(() => undefined);
@@ -117,13 +122,13 @@ export function WorldMap({ rows }: Props) {
             {borders.features.map((countryFeature, index) => {
               // L'id TopoJSON è l'ISO numerico (stringa o numero): lo si porta a
               // alpha-2 con la tabella generata, e quello decide il riempimento.
-              const rawId = (countryFeature as unknown as { id?: string | number }).id;
-              const numeric = String(rawId ?? "").padStart(3, "0");
+              const numeric = String(countryFeature.id ?? "").padStart(3, "0");
               const alpha2 = (geoIds as Record<string, string>)[numeric] || "";
               const row = alpha2 ? countries.get(alpha2) : undefined;
               const visitors = row?.visitors || 0;
               const intensity = visitors ? 0.18 + (visitors / maxVisitors) * 0.82 : 0;
-              const name = (countryFeature as { properties?: { name?: string } }).properties?.name || alpha2;
+              const propertiesName = countryFeature.properties?.name;
+              const name = typeof propertiesName === "string" ? propertiesName : alpha2;
               return (
                 <path
                   key={`${numeric}-${index}`}

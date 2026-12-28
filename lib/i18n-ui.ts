@@ -60,5 +60,5 @@ const baseUiCopy: Record<Locale, UiCopy> = {
 };
 
 export const uiCopy = Object.fromEntries(
-  (Object.keys(baseUiCopy) as Locale[]).map((locale) => [locale, { ...baseUiCopy[locale], ...(cmsUiOverrides[locale] || {}) }]),
+  (Object.keys(baseUiCopy) as Locale[]).map((locale) => [locale, { ...baseUiCopy[locale], ...cmsUiOverrides[locale] }]),
 ) as Record<Locale, UiCopy>;

@@ -143,6 +143,17 @@ export function AdminWorkspace(props: Props) {
     setTab("content");
   }
 
+  const editorProps = {
+    loading: props.loading,
+    focus,
+    onFocusHandled: () => setFocus(null),
+    onSave: props.onSaveContent,
+    onPublish: props.onPublishContent,
+    onRestore: props.onRestoreContent,
+    pendingSince: props.pendingSince,
+    onDeployLive: props.onDeployLive,
+  };
+
   const config = props.config;
   const offline = config ? [!config.github, !config.deploy_hook, !config.supabase, config.tables === false, !config.storage].filter(Boolean).length : 0;
 
@@ -235,36 +246,18 @@ export function AdminWorkspace(props: Props) {
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[1160px] px-4 py-5 sm:px-6 sm:py-6">
               {props.error ? <div className="mb-5"><Notice tone="bad">{props.error}</Notice></div> : null}
+              {error ? <div className="mb-5"><Notice tone="bad">{error}</Notice></div> : null}
 
               {tab === "overview" ? <Overview analytics={props.analytics} records={props.records} jobs={props.jobs} applicants={props.applicants} items={props.content} /> : null}
-              {tab === "content" ? (
-                <AdminContentEditor
-                  items={props.content}
-                  loading={props.loading}
-                  focus={focus}
-                  onFocusHandled={() => setFocus(null)}
-                  onSave={props.onSaveContent}
-                  onPublish={props.onPublishContent}
-                  onRestore={props.onRestoreContent}
-                  pendingSince={props.pendingSince}
-                  onDeployLive={props.onDeployLive}
-                />
-              ) : null}
+              {tab === "content" ? <AdminContentEditor items={props.content} {...editorProps} /> : null}
               {tab === "site" ? (
                 <AdminContentEditor
                   items={props.content.filter((item) => item.kind === "site_copy" || item.kind === "settings" || item.kind === "taxonomy")}
-                  loading={props.loading}
-                  focus={focus}
-                  onFocusHandled={() => setFocus(null)}
-                  onSave={props.onSaveContent}
-                  onPublish={props.onPublishContent}
-                  onRestore={props.onRestoreContent}
-                  pendingSince={props.pendingSince}
-                  onDeployLive={props.onDeployLive}
+                  {...editorProps}
                 />
               ) : null}
               {tab === "media" ? <AdminMediaLibrary onError={reportError} /> : null}
-              {tab === "seo" ? <AdminSeoView items={props.content} loading={props.loading} onEdit={openInEditor} onSave={props.onSaveContent} /> : null}
+              {tab === "seo" ? <AdminSeoView items={props.content} onEdit={openInEditor} /> : null}
               {tab === "careers" ? <JobsView jobs={props.jobs} loading={props.loading} onSaveJobs={props.onSaveJobs} pendingSince={props.pendingSince} /> : null}
               {tab === "inbox" ? (
                 <div className="space-y-6">
@@ -273,7 +266,7 @@ export function AdminWorkspace(props: Props) {
                 </div>
               ) : null}
               {tab === "analytics" ? <AnalyticsView analytics={props.analytics} /> : null}
-              {tab === "settings" ? <SettingsView onCreateNda={props.onCreateNda} config={props.config} onPublishContent={props.onPublishContent} publishing={props.loading} onRebuildSite={props.onRebuildSite ?? (async () => {})} rebuilding={props.loading} pendingSince={props.pendingSince} /> : null}
+              {tab === "settings" ? <SettingsView onCreateNda={props.onCreateNda} config={props.config} onRebuildSite={props.onRebuildSite ?? (async () => {})} rebuilding={props.loading} pendingSince={props.pendingSince} /> : null}
             </div>
           </div>
         </section>

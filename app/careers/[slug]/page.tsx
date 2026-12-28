@@ -3,7 +3,7 @@ import { ClockIcon, GlobeIcon, WalletIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
-import { getJob, publicJobs } from "@/lib/careers/jobs-public";
+import { getJob, jobMetaDescription, jobOgImage, publicJobs } from "@/lib/careers/jobs-public";
 import { careerMeta, inlineCareerText } from "@/lib/careers/format";
 import { site } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
@@ -14,7 +14,6 @@ import { slugify } from "@/lib/slug";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 import { jobDescriptionHtml } from "@/lib/careers/feed";
-import { jobMetaDescription, jobOgImage } from "@/lib/careers/jobs-public";
 
 export const dynamicParams = false;
 

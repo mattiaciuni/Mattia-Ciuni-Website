@@ -8,7 +8,6 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { cmsPage, cmsPageStaticParams, pageLocales } from "@/lib/cms-pages";
 import { site } from "@/lib/site";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
 import { slugify } from "@/lib/slug";
 
 /**
@@ -86,8 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-function renderBlock(block: Block, index: number) {
-  const key = `${block.type}-${index}`;
+function renderBlock(block: Block) {
   if (block.type === "h2") {
     return (
       <h2 id={slugify(String(block.text))} className="mb-4 mt-12 flex scroll-mt-20 items-center gap-3 font-serif text-2xl font-medium leading-tight text-gray-1200">

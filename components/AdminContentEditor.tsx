@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { AdminContentItem, CmsKind, CmsStatus } from "@/lib/cms-types";
+import type { AdminContentItem, CmsKind } from "@/lib/cms-types";
 import { CMS_KINDS } from "@/lib/cms-types";
 import { Button, Card, Field, Notice, Pill, SectionHeader, TextArea, TextInput, Select } from "@/components/admin/ui";
 import { DeployStatusLine } from "@/components/AdminDeployStatus";

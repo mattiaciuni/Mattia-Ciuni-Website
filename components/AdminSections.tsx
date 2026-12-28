@@ -290,16 +290,12 @@ export function JobsView({ jobs: initialJobs, loading, onSaveJobs, pendingSince 
 export function SettingsView({
   onCreateNda,
   config,
-  onPublishContent,
-  publishing,
   onRebuildSite,
   rebuilding,
   pendingSince,
 }: {
   onCreateNda: (fullName: string, email: string) => Promise<string | null>;
   config: ConfigStatus | null;
-  onPublishContent: (id: string) => Promise<boolean>;
-  publishing: boolean;
   onRebuildSite: () => Promise<void>;
   rebuilding: boolean;
   pendingSince?: string | null;

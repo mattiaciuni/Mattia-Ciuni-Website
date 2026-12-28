@@ -33,7 +33,7 @@ function pushCommand(this: unknown) {
 function loadAnalytics() {
   if (document.querySelector(`script[data-ga="${MEASUREMENT_ID}"]`)) return;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = pushCommand as unknown as Gtag;
+  window.gtag = pushCommand as Gtag;
   window.gtag("consent", "default", { ad_storage: "denied", analytics_storage: "granted", ad_user_data: "denied", ad_personalization: "denied" });
   const script = document.createElement("script");
   script.async = true;

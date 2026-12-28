@@ -20,13 +20,9 @@ const LOCALES = ["en", "it", "fr", "es", "de"] as const;
 export function AdminSeoView({
   items,
   onEdit,
-  onSave,
-  loading,
 }: {
   items: AdminContentItem[];
   onEdit: (item: AdminContentItem) => void;
-  onSave: (item: AdminContentItem) => Promise<AdminContentItem | null>;
-  loading: boolean;
 }) {
   const redirects = useMemo(() => items.filter((item) => item.kind === "redirect"), [items]);
   const pages = useMemo(() => items.filter((item) => item.kind === "page"), [items]);

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { LOCALES, isLocale, type Locale } from "@/lib/i18n";
+import { LOCALES, copy, isLocale, type Locale } from "@/lib/i18n";
 import { LocalizedSection } from "@/components/LocalizedSection";
-import { copy } from "@/lib/i18n";
 import { languageAlternates } from "@/lib/seo";
 
 export function generateStaticParams() { return LOCALES.map((locale) => ({ locale })); }

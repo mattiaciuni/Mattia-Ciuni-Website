@@ -31,6 +31,15 @@ function esc(s: string) {
     .replace(/'/g, "&apos;");
 }
 
+function xmlDocument(root: "urlset" | "sitemapindex", body: string): string {
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<${root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `${body}\n` +
+    `</${root}>\n`
+  );
+}
+
 export function urlsetXml(urls: SitemapUrl[]): string {
   const body = urls
     .map(
@@ -43,12 +52,7 @@ export function urlsetXml(urls: SitemapUrl[]): string {
         `  </url>`,
     )
     .join("\n");
-  return (
-    `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    `${body}\n` +
-    `</urlset>\n`
-  );
+  return xmlDocument("urlset", body);
 }
 
 export function sitemapIndexXml(children: Array<{ loc: string; lastmod: string }>): string {
@@ -61,10 +65,5 @@ export function sitemapIndexXml(children: Array<{ loc: string; lastmod: string }
         `  </sitemap>`,
     )
     .join("\n");
-  return (
-    `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    `${body}\n` +
-    `</sitemapindex>\n`
-  );
+  return xmlDocument("sitemapindex", body);
 }

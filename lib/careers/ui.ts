@@ -49,5 +49,5 @@ const baseCareersUi: Record<Locale, CareersUi> = {
 };
 
 export const careersUi = Object.fromEntries(
-  (Object.keys(baseCareersUi) as Locale[]).map((locale) => [locale, { ...baseCareersUi[locale], ...(cmsCareersUiOverrides[locale] || {}) }]),
+  (Object.keys(baseCareersUi) as Locale[]).map((locale) => [locale, { ...baseCareersUi[locale], ...cmsCareersUiOverrides[locale] }]),
 ) as Record<Locale, CareersUi>;

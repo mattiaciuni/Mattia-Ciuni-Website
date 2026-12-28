@@ -60,16 +60,6 @@ type ApplicantRecord = {
 
 type AdminJobsResponse = { jobs?: AdminJob[]; content?: AdminContentItem[] };
 
-function metric(value: unknown, suffix = "") {
-  if (value === null || value === undefined || value === "") return "—";
-  const number = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(number) ? `${number}${suffix}` : String(value);
-}
-
-function dateLabel(value: unknown) {
-  return typeof value === "string" ? value.slice(0, 10) : "—";
-}
-
 const IDENTITIES: Record<AdminRole, AdminIdentity> = {
   ceo: { name: "Mattia Ciuni", role: "Chief Executive Officer", title: "CEO" },
 };
@@ -469,7 +459,7 @@ export default function FeedbackAdminPage() {
                 <input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Admin email" autoComplete="username" className="w-full rounded-md border border-admin-line bg-admin-panel px-3 py-2 font-sans text-[13px] text-admin-ink outline-none transition-colors placeholder:text-admin-faint hover:border-[#dbdbd8] focus:border-[#c9c9c6]" required />
                 <label htmlFor="admin-code" className="sr-only">Authenticator code</label>
                 <div className="relative">
-                  <input id="admin-code" aria-label="Authenticator code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} autoComplete="one-time-code" style={{ letterSpacing: "0px", fontFamily: "var(--font-inter), Inter, sans-serif" }} className="admin-code-input w-full rounded-md border border-admin-line bg-admin-panel px-3 py-2 text-left font-sans text-[14px] font-medium tabular-nums tracking-normal text-admin-ink outline-none transition-colors hover:border-[#dbdbd8] focus:border-[#c9c9c6]" required autoFocus />
+                  <input id="admin-code" aria-label="Authenticator code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} autoComplete="one-time-code" style={{ letterSpacing: "0px", fontFamily: "var(--font-inter), Inter, sans-serif" }} className="admin-code-input w-full rounded-md border border-admin-line bg-admin-panel px-3 py-2 text-left font-sans text-[14px] font-medium tabular-nums tracking-normal text-admin-ink outline-none transition-colors hover:border-[#dbdbd8] focus:border-[#c9c9c6]" required />
                   {!code ? <span aria-hidden="true" style={{ letterSpacing: "0px", fontFamily: "var(--font-inter), Inter, sans-serif" }} className="pointer-events-none absolute inset-0 flex items-center px-3 font-sans text-[13px] text-admin-faint">Authenticator code</span> : null}
                 </div>
                 <button type="submit" disabled={loading || code.length !== 6 || !email} className="inline-flex h-9 w-full items-center justify-center rounded-md bg-admin-ink text-[13px] font-medium text-white transition-colors hover:bg-[#3d4048] disabled:pointer-events-none disabled:opacity-40">{loading ? "Checking" : "Continue"}</button>

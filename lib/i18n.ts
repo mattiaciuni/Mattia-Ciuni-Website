@@ -69,7 +69,7 @@ const baseCopy = {
 } as const;
 
 export const copy = Object.fromEntries(
-  LOCALES.map((locale) => [locale, { ...baseCopy[locale], ...(cmsCopyOverrides[locale] || {}) }]),
+  LOCALES.map((locale) => [locale, { ...baseCopy[locale], ...cmsCopyOverrides[locale] }]),
 ) as typeof baseCopy;
 
 export type Copy = (typeof copy)[Locale];
