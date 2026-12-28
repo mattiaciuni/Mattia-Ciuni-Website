@@ -311,7 +311,7 @@ export function FeedbackModalButton({
                 />
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <p role="status" aria-live="polite" className="min-h-5 max-w-[240px] text-xs leading-relaxed text-gray-1000">
-                    {state === "error" ? error : "{text.reviewed}"}
+                    {state === "error" ? error : text.reviewed}
                   </p>
                   <button
                     type="submit"
