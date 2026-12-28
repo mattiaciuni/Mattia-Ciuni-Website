@@ -970,7 +970,15 @@ export function SiteRagChat() {
         }}
         speakingId={speakingId}
         onStopSpeaking={stopSpeaking}
-        onDismiss={(id) => setMessages((current) => current.filter((item) => item.id !== id))}
+        onDismiss={(id) => setMessages((current) => {
+          const next = current.filter((item) => item.id !== id);
+          persist(next);
+          return next;
+        })}
+        onClearAll={() => {
+          setMessages([]);
+          persist([]);
+        }}
         onContinue={!expanded && messages.length > 0 ? () => activate() : undefined}
       />
     </>

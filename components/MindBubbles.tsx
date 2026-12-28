@@ -28,6 +28,7 @@ interface MindBubblesProps {
   speakingId: string | null;
   onStopSpeaking: () => void;
   onDismiss: (id: string) => void;
+  onClearAll?: () => void;
   hidden: boolean;
   expanded?: boolean;
   onContinue?: () => void;
@@ -46,6 +47,7 @@ export default function MindBubbles({
   speakingId,
   onStopSpeaking,
   onDismiss,
+  onClearAll,
   hidden,
   expanded = false,
   onContinue,
@@ -75,11 +77,23 @@ export default function MindBubbles({
       onScroll={onScroll}
       data-mind-bubbles=""
       className={expanded
-        ? "pointer-events-auto fixed bottom-[max(120px,env(safe-area-inset-bottom))] left-1/2 z-[55] flex -translate-x-1/2 flex-col gap-2 overflow-y-auto overscroll-contain max-h-[min(50vh,420px)] w-[min(560px,calc(100vw-2rem))]"
+        ? "pointer-events-auto fixed bottom-[max(160px,env(safe-area-inset-bottom))] left-1/2 z-[55] flex -translate-x-1/2 flex-col gap-3 overflow-y-auto overscroll-contain max-h-[min(45vh,380px)] w-[min(560px,calc(100vw-2rem))]"
         : "pointer-events-none fixed bottom-[max(20px,env(safe-area-inset-bottom))] right-[max(20px,env(safe-area-inset-right))] z-30 flex max-h-[min(46vh,460px)] w-[min(360px,calc(100vw-1.5rem))] flex-col gap-2 overflow-y-auto overscroll-contain pr-0.5"}
       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       aria-live="polite"
     >
+      {onClearAll && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onClearAll}
+            aria-label="Clear conversation"
+            className="pointer-events-auto flex h-5 w-5 items-center justify-center rounded-full border border-[#69B8ED]/30 bg-white/80 text-[11px] text-[#0877D8] opacity-40 shadow-sm backdrop-blur-md transition-opacity hover:opacity-100 hover:text-[#398ED5] dark:bg-black/60 dark:text-[#69B8ED]"
+          >
+            ×
+          </button>
+        </div>
+      )}
       {!expanded && onContinue && (
         <div className="flex justify-end">
           <button
@@ -99,29 +113,13 @@ export default function MindBubbles({
             className={`flex ${isUser ? "justify-end" : "justify-start"} motion-safe:animate-[mind-bubble-in_240ms_ease-out_1]`}
           >
             {isUser ? (
-              <div className="group relative max-w-[86%]">
+              <div className="max-w-[86%]">
                 <p className="rounded-2xl rounded-br-md border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-3 py-1.5 font-pixel text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]">
                   {message.text}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onDismiss(message.id)}
-                  aria-label="Dismiss this message"
-                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] text-[11px] text-[rgb(var(--tc-gray-1000))] opacity-0 transition-opacity group-hover:opacity-100 hover:text-[#0877D8]"
-                >
-                  ×
-                </button>
               </div>
             ) : (
               <div className="group relative pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 font-pixel text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(230,245,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
-                <button
-                  type="button"
-                  onClick={() => onDismiss(message.id)}
-                  aria-label="Dismiss this answer"
-                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-[rgba(105,184,237,0.4)] bg-[rgba(230,245,255,0.98)] text-[11px] text-[#0877D8] opacity-0 transition-opacity group-hover:opacity-100 hover:text-[#398ED5]"
-                >
-                  ×
-                </button>
                 <p className="whitespace-pre-wrap">
                   {message.text}
                   {message.streaming && <span className="ml-0.5 inline-block h-[10px] w-[2px] translate-y-[1px] animate-pulse bg-[#398ED5]" aria-hidden="true" />}
