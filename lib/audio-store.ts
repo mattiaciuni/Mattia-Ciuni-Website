@@ -83,6 +83,7 @@ let pendingSeek: number | null = null;
 let lastHistorySave = 0;
 let sleepSecondKey = -1;
 let objectUrl: string | null = null;
+const offlineObjectUrls = new Map<string, string>();
 let usingFallback = false;
 let fallbackTimer: number | null = null;
 let fallback = { active: false, slug: "", index: 0, startedAt: 0, baseTime: 0 };
@@ -345,18 +346,13 @@ async function startAudioForSlug(ep: AudioEpisode): Promise<boolean> {
     }
     let src = ep.src;
     // Explicit offline downloads live in Cache API; playing them uses a blob URL.
-    if (typeof caches !== "undefined" && state.offline.includes(ep.slug)) {
-      try {
-        const cache = await caches.open(OFFLINE_CACHE);
-        const cached = await cache.match(new URL(ep.src, window.location.origin).href);
-        if (cached) {
-          const blob = await cached.blob();
-          objectUrl = URL.createObjectURL(blob);
-          src = objectUrl;
-        }
-      } catch {
-        /* fall back to network streaming */
-      }
+    // Resolve synchronously from the in-memory map so audio.play() keeps the user
+    // gesture (Cache API reads are async and would drop it on Safari/iOS).
+    const cachedObjectUrl = offlineObjectUrls.get(ep.slug);
+    if (cachedObjectUrl) src = cachedObjectUrl;
+    else if (typeof caches !== "undefined" && state.offline.includes(ep.slug)) {
+      // Fall back to network streaming now; resolve the blob URL in the background.
+      void resolveOfflineObjectUrl(ep.slug);
     }
     audio.dataset.slug = ep.slug;
     audio.src = src;
@@ -621,6 +617,25 @@ async function refreshStorage() {
   }
 }
 
+async function resolveOfflineObjectUrl(slug: string) {
+  const ep = getAudioEpisode(slug);
+  if (!ep || typeof caches === "undefined") return;
+  if (offlineObjectUrls.has(slug)) return;
+  try {
+    const cache = await caches.open(OFFLINE_CACHE);
+    const cached = await cache.match(new URL(ep.src, window.location.origin).href);
+    if (cached) {
+      const blob = await cached.blob();
+      if (blob.size >= 4096) {
+        const url = URL.createObjectURL(blob);
+        offlineObjectUrls.set(slug, url);
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 async function downloadOffline(slug: string) {
   ensureClient();
   const ep = getAudioEpisode(slug);
@@ -636,6 +651,7 @@ async function downloadOffline(slug: string) {
     await cache.put(new URL(ep.src, window.location.origin).href, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
     const offline = [...new Set([...state.offline, slug])];
     emit({ offline, downloading: state.downloading.filter((item) => item !== slug) });
+    void resolveOfflineObjectUrl(slug);
     void refreshStorage();
   } catch {
     emit({ downloading: state.downloading.filter((item) => item !== slug), error: "load" });
@@ -651,6 +667,11 @@ async function removeOffline(slug: string) {
     await cache.delete(new URL(ep.src, window.location.origin).href);
   } catch {
     /* ignore */
+  }
+  const url = offlineObjectUrls.get(slug);
+  if (url) {
+    URL.revokeObjectURL(url);
+    offlineObjectUrls.delete(slug);
   }
   emit({ offline: state.offline.filter((item) => item !== slug) });
   void refreshStorage();
@@ -676,6 +697,7 @@ async function detectOffline() {
     const urls = new Set(keys.map((request) => new URL(request.url).pathname));
     const offline = audioEpisodes.filter((episode) => urls.has(episode.src)).map((episode) => episode.slug);
     if (offline.length !== state.offline.length || offline.some((slug) => !state.offline.includes(slug))) emit({ offline });
+    offline.forEach((slug) => void resolveOfflineObjectUrl(slug));
     void refreshStorage();
   } catch {
     /* ignore */
@@ -841,6 +863,12 @@ function ensureClient() {
 
   window.addEventListener("online", () => emit({ offlineSupported: true }));
   window.addEventListener("offline", () => emit({ offlineSupported: false }));
+  window.addEventListener("pagehide", () => {
+    if (state.currentSlug) {
+      savePosition(state.currentSlug, true);
+      saveQueueState();
+    }
+  });
   void detectOffline();
   void refreshStorage();
 }
