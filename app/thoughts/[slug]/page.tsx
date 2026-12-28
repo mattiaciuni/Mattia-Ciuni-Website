@@ -313,7 +313,7 @@ export default async function BlogPost({
             <span className="text-gray-1000">{ui.next}</span>
             <span className="flex min-w-0 items-center gap-2 text-right font-serif font-[450]">
               {next.title}
-              <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+              <ChevronRight className="h-4 w-4 shrink-0" />
             </span>
           </Link>
         ) : (

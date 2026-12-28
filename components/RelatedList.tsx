@@ -35,7 +35,7 @@ export function RelatedList({
               <span className="font-serif font-[450]">{item.title}</span>
               <span className="flex items-center gap-2 whitespace-nowrap text-gray-1000">
                 {item.meta}
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ChevronRight className="h-4 w-4" />
               </span>
             </Link>
           </li>

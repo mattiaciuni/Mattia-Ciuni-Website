@@ -60,7 +60,7 @@ export function ArchivePage({ locale }: { locale: Locale }) {
         {copy.links.map((link) => (
           <Link key={link.href} href={hrefFor(locale, link.href)} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
             <span className="font-serif text-lg">{link.label}</span>
-            <ChevronRight className="h-4 w-4 self-center text-gray-1000 transition-transform group-hover:translate-x-1" />
+            <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
           </Link>
         ))}
       </nav>

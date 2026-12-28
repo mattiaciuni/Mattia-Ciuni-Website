@@ -105,14 +105,14 @@ export function NotesCarousel({ notes }: { notes: Pick<Note, "slug" | "title" | 
                   height={265}
                   loading="lazy"
                   sizes="(max-width: 640px) 228px, 252px"
-                  className="aspect-[1.9] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+                  className="aspect-[1.9] h-auto w-full object-cover"
                 />
               </div>
               <div className="mt-2 flex items-start justify-between gap-2">
                 <span className="font-serif text-base font-medium leading-snug transition-colors group-hover:text-gray-1000">
                   {note.title}
                 </span>
-                <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-1000 transition-transform group-hover:translate-x-1" />
+                <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-1000" />
               </div>
               <time dateTime={note.date} className="mt-1 block text-xs text-gray-1000">
                 {note.date}
