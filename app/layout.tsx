@@ -17,6 +17,7 @@ import { LanguageSuggestion } from "@/components/LanguageSuggestion";
 import EditorialAudioDock from "@/components/EditorialAudio";
 import MindOfflineShell from "@/components/MindOfflineShell";
 import AnnouncementPill from "@/components/AnnouncementPill";
+import GlobalTooltip from "@/components/GlobalTooltip";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -172,6 +173,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <AnnouncementPill />
+        <GlobalTooltip />
         {children}
         <div id="newsletter-slot">
           <DeferredNewsletter />
