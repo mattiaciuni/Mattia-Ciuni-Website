@@ -786,6 +786,24 @@ export function SiteRagChat() {
     return () => window.removeEventListener("keydown", onKey);
   }, [collapse, expanded]);
 
+  // Expose activation to the announcement pill (the single entry point at
+  // first paint). The pill lives outside this component, so it reaches us
+  // through a window handle plus a fallback custom event.
+  useEffect(() => {
+    const w = window as unknown as { __mindActivate?: () => void };
+    w.__mindActivate = () => {
+      if (!expanded) activate();
+    };
+    const onOpen = () => {
+      if (!expanded) activate();
+    };
+    window.addEventListener("mind:open", onOpen);
+    return () => {
+      delete w.__mindActivate;
+      window.removeEventListener("mind:open", onOpen);
+    };
+  }, [activate, expanded]);
+
   if (path.startsWith("/admin")) return null;
 
   const showComposer = expanded && !cursor.visible;
@@ -804,6 +822,7 @@ export function SiteRagChat() {
         />
       )}
 
+      {expanded && (
       <div
         data-mind-root=""
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[55] flex flex-col-reverse items-center gap-2 bg-gradient-to-t from-preview-bg/80 to-transparent py-2"
@@ -932,7 +951,9 @@ export function SiteRagChat() {
           </button>
         )}
       </div>
+      )}
 
+      {expanded && (
       <MindBubbles
         messages={messages}
         hidden={!textMode || callActive || status === "listening" || status === "transcribing" || status === "speaking"}
@@ -951,6 +972,7 @@ export function SiteRagChat() {
         onStopSpeaking={stopSpeaking}
         onDismiss={(id) => setMessages((current) => current.filter((item) => item.id !== id))}
       />
+      )}
     </>
   );
 }
