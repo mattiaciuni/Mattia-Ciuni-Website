@@ -109,6 +109,18 @@ check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" 
 check("index: Organization JSON-LD valid", !!organization && organization.name === "ToMinds" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);
+// Ogni articolo pubblicato ha la sua edizione audio: il JSON-LD del BlogPosting
+// deve dichiarare un AudioObject con contentUrl, durata ISO 8601 e formato
+// audio/mpeg.
+check(
+  "post: BlogPosting declares an AudioObject for its spoken edition",
+  !!art?.audio && art.audio["@type"] === "AudioObject" &&
+    typeof art.audio.contentUrl === "string" && art.audio.contentUrl.includes("/audio/") &&
+    typeof art.audio.duration === "string" && /^PT/.test(art.audio.duration) &&
+    art.audio.encodingFormat === "audio/mpeg",
+);
+check("post: the spoken edition audio file exists in the export", fs.existsSync(path.join(out, "audio", "money-layer-for-ai-agents", "8ddb482b14.mp3")));
+
 const crumb = ldJson(post).find((j) => j["@type"] === "BreadcrumbList");
 check("post: BreadcrumbList valid", !!crumb && crumb.itemListElement.length === 3);
 check("post: breadcrumb visible", post.includes('aria-label="Breadcrumb"') && post.includes(">Home<") && post.includes(">Thoughts<") && post.includes('aria-current="page"'));
@@ -137,6 +149,25 @@ const publishedSlugs = (file) => {
 // post nuovo non deve far fallire un controllo per il motivo sbagliato, e un
 // controllo che conta i post deve accorgersi se registro e build divergono.
 const postCount = publishedSlugs("lib/posts.ts").length;
+
+// Gli asset audio e i feed podcast sono generati dallo stesso manifest: il
+// numero di directory audio deve coincidere con il numero di articoli pubblicati.
+check("audio: every published article has a spoken edition file", fs.readdirSync(path.join(out, "audio")).length === postCount);
+check("podcast: main feed exists", fs.existsSync(path.join(out, "podcast.xml")));
+check("podcast: language feeds exist", ["en", "it", "fr", "es", "de"].every((l) => fs.existsSync(path.join(out, "podcast", `${l}.xml`))));
+const podcastXml = read("podcast.xml");
+check(
+  "podcast: one item per published article",
+  (podcastXml.match(/<item>/g) || []).length === postCount,
+);
+check(
+  "podcast: items carry enclosure, duration and stable guid",
+  podcastXml.includes("<enclosure ") && podcastXml.includes("<itunes:duration>") && podcastXml.includes("<guid isPermaLink=\"false\">") && podcastXml.includes("urn:tominds:editorial-audio:"),
+);
+check(
+  "podcast: AI-generated narration is disclosed",
+  podcastXml.includes("AI-generated narration") || podcastXml.includes("AI generated"),
+);
 
 // Ogni pezzo ha un minimo di parole, e il minimo è un contratto: un articolo
 // che sta sotto è un annuncio, non un pezzo, e la differenza si vede nel
@@ -488,7 +519,7 @@ check(
   "admin: the public chat is not rendered on the private dashboard",
   /if\s*\(path\.startsWith\("\/admin"\)\)\s*return null;/.test(siteChat)
 );
-check("chat: Ask Mattia Ciuni AI is disabled site-wide", !/^\s*import .*DeferredSiteRagChat/m.test(layoutSource) && !/^\s*<DeferredSiteRagChat\s*\/>/m.test(layoutSource) && !/^\s*<SiteRagChat\s*\/>/m.test(layoutSource));
+check("chat: Ask Mattia Ciuni AI is mounted site-wide", /^\s*import .*DeferredSiteRagChat/m.test(layoutSource) && /^\s*<DeferredSiteRagChat\s*\/>/m.test(layoutSource));
 // Sotto `/admin/` non si serve nessuna card, cache o non cache: la Function
 // risponde 404 prima di guardare gli asset, e `_routes.json` deve instradare
 // tutto il ramo privato verso di lei (`/admin/feedback.md` non era instradato,
