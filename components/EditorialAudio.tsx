@@ -385,71 +385,60 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
       aria-label={ui.listen}
       data-editorial-audio-inline=""
       data-audio-slug={slug}
-      className="my-6 rounded-full border border-[#69B8ED]/25 bg-white/65 px-4 py-3 shadow-sm backdrop-blur-md dark:bg-black/40"
+      className="my-4 inline-flex w-full max-w-full items-center gap-2 rounded-full border border-[#69B8ED]/25 bg-white/65 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-black/40"
     >
-      <div className="flex items-center justify-between gap-x-3">
-        <p className="text-[11px] uppercase tracking-[0.16em] text-gray-1000">{ui.listen}</p>
-        <p className="text-[11px] tabular-nums text-gray-1000">{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</p>
-      </div>
-      <div className="mt-2 flex items-center gap-3">
-        <button
-          type="button"
-          aria-label={playing ? ui.pause : ui.play}
-          onClick={() => {
-            if (isCurrent) actions.togglePlay();
-            else void actions.playEpisode(slug, { startAt: resume > 0 ? resume : undefined });
-          }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] transition-colors hover:bg-[#8FCDF4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
-        >
-          <PlayPauseIcon playing={playing} />
-        </button>
-        <WaveformSeek
-          episode={episode}
-          progress={progress}
-          currentTime={currentTime}
-          duration={duration}
-          ui={ui}
-          onSeek={(time) => {
-            if (isCurrent) actions.seek(time);
-            else void actions.playEpisode(slug, { startAt: time });
-          }}
+      <button
+        type="button"
+        aria-label={playing ? ui.pause : ui.play}
+        onClick={() => {
+          if (isCurrent) actions.togglePlay();
+          else void actions.playEpisode(slug, { startAt: resume > 0 ? resume : undefined });
+        }}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] transition-colors hover:bg-[#8FCDF4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+      >
+        <PlayPauseIcon playing={playing} />
+      </button>
+      <WaveformSeek
+        episode={episode}
+        progress={progress}
+        currentTime={currentTime}
+        duration={duration}
+        ui={ui}
+        onSeek={(time) => {
+          if (isCurrent) actions.seek(time);
+          else void actions.playEpisode(slug, { startAt: time });
+        }}
+      />
+      <span className="shrink-0 text-[10px] tabular-nums text-gray-1000">{formatAudioTime(currentTime)}/{formatAudioTime(duration)}</span>
+      <IconButton label={ui.skipBack} onClick={() => actions.skip(-15)} disabled={!isCurrent} className="h-7 min-w-7 px-1.5 text-[10px]">
+        <span aria-hidden="true">-15</span>
+      </IconButton>
+      <IconButton label={ui.skipForward} onClick={() => actions.skip(15)} disabled={!isCurrent} className="h-7 min-w-7 px-1.5 text-[10px]">
+        <span aria-hidden="true">+15</span>
+      </IconButton>
+      <label className="inline-flex shrink-0 items-center gap-1 text-[10px] text-gray-1000">
+        <span className="tabular-nums">{state.speed}x</span>
+        <input
+          type="range"
+          aria-label={ui.speed}
+          min={0.5}
+          max={2}
+          step={0.25}
+          value={state.speed}
+          onChange={(event) => actions.setSpeed(Number(event.target.value))}
+          className="h-1 w-12 cursor-pointer accent-[#398ED5]"
         />
-
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <IconButton label={ui.skipBack} onClick={() => actions.skip(-15)} disabled={!isCurrent}>
-          <span aria-hidden="true">−15s</span>
+      </label>
+      {resume > 0 && !isCurrent ? (
+        <IconButton label={`${ui.resume} ${formatAudioTime(resume)}`} onClick={startFromResume} className="h-7 px-2 text-[10px]">
+          {ui.resume}
         </IconButton>
-        <IconButton label={ui.skipForward} onClick={() => actions.skip(15)} disabled={!isCurrent}>
-          <span aria-hidden="true">+15s</span>
-        </IconButton>
-        <label className="inline-flex items-center gap-2 text-[11px] text-gray-1000">
-          <span className="sr-only">{ui.speed}</span>
-          <span className="tabular-nums">{state.speed}x</span>
-          <input
-            type="range"
-            aria-label={ui.speed}
-            min={0.5}
-            max={2}
-            step={0.25}
-            value={state.speed}
-            onChange={(event) => actions.setSpeed(Number(event.target.value))}
-            className="h-1 w-20 cursor-pointer accent-[#398ED5]"
-          />
-        </label>
-        {resume > 0 && !isCurrent ? (
-          <IconButton label={`${ui.resume} ${formatAudioTime(resume)}`} onClick={startFromResume}>
-            {ui.resume} · {formatAudioTime(resume)}
-          </IconButton>
-        ) : null}
-      </div>
-      {isCurrent && state.error ? (
-        <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-1100">
-          <span>{ui.loadError}</span>
-          <IconButton label={ui.fallback} onClick={() => actions.useFallback()}>{ui.fallback}</IconButton>
-        </div>
       ) : null}
-
+      {isCurrent && state.error ? (
+        <IconButton label={ui.fallback} onClick={() => actions.useFallback()} className="h-7 px-2 text-[10px]">
+          {ui.fallback}
+        </IconButton>
+      ) : null}
       {selection ? (
         <button
           type="button"

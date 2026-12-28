@@ -928,6 +928,7 @@ export function SiteRagChat() {
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
             onType={() => setTextMode(true)}
+            onEnd={collapse}
             onStartVoice={startVoiceQuestion}
             onStartCall={startCall}
             onStop={stopCurrent}

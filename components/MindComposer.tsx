@@ -311,11 +311,6 @@ export default function MindComposer(props: MindComposerProps) {
               Stop
             </button>
           )}
-          {callActive && (
-            <button type="button" onClick={onEndCall} className="underline decoration-dotted underline-offset-2 hover:text-[#398ED5]">
-              End call
-            </button>
-          )}
         </div>
       )}
     </div>
