@@ -641,7 +641,8 @@ export default function EditorialAudioDock() {
     );
   }
 
-  const showPanel = state.expanded || !current;
+  // Minimal pill: only play/pause, title and close. No expanded panel.
+  const showPanel = false;
 
   return (
     <aside
@@ -649,15 +650,15 @@ export default function EditorialAudioDock() {
       data-editorial-audio-dock=""
       data-mind-bubbles=""
       style={dockStyle}
-      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[45] w-[min(560px,calc(100vw-1rem))] -translate-x-1/2 rounded-xl border border-gray-300 bg-gray-background/95 text-gray-1200 backdrop-blur-sm"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[45] w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 rounded-full border border-gray-300 bg-gray-background/95 text-gray-1200 backdrop-blur-sm"
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
+      <div className="flex items-center gap-2 px-3 py-1.5">
         <button
           type="button"
           aria-label={state.playing ? ui.pause : ui.play}
           onClick={() => actions.togglePlay()}
           disabled={!current}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] disabled:opacity-40"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] disabled:opacity-40"
         >
           <PlayPauseIcon playing={state.playing} />
         </button>
@@ -669,35 +670,9 @@ export default function EditorialAudioDock() {
           ) : (
             <span className="block truncate text-xs font-medium">{ui.listenAll}</span>
           )}
-          <span className="text-[11px] text-gray-1000">
-            {current ? (
-              <>
-                {formatAudioTime(state.currentTime)} / {formatAudioTime(duration)} · {ui.remaining} {formatAudioTime(remaining)}
-                {state.sleep.kind === "timer" && state.sleepRemaining !== null ? ` · ☾ ${formatAudioTime(state.sleepRemaining)}` : state.sleep.kind === "end" ? ` · ☾ ${ui.sleepEnd}` : ""}
-              </>
-            ) : (
-              `${audioEpisodes.length} · ${formatAudioDurationLong(audioEpisodes.reduce((sum, ep) => sum + ep.durationSeconds, 0))}`
-            )}
-          </span>
         </div>
-        <IconButton label={showPanel ? ui.collapse : ui.expand} onClick={() => actions.expand(!state.expanded && !!current)}>
-          <span aria-hidden="true">{showPanel ? "▾" : "▴"}</span>
-        </IconButton>
         <IconButton label={ui.close} onClick={() => actions.closeDock()}><span aria-hidden="true">×</span></IconButton>
       </div>
-
-      {current ? (
-        <div className="flex items-center gap-2 px-3 pb-2">
-          <WaveformSeek
-            episode={current}
-            progress={progress}
-            currentTime={state.currentTime}
-            duration={duration}
-            ui={ui}
-            onSeek={(time) => actions.seek(time)}
-          />
-        </div>
-      ) : null}
 
       {showPanel ? (
         <div className="max-h-[62vh] overflow-y-auto border-t border-gray-300 px-3 pb-3 pt-2 text-xs">
