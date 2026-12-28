@@ -158,7 +158,7 @@ export default function MindComposer(props: MindComposerProps) {
           onClick={() => fileRef.current?.click()}
           aria-label="Attach a file"
           title="Attach a file"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
@@ -228,7 +228,7 @@ export default function MindComposer(props: MindComposerProps) {
           <button
             type="button"
             onClick={onStopSpeaking}
-            className="flex h-7 shrink-0 items-center rounded-full bg-[#398ED5] px-2.5 text-[11px] font-medium text-white transition-opacity duration-200 hover:opacity-85"
+            className="flex h-8 shrink-0 items-center rounded-full bg-[#398ED5] px-3 text-[12px] font-medium text-white transition-opacity duration-200 hover:opacity-85"
           >
             Interrupt
           </button>
@@ -238,7 +238,7 @@ export default function MindComposer(props: MindComposerProps) {
             onClick={onStop}
             aria-label="Stop"
             title="Stop"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#398ED5] text-white transition-opacity duration-200 hover:opacity-85"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#398ED5] text-white transition-opacity duration-200 hover:opacity-85"
           >
             <span className="block h-[9px] w-[9px] rounded-[1px] bg-white" />
           </button>
@@ -249,7 +249,7 @@ export default function MindComposer(props: MindComposerProps) {
               onClick={onType}
               aria-label="Type instead"
               title="Type instead"
-              className="flex h-7 shrink-0 items-center rounded-full px-2 text-[11px] text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+              className="flex h-8 shrink-0 items-center rounded-full px-3 text-[12px] text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
             >
               Type
             </button>
@@ -257,7 +257,7 @@ export default function MindComposer(props: MindComposerProps) {
               type="button"
               onClick={onEnd}
               aria-label={callActive ? "End the call" : "Close the Mind"}
-              className="flex h-7 shrink-0 items-center justify-center rounded-full bg-[#0877D8] px-2.5 text-[11px] font-medium text-white transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+              className="flex h-8 shrink-0 items-center justify-center rounded-full bg-[#0877D8] px-3 text-[12px] font-medium text-white transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
             >
               {callActive ? "End" : "Close"}
             </button>
@@ -267,7 +267,7 @@ export default function MindComposer(props: MindComposerProps) {
             type="submit"
             aria-label="Send"
             title="Send"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#398ED5] text-[13px] text-white transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#398ED5] text-[13px] text-white transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
           >
             ↑
           </button>
@@ -278,7 +278,7 @@ export default function MindComposer(props: MindComposerProps) {
               onClick={onStartVoice}
               aria-label="Ask by voice"
               title="Ask by voice"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[rgb(var(--tc-gray-1000))] transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
@@ -292,7 +292,7 @@ export default function MindComposer(props: MindComposerProps) {
               onClick={callActive ? onEndCall : onStartCall}
               aria-label={callActive ? "End the call" : "Start a hands-free call"}
               title={callActive ? "End call" : "Hands-free call"}
-              className={`flex h-7 shrink-0 items-center justify-center rounded-full px-2 text-[11px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] ${
+              className={`flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-[12px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] ${
                 callActive ? "bg-[#0877D8] text-white" : "text-[rgb(var(--tc-gray-1000))] hover:text-[#398ED5]"
               }`}
             >
