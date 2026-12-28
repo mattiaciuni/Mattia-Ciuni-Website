@@ -32,7 +32,7 @@ function dotFieldPoint(concept,u,v,t,seed){
   }
 }
 function dotColorRgb(heat,mode){
-  const stops = mode==="dark" ? [[8,119,216],[57,142,213],[105,184,237],[143,205,244]] : [[143,205,244],[105,184,237],[57,142,213],[8,119,216]];
+  const stops = mode==="dark" ? [[8,119,216],[57,142,213],[105,184,237],[143,205,244],[230,245,255]] : [[230,245,255],[143,205,244],[105,184,237],[57,142,213],[8,119,216]];
   const h=clamp01(heat)*(stops.length-1);
   const i=Math.min(stops.length-2,Math.floor(h));
   const f=h-i;
@@ -99,7 +99,7 @@ function doResize(w,h,dp){
       if(envelope<0.04) continue;
       xs.push(x); ys.push(y); us.push(u); vs.push(v); envs.push(envelope);
       const hv=(Math.sin(x*0.13+y*0.07)*43758.5453)%1; const hh=hv<0?hv+1:hv;
-      shapes.push(1); phases.push(hh*Math.PI*2); speeds.push(0.6+hh*0.9);
+      shapes.push(0); phases.push(hh*Math.PI*2); speeds.push(0.6+hh*0.9);
       if(xs.length>=MAX_DOTS) break;
     }
     if(xs.length>=MAX_DOTS) break;
@@ -160,11 +160,8 @@ function renderFrame(t,animate,dt){
     const n=counts[b]; if(!n) continue;
     const arr=buckets[b]; ctx.fillStyle=colors[b];
     for(let k=0;k<n;k++){
-      const o=k*4; const x=arr[o], y=arr[o+1], s=arr[o+2], shape=arr[o+3]|0;
-      if(shape===1){ ctx.beginPath(); ctx.arc(x+s/2,y+s/2,s/2,0,Math.PI*2); ctx.fill(); }
-      else if(shape===2){ const cx=x+s/2, cy=y+s/2, r=s/2; ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.lineTo(cx+r,cy); ctx.lineTo(cx,cy+r); ctx.lineTo(cx-r,cy); ctx.closePath(); ctx.fill(); }
-      else if(shape===3){ const cx=x+s/2, cy=y+s/2, r=s/2, t2=Math.max(1,s*0.28); ctx.fillRect(cx-t2/2,cy-r,t2,s); ctx.fillRect(cx-r,cy-t2/2,s,t2); }
-      else { ctx.fillRect(x,y,s,s); }
+      const o=k*4; const x=arr[o], y=arr[o+1], s=arr[o+2];
+      ctx.fillRect(x,y,s,s);
     }
   }
 }

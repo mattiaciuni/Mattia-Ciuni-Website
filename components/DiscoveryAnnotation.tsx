@@ -98,7 +98,7 @@ export default function DiscoveryAnnotation({ language, show, onDismiss }: Disco
         {/* Thin dotted connector pointing up towards the brain */}
         <span aria-hidden="true" className="mb-2 flex h-8 flex-col items-center gap-[3px]">
           {Array.from({ length: 5 }).map((_, index) => (
-            <span key={index} className="h-[2px] w-[2px] rounded-full bg-[#69B8ED]" style={{ opacity: 0.35 + index * 0.14 }} />
+            <span key={index} className="h-[2px] w-[2px] bg-[#69B8ED]" style={{ opacity: 0.35 + index * 0.14 }} />
           ))}
         </span>
         <h2

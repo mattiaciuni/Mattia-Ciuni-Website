@@ -7,8 +7,9 @@ import { dotColorCss } from "@/lib/generative-dots";
 /**
  * The personal logo as a generative halftone signature.
  * Uses the exact public/logo.svg silhouette as a mask and draws it only with
- * separate tiny square dots (Heaven -> Sky gradient). No solid fill, outline,
- * shadow or grey logo. Static (no continuous motion), theme-aware, decorative.
+ * separate tiny square microdots in the Heaven Blue spectrum (Ice/Heaven/Sky/
+ * Azure/Deep). No solid fill, outline, shadow or grey logo. Static (no
+ * continuous motion), theme-aware, decorative.
  */
 export function DottedLogo({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -68,7 +69,9 @@ export function DottedLogo({ className = "" }: { className?: string }) {
             const alpha = data[(sy * S + sx) * 4 + 3];
             if (alpha < 40) continue;
             const t = px / targetW;
-            const heat = 0.02 + t * 0.2 + (alpha / 255) * 0.05;
+            const heat = theme === "dark"
+              ? 0.55 + t * 0.35 + (alpha / 255) * 0.08
+              : 0.2 + t * 0.4 + (alpha / 255) * 0.08;
             const size = (0.95 + (alpha / 255) * 0.8) * (theme === "dark" ? 0.95 : 1);
             ctx.fillStyle = dotColorCss(heat, theme, baseAlpha * (0.55 + 0.45 * (alpha / 255)));
             ctx.fillRect(Math.round(startX + px), Math.round(startY + py), Math.ceil(size), Math.ceil(size));

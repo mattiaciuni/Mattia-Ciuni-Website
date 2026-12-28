@@ -31,9 +31,9 @@ interface MindBubblesProps {
   hidden: boolean;
 }
 
-/** Square microdot texture, drawn with gradients: no image, no heavy asset. */
+/** Square microdot texture in Heaven Blue (Deep at low opacity): no circles, no grid lines. */
 const DOT_TEXTURE =
-  "radial-gradient(circle at 1px 1px, rgba(8,119,216,0.10) 1px, transparent 1.1px) 0 0 / 6px 6px";
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect x='1' y='1' width='2' height='2' fill='%230877D8' fill-opacity='0.12'/%3E%3C/svg%3E\")";
 
 export default function MindBubbles({
   messages,
@@ -75,7 +75,7 @@ export default function MindBubbles({
                 {message.text}
               </p>
             ) : (
-              <div className="pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(232,246,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
+              <div className="pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(230,245,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
                 <p className="whitespace-pre-wrap">
                   {message.text}
                   {message.streaming && <span className="ml-0.5 inline-block h-[10px] w-[2px] translate-y-[1px] animate-pulse bg-[#398ED5]" aria-hidden="true" />}

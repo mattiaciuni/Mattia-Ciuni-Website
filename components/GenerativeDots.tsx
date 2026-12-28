@@ -17,9 +17,9 @@ import {
  * One shared Canvas 2D ambient renderer for the whole site.
  *
  * - fixed behind every page, decorative (aria-hidden), pointer-events: none
- * - thousands of small square dots on an invisible grid, only in the generous
- *   side gutters of the editorial column (desktop) or the top/bottom corners
- *   (mobile); the reading column stays clean
+ * - thousands of square microdots only (never circles/diamonds/pluses) on an
+ *   invisible grid, only in the generous side gutters of the editorial column
+ *   (desktop) or the top/bottom corners (mobile); the reading column stays clean
  * - deterministic route composition from lib/generative-dots.ts (the same math
  *   as the OG engine), with a slow morph when the route changes
  * - light mode: Heaven/Sky/Azure; dark mode: Deep/Azure/Heaven, controlled
@@ -227,8 +227,9 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
         // Per-dot variety derived from position + global seed-ish hash.
         const h = (Math.sin(x * 0.13 + y * 0.07) * 43758.5453) % 1;
         const hh = h < 0 ? h + 1 : h;
-        // Dots are round (pallini), not squares.
-        shapes.push(1);
+        // Structured square microdots only: the brand override forbids round,
+        // diamond or plus particles in every artwork surface.
+        shapes.push(0);
         phases.push(hh * Math.PI * 2);
         speeds.push(0.6 + hh * 0.9);
         if (xs.length >= MAX_DOTS) break;
@@ -346,35 +347,7 @@ function startMainThreadRenderer(canvas: HTMLCanvasElement, routeRef: { current:
         const x = arr[o];
         const y = arr[o + 1];
         const s = arr[o + 2];
-        const shape = arr[o + 3] | 0;
-        if (shape === 1) {
-          // circle
-          ctx!.beginPath();
-          ctx!.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
-          ctx!.fill();
-        } else if (shape === 2) {
-          // diamond
-          const cx = x + s / 2;
-          const cy = y + s / 2;
-          const r = s / 2;
-          ctx!.beginPath();
-          ctx!.moveTo(cx, cy - r);
-          ctx!.lineTo(cx + r, cy);
-          ctx!.lineTo(cx, cy + r);
-          ctx!.lineTo(cx - r, cy);
-          ctx!.closePath();
-          ctx!.fill();
-        } else if (shape === 3) {
-          // plus
-          const cx = x + s / 2;
-          const cy = y + s / 2;
-          const r = s / 2;
-          const t2 = Math.max(1, s * 0.28);
-          ctx!.fillRect(cx - t2 / 2, cy - r, t2, s);
-          ctx!.fillRect(cx - r, cy - t2 / 2, s, t2);
-        } else {
-          ctx!.fillRect(x, y, s, s);
-        }
+        ctx!.fillRect(x, y, s, s);
       }
     }
   }

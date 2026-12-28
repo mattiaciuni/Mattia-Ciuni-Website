@@ -7,10 +7,11 @@
  * and concept selection, so the whole identity speaks one visual language.
  *
  * Visual rules (founder-approved, 27 December 2026):
- * - thousands of small separate square dots on an invisible grid
+ * - thousands of small separate square microdots on an invisible grid
  * - no lines, no grids drawn, no trails, no glow, no solid gradients
- * - optical gradients come from dot size, density and palette mixing
- * - palette: Ice / Heaven / Sky / Azure / Deep / White / Ink
+ * - optical gradients come from dot size, density, opacity and palette mixing
+ * - artwork palette: Ice #E6F5FF, Heaven #8FCDF4, Sky #69B8ED,
+ *   Azure #398ED5, Deep #0877D8 only. No pure white or black particles.
  */
 
 export const DOT_PALETTE = {
@@ -19,8 +20,6 @@ export const DOT_PALETTE = {
   sky: "#69B8ED",
   azure: "#398ED5",
   deep: "#0877D8",
-  white: "#FFFFFF",
-  ink: "#111111",
 } as const;
 
 export type DotConcept =
@@ -418,19 +417,23 @@ export function pickCta(text: string): OgCta {
 }
 
 const RGB_STOPS: Record<DotMode, [number, number, number][]> = {
-  // Heaven -> Sky -> Azure -> Deep, with Ice reserved for the lightest dots.
+  // Continuous interpolation across all five approved Heaven Blue colours:
+  // Ice #E6F5FF -> Heaven #8FCDF4 -> Sky #69B8ED -> Azure #398ED5 -> Deep #0877D8.
   light: [
+    [230, 245, 255],
     [143, 205, 244],
     [105, 184, 237],
     [57, 142, 213],
     [8, 119, 216],
   ],
-  // Dark: Deep -> Azure -> Heaven, controlled luminance, never neon.
+  // Dark mode repeats the same five stops reversed so Deep anchors the shadows
+  // and Ice gives the brightest highlights on the near-black background.
   dark: [
     [8, 119, 216],
     [57, 142, 213],
     [105, 184, 237],
     [143, 205, 244],
+    [230, 245, 255],
   ],
 };
 

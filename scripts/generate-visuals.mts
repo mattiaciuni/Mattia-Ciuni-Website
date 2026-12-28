@@ -233,9 +233,9 @@ async function main() {
     <script>
       window.__logo = new Image();
       window.__logoReady = new Promise((res) => { window.__logo.onload = () => res(true); window.__logo.onerror = () => res(false); window.__logo.src = "data:image/svg+xml;base64,${logo}"; });
-      const PALETTE_LIGHT = [[143,205,244],[105,184,237],[57,142,213],[8,119,216]];
+      const PALETTE_LIGHT = [[230,245,255],[143,205,244],[105,184,237],[57,142,213],[8,119,216]];
       function colorFor(heat, alpha) {
-        const h = Math.max(0, Math.min(1, heat)) * 3, i = Math.min(2, Math.floor(h)), f = h - i;
+        const h = Math.max(0, Math.min(1, heat)) * 4, i = Math.min(3, Math.floor(h)), f = h - i;
         const a = PALETTE_LIGHT[i], b = PALETTE_LIGHT[i+1];
         return "rgba(" + Math.round(a[0]+(b[0]-a[0])*f) + "," + Math.round(a[1]+(b[1]-a[1])*f) + "," + Math.round(a[2]+(b[2]-a[2])*f) + "," + alpha + ")";
       }
@@ -262,11 +262,8 @@ async function main() {
             const alpha = mask.data[(sy * mask.S + sx) * 4 + 3];
             if (alpha < 40) continue;
             const t = px / targetW;
-            const r = Math.round(143 + (105 - 143) * t);
-            const g = Math.round(205 + (184 - 205) * t);
-            const b = Math.round(244 + (237 - 244) * t);
             const dot = 1.05 + 0.95 * (alpha / 255);
-            ctx.fillStyle = "rgba(" + r + "," + g + "," + b + ",0.82)";
+            ctx.fillStyle = colorFor(0.28 + t * 0.45, 0.82);
             ctx.fillRect(Math.round(startX + px), Math.round(startY + py), Math.ceil(dot), Math.ceil(dot));
           }
         }

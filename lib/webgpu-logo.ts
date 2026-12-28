@@ -1,3 +1,5 @@
+import { dotColorRgb } from "./generative-dots";
+
 export async function renderDottedLogoWebGPU(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
@@ -47,12 +49,11 @@ export async function renderDottedLogoWebGPU(
         const alpha = data[(sy * S + sx) * 4 + 3];
         if (alpha < 40) continue;
         const t = px / targetW;
-        const heat = 0.02 + t * 0.2 + (alpha / 255) * 0.05;
+        const heat = theme === "dark"
+          ? 0.55 + t * 0.35 + (alpha / 255) * 0.08
+          : 0.2 + t * 0.4 + (alpha / 255) * 0.08;
         const size = (0.95 + (alpha / 255) * 0.8) * (theme === "dark" ? 0.95 : 1);
-        // color from heat (simplified: use azure-ish)
-        const r = Math.round(8 + (143 - 8) * heat);
-        const g = Math.round(119 + (205 - 119) * heat);
-        const b = Math.round(216 + (244 - 216) * heat);
+        const [r, g, b] = dotColorRgb(heat, theme);
         const a = baseAlpha * (0.55 + 0.45 * (alpha / 255));
         dots.push({ x: startX + px, y: startY + py, size, r, g, b, a });
       }

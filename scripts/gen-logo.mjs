@@ -2,7 +2,8 @@
 // Esegui con: node scripts/gen-logo.mjs
 // Il file sorgente ha canvas 1298x670 ma il tratto sborda a ~1225 di altezza
 // e un filtro ombra sfocata: qui ritagliamo il viewBox sul tratto (con padding)
-// e togliamo il filtro, colorando il tratto con il grigio del footer (#686868).
+// e togliamo il filtro. Il file e' una maschera di silhouette (alpha) per il
+// logo a microdots e per la maschera admin: il colore resta Heaven Blue Azure.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ const viewBox = [
 ].join(" ");
 writeFileSync(
   join(root, "public", "logo.svg"),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill="none"><path d="${d}" fill="#686868"/></svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill="none"><path d="${d}" fill="#398ED5"/></svg>\n`,
   "utf8"
 );
 console.log("public/logo.svg rigenerato (viewBox " + viewBox + ")");
