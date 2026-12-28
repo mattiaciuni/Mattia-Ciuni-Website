@@ -432,7 +432,6 @@ async function adminJobs(env: Env): Promise<AdminJob[]> {
   }
 }
 
-// ---------------------------------------------------------------------------
 // CMS admin: i draft vivono in Supabase, i file pubblicati vivono in Git.
 // Non si scrive mai nel filesystem del deploy e non si espone un endpoint
 // pubblico per il contenuto. Il publish richiede GitHub configurato e lascia
@@ -465,8 +464,8 @@ async function contentItems(env: Env): Promise<AdminContentItem[]> {
         return [...stored, ...cmsSeedContent.filter((item) => !known.has(`${item.kind}:${item.slug}`))];
       }
       console.log(JSON.stringify({ event: "admin_content", outcome: "query_failed", status: result.response.status }));
-    } catch {
-      console.log(JSON.stringify({ event: "admin_content", outcome: "query_failed" }));
+    } catch (caught) {
+      console.log(JSON.stringify({ event: "admin_content", outcome: "query_failed", error: caught instanceof Error ? caught.message : "unknown" }));
     }
   }
   if (!env.FEEDBACK) return [];
@@ -870,7 +869,8 @@ async function analyticsViews(env: Env): Promise<AnalyticsViews> {
       // finestra in cui la migrazione attribution non è ancora stata applicata.
       available: daily.response.ok && pages.response.ok && flow.response.ok,
     };
-  } catch {
+  } catch (caught) {
+    console.error(JSON.stringify({ event: "admin_analytics", outcome: "query_failed", error: caught instanceof Error ? caught.name : "unknown" }));
     return empty;
   }
 }

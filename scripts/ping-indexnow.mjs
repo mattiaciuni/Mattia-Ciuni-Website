@@ -30,7 +30,7 @@ if (!existsSync(home)) {
 }
 const origin = (readFileSync(home, "utf8").match(/<link rel="canonical" href="([^"]+)"/)?.[1] || "")
   .replace(/\/$/, "");
-if (!/^https:\/\//.test(origin)) {
+if (!origin.startsWith("https://")) {
   console.warn("indexnow: skipped (the export has no absolute production canonical)");
   process.exit(0);
 }

@@ -27,7 +27,7 @@ function randomToken(): string { const bytes = crypto.getRandomValues(new Uint8A
 async function sha256(value: string): Promise<string> { const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)); return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""); }
 async function allowed(store: Store | undefined, ip: string): Promise<boolean> { if (!store) return false; const key = `rl:careers:${ip}`; const current = Number.parseInt((await store.get(key)) || "0", 10); if (current >= MAX_PER_DAY) return false; await store.put(key, String(current + 1), { expirationTtl: DAY_SECONDS }); return true; }
 function originOf(request: Request, env: Env): string { return (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, ""); }
-function escapeHtml(value: string): string { return value.replace(/[&<>\"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" })[character] || character); }
+function escapeHtml(value: string): string { return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] || character); }
 async function configuredJob(env: Env, slug: string) {
   const store = env.FEEDBACK || supabaseKv(env);
   if (!store) return null;

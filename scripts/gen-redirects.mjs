@@ -46,7 +46,7 @@ if (existsSync(cmsDirectory)) {
       const to = String(parsed.to || "");
       if (parsed.enabled === false) continue;
       if (!from.startsWith("/") || from.startsWith("//") || from.includes(" ")) continue;
-      if (!to.startsWith("/") && !/^https:\/\//.test(to)) continue;
+      if (!to.startsWith("/") && !to.startsWith("https://")) continue;
       const status = [301, 302, 307, 308].includes(Number(parsed.status)) ? Number(parsed.status) : 301;
       rules.push(`${from}  ${to}  ${status}`);
     } catch (error) {

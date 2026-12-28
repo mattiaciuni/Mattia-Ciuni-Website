@@ -4,7 +4,7 @@
 // This is lab data, not field data. Usage:
 //   node scripts/perf-check.mjs [--json path]
 import http from "node:http";
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
@@ -115,7 +115,9 @@ for (const profile of profiles) {
         new PerformanceObserver((list) => {
           for (const e of list.getEntries()) { window.__perf.longTasks += 1; window.__perf.longTaskMs += e.duration; }
         }).observe({ type: "longtask", buffered: true });
-      } catch {}
+      } catch {
+        // PerformanceObserver unavailable: the counters stay at zero.
+      }
     });
     const cdp = await context.newCDPSession(page);
     if (profile.cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: profile.cpu });

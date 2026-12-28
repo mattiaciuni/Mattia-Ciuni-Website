@@ -18,13 +18,6 @@ import { MEDIA_MAX_BYTES, isAllowedContentType, kindForName, mediaUrl, safeMedia
 // @ts-expect-error Pages bundles extensionless function imports; Node's native loader needs `.ts`.
 import { isAuthorized, isLoopbackRequest, json, localOnly, sameOrigin, type Store } from "../../lib/admin-session.ts";
 
-interface R2ObjectBody {
-  key?: string;
-  size?: number;
-  uploaded?: Date;
-  httpMetadata?: { contentType?: string };
-}
-
 interface R2Bucket {
   get(key: string): Promise<{ body?: ReadableStream | null; size?: number; uploaded?: Date; httpMetadata?: { contentType?: string } } | null>;
   put(key: string, value: ArrayBuffer | ReadableStream, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;

@@ -160,6 +160,18 @@ function preserveSeoOrigin(body: string): string {
   return body;
 }
 
+function notFoundResponse(extraHeaders: Record<string, string> = {}): Response {
+  return new Response("Not found", {
+    status: 404,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+      ...extraHeaders,
+    },
+  });
+}
+
 export const onRequest = async (context: Context): Promise<Response> => {
   const { request, env, next } = context;
   const url = new URL(request.url);
@@ -179,15 +191,7 @@ export const onRequest = async (context: Context): Promise<Response> => {
   // cosa, perche' l'ordine qui e' la garanzia: se questa riga scendesse sotto,
   // una risposta servita prima non verrebbe piu' corretta dopo.
   if (!isLocalRequest(url) && (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))) {
-    return new Response("Not found", {
-      status: 404,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return notFoundResponse({ "X-Content-Type-Options": "nosniff" });
   }
 
   // Sotto un percorso privato non esiste nessuna card, e va detto **qui**, non
@@ -210,26 +214,11 @@ export const onRequest = async (context: Context): Promise<Response> => {
   // admin workspace may reach the client gate; a guessed or shared bare path
   // must fail before the static export is served.
   if (isNda && !url.searchParams.get("token")) {
-    return new Response("Not found", {
-      status: 404,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow, noarchive",
-        "Referrer-Policy": "no-referrer",
-      },
-    });
+    return notFoundResponse({ "X-Robots-Tag": "noindex, nofollow, noarchive", "Referrer-Policy": "no-referrer" });
   }
 
   if (isPrivate && privatePath.endsWith(".md")) {
-    return new Response("Not found", {
-      status: 404,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow",
-      },
-    });
+    return notFoundResponse();
   }
 
   if (!isPrivate && prefersMarkdown(request.headers.get("Accept") || "")) {

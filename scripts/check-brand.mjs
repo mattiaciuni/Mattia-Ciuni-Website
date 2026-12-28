@@ -306,7 +306,7 @@ for (const file of trackedFiles()) {
       }
     }
     // Case-sensitive spelling guard: ToMinds is one word, capital T and M.
-    for (const match of masked.matchAll(/\bTominds\b|(?<![\/\w.@-])tominds(?![\w\/-])/g)) {
+    for (const match of masked.matchAll(/\bTominds\b|(?<![/\w.@-])tominds(?![\w/-])/g)) {
       failures.add(`${file}:${lineOf(masked, match.index)} spells the brand "${match[0]}" - write "ToMinds"`);
     }
   }
@@ -390,7 +390,7 @@ if (siteRead && siteSource === null) {
     const declared = siteSource.match(new RegExp(`${field}\\s*[:=]\\s*"([^"]+)"`));
     if (!declared) {
       failures.add(`${siteConfig}: declares no ${field}`);
-    } else if (!/^\/[a-z0-9\-\/]+\/$/.test(declared[1])) {
+    } else if (!/^\/[a-z0-9\-/]+\/$/.test(declared[1])) {
       failures.add(`${siteConfig} ${field}: "${declared[1]}" is not an internal path ending in /`);
     }
   }

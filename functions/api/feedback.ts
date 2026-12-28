@@ -155,6 +155,7 @@ function siteOrigin(request: Request, env: Env): string {
   try {
     return new URL(request.url).origin;
   } catch {
+    console.error(JSON.stringify({ event: "feedback_origin", outcome: "invalid_request_url" }));
     return "";
   }
 }
@@ -164,11 +165,11 @@ function text(value: unknown, max: number): string {
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>\"']/g, (character) => ({
+  return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
-    '\"': "&quot;",
+    '"': "&quot;",
     "'": "&#39;",
   })[character] || character);
 }
@@ -206,7 +207,8 @@ async function notifyMattia(
       }),
     });
     return response.ok ? "sent" : "failed";
-  } catch {
+  } catch (caught) {
+    console.error(JSON.stringify({ event: "feedback_email", outcome: "unreachable", error: caught instanceof Error ? caught.name : "unknown" }));
     return "failed";
   } finally {
     clearTimeout(timeout);
@@ -258,7 +260,8 @@ async function confirmToAuthor(
       }),
     });
     return response.ok ? "sent" : "failed";
-  } catch {
+  } catch (caught) {
+    console.error(JSON.stringify({ event: "feedback_email", outcome: "unreachable", error: caught instanceof Error ? caught.name : "unknown" }));
     return "failed";
   } finally {
     clearTimeout(timeout);
@@ -381,8 +384,8 @@ export const onRequestPost = async ({ request, env }: PagesContext): Promise<Res
           }),
         });
         if (!response.ok) console.error(JSON.stringify({ event: "feedback_supabase_mirror", outcome: "failed", status: response.status }));
-      } catch {
-        console.error(JSON.stringify({ event: "feedback_supabase_mirror", outcome: "unreachable" }));
+      } catch (caught) {
+        console.error(JSON.stringify({ event: "feedback_supabase_mirror", outcome: "unreachable", error: caught instanceof Error ? caught.name : "unknown" }));
       }
     }
 

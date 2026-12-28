@@ -105,7 +105,7 @@ check("index: Google Search Console verification", index.includes('name="google-
 const person = ldJson(index).find((j) => j["@type"] === "Person");
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
 const worksForId = person?.worksFor?.["@id"] || person?.worksFor?.url;
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder & CEO of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 5);
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder & CEO of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 7);
 check("index: Organization JSON-LD valid", !!organization && organization.name === "ToMinds" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);
@@ -268,7 +268,7 @@ const homeCard = read("index.md");
 check("card home: structured", homeCard.startsWith("# Mattia") && homeCard.includes("- URL: " + PROD) && homeCard.includes("- Type: Home") && homeCard.includes("[Thoughts index](thoughts.md)") && homeCard.includes("[Notes index](notes.md)"));
 check("cards: public copy for dev", fs.existsSync(path.join(__dirname, "..", "public", "index.md")) && fs.existsSync(path.join(__dirname, "..", "public", "thoughts", "money-layer-for-ai-agents.md")));
 const thoughtsCard = read("thoughts.md");
-check("card thoughts index: one line per post", (thoughtsCard.match(/^\- \[.*\]\(thoughts\/[a-z0-9-]+\.md\)/gm) || []).length === postCount && thoughtsCard.includes("money-layer-for-ai-agents.md") && thoughtsCard.includes("artifact-based-hiring.md") && thoughtsCard.includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks.md") && thoughtsCard.includes("welcoming-alex-mwaniki-founding-engineer-core.md"));
+check("card thoughts index: one line per post", (thoughtsCard.match(/^- \[.*\]\(thoughts\/[a-z0-9-]+\.md\)/gm) || []).length === postCount && thoughtsCard.includes("money-layer-for-ai-agents.md") && thoughtsCard.includes("artifact-based-hiring.md") && thoughtsCard.includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks.md") && thoughtsCard.includes("welcoming-alex-mwaniki-founding-engineer-core.md"));
 const postCard = read("thoughts/money-layer-for-ai-agents.md");
 check("card post: content", postCard.includes("- Type: Blog post") && postCard.includes(PROD + "/thoughts/money-layer-for-ai-agents") && postCard.includes("- Published: 2026-09-20"));
 const notesCard = read("notes.md");
@@ -279,11 +279,11 @@ const notesCard = read("notes.md");
 // richiamo che il formato della card non è cambiato.
 check(
   "card notes index: one line per note",
-  (notesCard.match(/^\- \[.*\]\(notes\/[a-z0-9-]+\.md\)/gm) || []).length === publishedSlugs("lib/notes.ts").length &&
+  (notesCard.match(/^- \[.*\]\(notes\/[a-z0-9-]+\.md\)/gm) || []).length === publishedSlugs("lib/notes.ts").length &&
     notesCard.includes("what-a-security-audit-taught-me.md") && notesCard.includes("the-moment-my-ai-agent-asked-for-my-credit-card.md") && notesCard.includes("idempotent-payments-for-ai-agents.md") && notesCard.includes("the-agentic-economy-is-a-trust-problem.md") && notesCard.includes("on-boring-systems.md") && notesCard.includes("what-interviews-teach-me-about-people-and-my-own-company.md") && notesCard.includes("honestly-im-excited.md") && notesCard.includes("about-the-name.md"));
 const feedbackIndexPage = read("feedback/index.html");
 const feedbackPostPage = read("feedback/a-stranger-redesigned-my-pitch-in-one-comment/index.html");
-check("feedback: index + post built", feedbackIndexPage.includes("What people are saying") && feedbackPostPage.includes("A stranger redesigned my pitch in one comment"));
+check("feedback: index + post built", feedbackIndexPage.includes("Published exchanges") && feedbackPostPage.includes("A stranger redesigned my pitch in one comment"));
 check("feedback: card with full article", read("feedback/a-stranger-redesigned-my-pitch-in-one-comment.md").includes("## Full article"));
 check("index: feedback section", index.includes("Feedback") && index.includes("/feedback/"));
 // Il pannello dei contributi in home non ha più il filetto nero doppio
@@ -868,7 +868,6 @@ check(
 // nessuno: l'elenco atteso si ricava da lib/posts.ts e lib/notes.ts, e il
 // conteggio si confronta con le pagine che il build ha prodotto davvero, così il
 // controllo non può passare a vuoto se il registro cambia forma.
-const slugsIn = (file) => publishedSlugs(file);
 const cardPath = (dir, slug) => path.join(out, dir, slug, "og.png");
 // Le pagine di una sezione: cartelle con dentro `index.html`. Le card stanno
 // nella stessa cartella (`thoughts/<slug>/og.png`).
@@ -880,9 +879,9 @@ const cardsIn = (dir) =>
   readdirSync(path.join(out, dir), { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(out, dir, e.name, "og.png")))
     .map((e) => e.name);
-const postSlugs = slugsIn("lib/posts.ts");
-const noteSlugs = slugsIn("lib/notes.ts");
-const feedbackSlugs = slugsIn("lib/feedback.ts");
+const postSlugs = publishedSlugs("lib/posts.ts");
+const noteSlugs = publishedSlugs("lib/notes.ts");
+const feedbackSlugs = publishedSlugs("lib/feedback.ts");
 check(
   "og: every article, note and feedback post has its card",
   postSlugs.length > 0 &&
@@ -1344,7 +1343,8 @@ check("legal: cookies says Umami writes nothing", cookies.includes("Umami") && c
 check("security: production hardening headers are configured", headersFile.includes("Content-Security-Policy:") && headersFile.includes("Strict-Transport-Security:") && headersFile.includes("Cross-Origin-Opener-Policy:") && headersFile.includes("X-Frame-Options: DENY") && headersFile.includes("X-Content-Type-Options: nosniff") && headersFile.includes("frame-ancestors 'none'"));
 check("security: vulnerability disclosure document is published", fs.existsSync(path.join(out, ".well-known", "security.txt")) && read(".well-known/security.txt").includes("Contact: mailto:m@knowcomputer.com") && read(".well-known/security.txt").includes("Canonical:"));
 check("security: public forms reject cross-origin browser posts", readFileSync(path.join(__dirname, "..", "functions", "api", "feedback.ts"), "utf8").includes("cross_origin") && readFileSync(path.join(__dirname, "..", "functions", "api", "subscribe.ts"), "utf8").includes("cross_origin"));
-check("accessibility: feedback dialog has a labelled focusable implementation", readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8").includes("aria-labelledby=\"feedback-dialog-title\"") && readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8").includes("event.key !== \"Tab\"") && readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8").includes("triggerRef"));
+const feedbackFormSource = readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8");
+check("accessibility: feedback dialog is a native modal with a labelled focusable implementation", feedbackFormSource.includes("aria-labelledby=\"feedback-dialog-title\"") && feedbackFormSource.includes("<dialog") && feedbackFormSource.includes("showModal()") && feedbackFormSource.includes("closeRef.current?.focus()") && feedbackFormSource.includes("triggerRef"));
 check("WebMCP: registration is present in the page",
   index.includes('rel="ai-catalog"') && index.includes("webmcp.js") &&
     fs.existsSync(path.join(out, "webmcp.js")) &&
@@ -1442,7 +1442,6 @@ for (const file of pages) {
 }
 check(`links: no nested <a> across ${pages.length} exported pages`, nestedAnchors.length === 0);
 if (nestedAnchors.length) console.log("     " + nestedAnchors.slice(0, 5).join(", "));
-const allowedCardLinks = unresolvedLinks.filter((entry) => entry.endsWith(".md"));
 const realUnresolvedLinks = unresolvedLinks.filter((entry) => !entry.endsWith(".md"));
 
 // Un pezzo in coda e' una pagina che non esiste ancora, non un link morto.

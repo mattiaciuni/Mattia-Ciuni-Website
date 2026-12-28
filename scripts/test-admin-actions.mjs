@@ -538,7 +538,7 @@ const test = await post({ action: "create_test" }, session);
 const testData = await payload(test);
 const publishedFeedback = await post({ action: "publish", id: testData.record.id }, session);
 const publishedRecord = (await payload(publishedFeedback)).record;
-const rejectedFeedback = await post({ action: "reject", id: testData.record.id, reason: "Audit" }, session);
+await post({ action: "reject", id: testData.record.id, reason: "Audit" }, session);
 await post({ action: "create_test" }, session);
 const second = (await payload(await get(session))).records.find((record) => record.status === "pending_review");
 const rejectResponse = await post({ action: "reject", id: second.id, reason: "Audit reason" }, session);

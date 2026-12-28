@@ -1,4 +1,4 @@
-import { readdirSync, statSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import sharp from "sharp";
 
