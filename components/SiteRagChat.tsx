@@ -748,8 +748,8 @@ export function SiteRagChat() {
 
       <div
         data-mind-root=""
-        className="pointer-events-none fixed inset-x-0 top-0 z-40 flex flex-col items-center"
-        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col-reverse items-center gap-2 bg-preview-bg/70 py-2 backdrop-blur-lg"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <div className="relative flex flex-col items-center">
           <button
