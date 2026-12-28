@@ -1,5 +1,5 @@
 {
-  "state_version": 5,
+  "state_version": 6,
   "candidate_count": 600,
   "editorial_inventory_count": 750,
   "cornerstone_candidates": 12,
@@ -8,9 +8,9 @@
   "confirmed_target_repo": "mattiaciuni/Mattia-Ciuni-Website",
   "branch": "tominds/editorial-excellence",
   "full_drafts_in_kit": 1,
-  "founder_approved": 0,
-  "scheduled": 0,
-  "published": 0,
+  "founder_approved": 12,
+  "scheduled": 51,
+  "published": 12,
   "social_published": 0,
   "editorial_execution": {
     "inventory_file": "EDITORIAL_INVENTORY.csv",
@@ -26,6 +26,6 @@
     "new_full_drafts_published": 0,
     "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-tominds. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all."
   },
-  "next_action": "Founder reviews private priority brief, TM-001 draft and the 12 cornerstone candidates; approve at most 2 pieces per week. Resume: write first approved article, convert to Post in lib/posts.ts, set future date, build, test, commit, push.",
+  "next_action": "12 articles published 2026-12-28; 51 scheduled through 2027-01-07; TM-001 held as revision.",
   "resume_command": "cd repo && git checkout tominds/editorial-excellence && npx tsc --noEmit && npm run build && npx playwright test"
 }
