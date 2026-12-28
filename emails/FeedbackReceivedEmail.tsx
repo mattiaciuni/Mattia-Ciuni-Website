@@ -14,9 +14,6 @@ import * as React from "react";
 
 export type FeedbackReceivedEmailProps = {
   name?: string;
-  pageUrl?: string;
-  submittedAt?: string;
-  message?: string;
   feedbackUrl?: string;
 };
 
@@ -58,6 +55,8 @@ export function FeedbackReceivedEmail({
   // Il grassetto è inline: molti client di posta scartano i fogli di stile.
   const strong = { fontWeight: 700, color: "#161616" } as const;
 
+  // The header is raw HTML only because Outlook needs the VML fallback below.
+  // Every value interpolated into it is validated first, then escaped.
   const escapeHtml = (value: string) =>
     value.replace(/[&<>"']/g, (char) => {
       const map: Record<string, string> = {
@@ -69,6 +68,18 @@ export function FeedbackReceivedEmail({
       };
       return map[char];
     });
+
+  const safeFeedbackUrl = (value: string) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && url.hostname === "mattiaciuni.com"
+        ? url.href
+        : `${siteUrl}/feedback/`;
+    } catch {
+      return `${siteUrl}/feedback/`;
+    }
+  };
+  const linkUrl = escapeHtml(safeFeedbackUrl(feedbackUrl));
 
   const nameLine = who
     ? `<span style="font-weight:700;color:#ffffff">${escapeHtml(who)}, </span>`
@@ -84,7 +95,7 @@ export function FeedbackReceivedEmail({
     `<v:fill type="frame" src="${siteUrl}/email-header.png" color="#161616" />`,
     '<v:textbox inset="0,0,0,0">',
     "<![endif]-->",
-    `<a href="${feedbackUrl}" style="display:block;text-decoration:none;">`,
+    `<a href="${linkUrl}" style="display:block;text-decoration:none;">`,
     `<div class="email-header" style="box-sizing:border-box;background-color:#161616;background-image:url(${siteUrl}/email-header.png);background-position:center center;background-repeat:no-repeat;background-size:cover;border-radius:16px;height:${headerHeight}px;padding:170px 32px 0;text-align:center;font-family:Inter,Arial,sans-serif;">`,
     `<p style="margin:0;font-family:'Instrument Serif',Georgia,serif;font-size:30px;line-height:1.08;letter-spacing:-0.02em;color:#ffffff;font-weight:400;">${nameLine}Thank you for the feedback</p>`,
     "</div>",

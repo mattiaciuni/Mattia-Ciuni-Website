@@ -1,6 +1,5 @@
 import { render } from "@react-email/render";
 import { writeFile } from "node:fs/promises";
-import React from "react";
 import FeedbackReceivedEmail from "./FeedbackReceivedEmail";
 
 /**
@@ -47,8 +46,8 @@ export const FEEDBACK_EMAIL_ANON_TEXT = ${asTemplate(anonymousText)};
 `;
 
   await writeFile("functions/lib/feedback-email-template.ts", file, "utf8");
-  console.log(
-    `Scritto functions/lib/feedback-email-template.ts (${named.length} html, ${anonymous.length} anon, ${namedText.length} testo)`,
+  process.stdout.write(
+    `Scritto functions/lib/feedback-email-template.ts (${named.length} html, ${anonymous.length} anon, ${namedText.length} testo)\n`,
   );
 }
 

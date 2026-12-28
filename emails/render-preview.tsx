@@ -1,6 +1,5 @@
 import { render } from "@react-email/render";
 import { readFile, writeFile } from "node:fs/promises";
-import React from "react";
 import FeedbackReceivedEmail from "./FeedbackReceivedEmail";
 
 /**
@@ -16,9 +15,6 @@ async function main() {
   const html = await render(
     <FeedbackReceivedEmail
       name="Liam"
-      pageUrl="https://mattiaciuni.com/feedback/"
-      submittedAt="September 22, 2026"
-      message="The product is clear, but I would love to understand how feedback becomes part of the roadmap."
       feedbackUrl="https://mattiaciuni.com/feedback/"
     />,
   );
@@ -93,8 +89,8 @@ async function main() {
   await writeFile("emails/preview-light.html", page("#ffffff"), "utf8");
   await writeFile("emails/preview-dark.html", page("#151513"), "utf8");
   await writeFile("emails/preview.html", lab, "utf8");
-  console.log(
-    "Rendered emails/preview.html (+ preview-light.html, preview-dark.html)",
+  process.stdout.write(
+    "Rendered emails/preview.html (+ preview-light.html, preview-dark.html)\n",
   );
 }
 

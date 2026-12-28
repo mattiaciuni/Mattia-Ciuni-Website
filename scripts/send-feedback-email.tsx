@@ -1,5 +1,4 @@
 import { render } from "@react-email/render";
-import React from "react";
 import FeedbackReceivedEmail from "../emails/FeedbackReceivedEmail";
 
 /**
