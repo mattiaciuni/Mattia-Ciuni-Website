@@ -11,8 +11,7 @@ export const BRAND = {
   domain: "anyoneis.com",
   website: "https://anyoneis.com",
   founder: "Mattia Ciuni",
-  role: "Founder of Anyone",
-  roleLong: "Founder & CEO of Anyone",
+  role: "Founder & CEO of Anyone",
   category: "Intelligence Network",
   vision: "Human Intelligence Economy",
   tagline: "Building intelligence. Staying human.",
@@ -20,7 +19,7 @@ export const BRAND = {
   descriptor:
     "Anyone is an Intelligence Network in development, exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   profileDescriptor:
-    "Founder of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+    "Founder & CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   workPath: "/work/anyone/",
   archivePath: "/work/archive/",
 } as const;

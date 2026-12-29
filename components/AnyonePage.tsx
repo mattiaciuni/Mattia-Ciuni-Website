@@ -31,7 +31,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
             description: copy.description,
             sameAs: [BRAND.website],
             slogan: BRAND.tagline,
-            founder: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: BRAND.founder, jobTitle: BRAND.roleLong },
+            founder: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: BRAND.founder, jobTitle: BRAND.role },
             knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks", "Human Agency", "Future of Work"],
           }),
         }}

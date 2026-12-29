@@ -22,7 +22,7 @@ export async function GET() {
   const text = `# Mattia Ciuni
 
 > ${BRAND.founder} is the ${BRAND.role} (${BRAND.website}), an ${BRAND.category} exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: ${BRAND.tagline} The company is ${BRAND.status}; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
-- Canonical brand: ${BRAND.name} — official website ${BRAND.website}. Personal site: ${base}.
+- Canonical brand: ${BRAND.name} — official domain ${BRAND.website}. Personal site: ${base}.
 
 ## AI-native representations
 - [AI View](${base}/ai/): dedicated pure semantic HTML equivalence for machines, one page per public article and section, no CSS or JavaScript.
@@ -31,8 +31,8 @@ export async function GET() {
 - Markdown cards: append .md to any public page path, or send Accept: text/markdown to the page URL.
 
 ## About Mattia Ciuni
-- [Mattia Ciuni](${base}/): ${BRAND.roleLong}, an Intelligence Network exploring the Human Intelligence Economy.
-- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, ${BRAND.founder} ${BRAND.name}, ${BRAND.name} Intelligence Network, Human Intelligence Economy, ${BRAND.roleLong}.
+- [Mattia Ciuni](${base}/): ${BRAND.role}, an Intelligence Network exploring the Human Intelligence Economy.
+- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, ${BRAND.founder} ${BRAND.name}, ${BRAND.name} Intelligence Network, Human Intelligence Economy, ${BRAND.role}.
 - [About Mattia Ciuni](${base}/about/): identity, work, ${BRAND.name} and the background behind the site.
 - [Work by Mattia Ciuni](${base}/work/): current focus on ${BRAND.name} and the link to previous work in the public archive.
 - [${BRAND.name}](${base}${BRAND.workPath}): an Intelligence Network in development, its thesis and what is not claimed yet. Related concepts: Human Intelligence Economy, Human Knowledge Networks, Human Agency.

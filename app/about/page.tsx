@@ -77,7 +77,7 @@ export default function AboutPage() {
           Anyone is an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.
         </p>
         <p className="mt-5 font-serif text-xl italic text-gray-1100">{identity.tagline}</p>
-        <p className="mt-5 max-w-[600px] text-text-paragraph">Official website: <a href={BRAND.website} className="article-underline">{BRAND.domain}</a>.</p>
+        <p className="mt-5 max-w-[600px] text-text-paragraph">Official domain: <a href={BRAND.website} className="article-underline">{BRAND.domain}</a>.</p>
       </section>
 
       <section aria-labelledby="work-title" className="mb-16 sm:mb-24">

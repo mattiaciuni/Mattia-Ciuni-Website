@@ -186,7 +186,7 @@ export default function Page() {
         <Row
           href={BRAND.website}
           label="Anyone"
-          note={`Official website · ${BRAND.domain}`}
+          note={`Official domain · ${BRAND.domain}`}
           icon={<GlobeIcon size={19} />}
         />
         <Row

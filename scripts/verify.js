@@ -86,7 +86,7 @@ if (builtFor !== SITE_ORIGIN) {
 check("post: canonical", post.includes(`rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/"`));
 check("index: og:image absolute", index.includes(`og:image" content="${PROD}/og.png"`));
 check("index: og:site_name", index.includes('og:site_name" content="Mattia Ciuni"'));
-check("index: title uses entity and current role", index.includes("Mattia Ciuni | Founder of Anyone"));
+check("index: title uses entity and current role", index.includes("Mattia Ciuni | Founder &amp; CEO of Anyone"));
 check("index: role links bold Anyone", (index.includes("Founder &amp; CEO of") || index.includes("Founder & CEO of")) && index.includes('href="/work/anyone/"') && index.includes(">Anyone</a>"));
 check("index: tagline present", index.includes("Building intelligence. Staying human."));
 check("index: WebSite identity", !!ldJson(index).find((j) => j["@type"] === "WebSite" && j.name === "Mattia Ciuni" && j.url === PROD));
@@ -105,7 +105,7 @@ check("index: Google Search Console verification", index.includes('name="google-
 const person = ldJson(index).find((j) => j["@type"] === "Person");
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
 const worksForId = person?.worksFor?.["@id"] || person?.worksFor?.url;
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder of Anyone" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "Anyone" && person.sameAs.length === 7);
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder & CEO of Anyone" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "Anyone" && person.sameAs.length === 7);
 check("index: Organization JSON-LD valid", !!organization && organization.name === "Anyone" && organization.url === "https://anyoneis.com" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);

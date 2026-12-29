@@ -56,9 +56,9 @@ Gate rules:
 - Every piece gets: Request Indexing in Search Console on publish day, OG image, entry in sitemap, and a link from the homepage Writing/Feedback section
 - Structured data: Article schema with author (Person → Mattia Ciuni), dates real, no fake review/rating schema
 
-## 5. CLAIMS ABOUT TOMINDS AND EARLIER WORK — CANONICAL FACTS (verify against repo before reuse)
+## 5. CLAIMS ABOUT ANYONE AND EARLIER WORK — CANONICAL FACTS (verify against repo before reuse)
 
-ToMinds (27 December 2026): in development. Describe it as an Intelligence Network exploring the Human Intelligence Economy. Do not claim live features, funding, users, revenue, customers, a legal entity, a corporate relation to Know Computer, or control of any ToMinds domain unless independently verified and approved. Use "Founder & CEO of ToMinds" as the current-role line (founder-approved). ToMinds is one word, capital T and M: never write it as two words or with lowercase T/M. Positioning line: "Building intelligence. Staying human." The public archive lists only Celeste Browser, Know Computer and Payle; Ceilya and Noesia are not founder projects.
+Anyone (27 December 2026): in development. Describe it as an Intelligence Network exploring the Human Intelligence Economy. Do not claim live features, funding, users, revenue, customers, a legal entity, a corporate relation to Know Computer, or control of any Anyone domain unless independently verified and approved. Use "Founder & CEO of Anyone" as the current-role line (founder-approved). Anyone is one word, capital A: never write it with lowercase A. Positioning line: "Building intelligence. Staying human." The public archive lists only Celeste Browser, Know Computer and Payle; Ceilya and Noesia are not founder projects.
 
 The facts below belong to the earlier Know Computer / Noesia phase and remain history; verify before reusing in new work (check the repo/docs):
 - LIVE: Go authorization engine (policy DSL, hash-chained append-only ledger, idempotency proven under concurrent races, kill switch, reconciliation, money test suite in CI); external audit commissioned, findings fixed with regression tests; iOS app in build; artifact-based hiring process; public notes series
