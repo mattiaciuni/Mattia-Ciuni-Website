@@ -19,6 +19,9 @@ import MindOfflineShell from "@/components/MindOfflineShell";
 import AnnouncementPill from "@/components/AnnouncementPill";
 import GlobalTooltip from "@/components/GlobalTooltip";
 
+// The audio dock is hidden from view; the code is kept for later reuse.
+const SHOW_AUDIO_DOCK = false;
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -181,7 +184,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <LanguageSuggestion />
         <DeferredSiteRagChat />
-        <EditorialAudioDock />
+        {SHOW_AUDIO_DOCK && <EditorialAudioDock />}
         <MindOfflineShell />
       </body>
     </html>

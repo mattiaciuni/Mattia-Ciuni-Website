@@ -29,6 +29,9 @@ import { languageAlternates } from "@/lib/seo";
 import { articleUi } from "@/lib/article-ui";
 import type { Locale } from "@/lib/i18n";
 
+// The article voice player is hidden from view; the code is kept for later reuse.
+const SHOW_ARTICLE_AUDIO = false;
+
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
 }
@@ -286,7 +289,7 @@ export default async function BlogPost({
           >
             {post.title}
           </h1>
-          <ArticleAudioPlayer slug={post.slug} locale={locale} />
+          {SHOW_ARTICLE_AUDIO && <ArticleAudioPlayer slug={post.slug} locale={locale} />}
           <BlockFlow blocks={post.content} illustration={{ src: `/thoughts/${post.slug}/illustration-800.webp`, alt: `Generative square-dot illustration inspired by ${post.title}` }} />
           {post.slug === "finding-ghassen-the-co-founder-question-answered-in-three-weeks" ? <GhassenLinks /> : null}
                     <p className="mt-12 w-full text-text-paragraph">
