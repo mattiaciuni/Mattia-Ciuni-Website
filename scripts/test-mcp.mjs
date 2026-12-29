@@ -200,7 +200,16 @@ try {
   check(company?.company?.name === "Anyone" && company?.company?.website === "https://anyoneis.com", "get_company identity");
   check(Array.isArray(company?.company?.explicitly_not_claimed) && company.company.explicitly_not_claimed.length >= 3, "get_company explicit non-claims");
   const contact = await tool("get_contact", {});
-  check(contact?.public_contact_channels?.some((c) => c.type === "email" && c.value === "m@knowcomputer.com"), "get_contact approved channel");
+  check(contact?.public_contact_channels?.some((c) => c.type === "email" && c.value === "anyone@mattiaciuni.com"), "get_contact canonical email");
+  const contactJson = JSON.stringify(contact || {});
+  check(contactJson.includes("https://github.com/mattiaciuni") && contactJson.includes("https://x.com/mattia0dev") && contactJson.includes("https://www.instagram.com/mattia0dev"), "get_contact canonical social profiles");
+  check(!/0AIDev|mciunim|m@knowcomputer\.com|x\.com\/mattiaciuni\b/.test(JSON.stringify([profile, company, contact])), "no stale identity in profile/company/contact");
+  const profileJson = JSON.stringify(profile || {});
+  check(profileJson.includes("https://github.com/mattiaciuni") && profileJson.includes("https://x.com/mattia0dev") && (profileJson.includes("https://instagram.com/mattia0dev") || profileJson.includes("https://www.instagram.com/mattia0dev")), "get_profile canonical public profiles");
+  const companyBudget = await tool("get_company", { max_tokens: 1000 });
+  check(companyBudget?.meta?.estimated_tokens <= 1000 && companyBudget?.meta?.within_budget === true && companyBudget?.meta?.truncated === true, "get_company enforces 1000 token budget with truncation metadata");
+  const researchBudget = await tool("get_research", { max_tokens: 700 });
+  check(researchBudget?.meta?.estimated_tokens <= 700 && researchBudget?.meta?.within_budget === true && researchBudget?.meta?.truncated === true, "get_research enforces 700 token budget with truncation metadata");
   const updates = await tool("get_updates", { limit: 5 });
   check(Array.isArray(updates?.items) && updates.items.length <= 5 && Array.isArray(updates?.removed), "get_updates shape");
   const page1 = await tool("get_updates", { limit: 3 });
@@ -219,8 +228,16 @@ try {
   check(context?.context_package?.length > 0 && context.sources?.length === context.context_package.length, "get_context includes sources");
   check(context?.meta?.estimated_tokens > 0 && typeof context.meta.truncated === "boolean", "get_context token metadata");
   const verify = await tool("verify_claim", { claim: "Mattia Ciuni is the Founder & CEO of Anyone" });
-  check(verify?.status === "candidate_evidence_found" && typeof verify?.disclaimer === "string", "verify_claim returns candidates with disclaimer");
+  check(verify?.status === "supporting_evidence_found" && typeof verify?.disclaimer === "string", "verify_claim classifies supporting evidence explicitly");
+  check(verify?.evidence?.every((e) => ["supporting", "contradicting", "related_but_inconclusive"].includes(e.classification) && e.classification_basis), "verify_claim labels every evidence classification");
   check(/does not perform logical entailment/i.test(verify?.disclaimer || ""), "verify_claim does not overclaim universal verification");
+  const verifyFalse = await tool("verify_claim", { claim: "Anyone has already launched and acquired one million paying customers" });
+  check(verifyFalse?.status !== "supporting_evidence_found" && verifyFalse?.evidence?.every((e) => e.classification !== "supporting"), "in-development passages are not supporting evidence for a launch claim");
+  check(verifyFalse?.evidence?.some((e) => e.classification === "contradicting" && e.classification_basis === "status_mismatch_heuristic"), "development status detected as heuristic contradiction");
+  const unsupported = await tool("search", { query: "What is Mattia Ciuni's favorite brand of chocolate ice cream?" });
+  check(unsupported?.status === "insufficient_evidence" && unsupported?.abstained === true && unsupported?.results?.length === 0, "unsupported personal preference query abstains");
+  const perspectiveQuotes = await tool("get_perspective", { topic: "deterministic authorization", limit: 10 });
+  check(perspectiveQuotes?.statements?.every((s) => s.evidence_type === "direct_authored_statement" && s.source?.content_hash && s.source?.published !== undefined), "get_perspective marks authored statements with source hash and date");
   const explore = await tool("explore", { entity: "Anyone", depth: 1 });
   check(explore?.nodes?.some((n) => n.id === "anyone") && explore.edges.length > 0, "explore graph from Anyone");
   check(explore.edges.every((e) => e.evidence), "explore edges carry provenance");
@@ -228,6 +245,9 @@ try {
   check(exploreMissing?.status === "entity_not_found" && exploreMissing.edges.length === 0, "explore does not invent entities");
   const exploreDepth3 = await tool("explore", { entity: "mattia-ciuni", depth: 3, limit: 40 });
   check(exploreDepth3?.depth === 3 && exploreDepth3.nodes.length <= 40, "explore depth bounded");
+  const exploreLimit = await tool("explore", { entity: "mattia-ciuni", depth: 3, limit: 3 });
+  check(exploreLimit.edges.length <= 3 && exploreLimit.nodes.length <= 3 && exploreLimit.bounded?.max_edges === 3 && exploreLimit.bounded?.max_nodes === 3, "explore respects edge and node limit");
+  check(exploreLimit.bounded?.edges_returned === exploreLimit.edges.length && exploreLimit.bounded?.nodes_returned === exploreLimit.nodes.length, "explore reports returned counts accurately");
 
   // fetch every document by id and canonical URL
   currentSuite = "fetch-parity";
@@ -397,6 +417,19 @@ try {
   check(snapshot.relationships.every((r) => r.evidence && r.subject && r.predicate && r.object), "all relationships carry evidence");
   check(snapshot.triples.length === snapshot.manifest.counts.triples, "triple count matches manifest");
   check(snapshot.manifest.counts.documents === docs.length && snapshot.manifest.counts.entities === entities.length, "manifest counts consistent");
+
+  // ----------------------------------------------------- protocol discovery
+  currentSuite = "protocol-discovery";
+  const wellKnownOpenApi = await raw("/.well-known/openapi.json");
+  check(wellKnownOpenApi.status === 200 && wellKnownOpenApi.json?.["x-protocols"]?.serverSideMcp === true && wellKnownOpenApi.json?.["x-protocols"]?.a2aAgent === true, "well-known OpenAPI advertises implemented MCP and A2A");
+  check(!/no server-side MCP/i.test(wellKnownOpenApi.json?.info?.description || ""), "well-known OpenAPI does not deny MCP");
+  const aiIdx = await raw("/ai/index.json");
+  check(aiIdx.json?.representations?.protocols?.serverSideMcp === true && aiIdx.json?.representations?.protocols?.mcp?.endpoint === "https://mattiaciuni.com/mcp", "ai/index.json advertises MCP endpoint");
+  const llmsTxt = await raw("/llms.txt");
+  check(llmsTxt.text.includes("/mcp") && !/no server-side MCP/i.test(llmsTxt.text), "llms.txt advertises MCP and does not contradict it");
+  const skillDoc = await raw("/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL.md");
+  check(skillDoc.text.includes("/mcp") && !/no server-side MCP server/i.test(skillDoc.text), "agent skill advertises MCP without contradiction");
+  check((await raw("/mcp", { method: "POST", headers: { "Content-Type": "text/plain", Accept: "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) })).status === 415, "non-JSON content type rejected with 415");
 
   // ------------------------------------------------------------------- REST
   currentSuite = "rest-api";

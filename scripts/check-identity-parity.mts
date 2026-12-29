@@ -218,6 +218,30 @@ check("middleware sets Vary: Accept on markdown negotiation", middleware.include
 check("middleware sets Vary: Accept on HTML responses", middleware.includes('headers.set("Vary", mergeVary(headers.get("Vary"), "Accept"))'));
 check("middleware denies private paths before reading assets", middleware.includes("isPrivate") && middleware.includes("privatePath.endsWith(\".md\")"));
 
+// --- public knowledge / MCP identity and protocol gates -------------------
+const snapshot = has("knowledge/snapshot.json") ? JSON.parse(read("knowledge/snapshot.json")) : null;
+const staleIdentity = /0AIDev|mciunim|m@knowcomputer\.com|x\.com\/mattiaciuni\b/;
+check("knowledge snapshot carries the canonical contact email", snapshot?.identity?.email === identity.email, String(snapshot?.identity?.email));
+const sameAs: string[] = Array.isArray(snapshot?.identity?.sameAs) ? snapshot.identity.sameAs : [];
+const socialUrls = Object.values(identity.social);
+check("knowledge snapshot carries every canonical social profile", socialUrls.every((url) => sameAs.includes(url)), sameAs.join(", "));
+check("knowledge snapshot contains no stale identity", !staleIdentity.test(JSON.stringify(snapshot?.identity ?? {})));
+const wellKnownOpenApi = has(".well-known/openapi.json") ? JSON.parse(read(".well-known/openapi.json")) : null;
+check("well-known OpenAPI advertises implemented MCP and A2A", wellKnownOpenApi?.["x-protocols"]?.serverSideMcp === true && wellKnownOpenApi?.["x-protocols"]?.a2aAgent === true);
+check("well-known OpenAPI does not deny MCP", !/no server-side MCP/i.test(wellKnownOpenApi?.info?.description || ""));
+const aiProtocols = aiIndex?.representations?.protocols;
+check("ai/index.json advertises implemented MCP and A2A", aiProtocols?.serverSideMcp === true && aiProtocols?.a2aAgent === true && aiProtocols?.mcp?.endpoint === `${base}/mcp`);
+const llmsText = has("llms.txt") ? read("llms.txt") : "";
+check("llms.txt advertises MCP instead of denying it", llmsText.includes(`${base}/mcp`) && !/no server-side MCP/i.test(llmsText));
+const agentSkill = read(".well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL.md");
+check("agent skill advertises MCP without contradiction", agentSkill.includes("/mcp") && !/no server-side MCP server/i.test(agentSkill));
+check("support page is exported", has("support/index.html"));
+check("support page shows the canonical contact", has("support/index.html") && read("support/index.html").includes(identity.email));
+const privacyHtml = has("privacy/index.html") ? read("privacy/index.html") : "";
+check("privacy policy covers MCP query processing and logs", /mcp/i.test(privacyHtml) && /in-memory/i.test(privacyHtml));
+const termsHtml = has("terms/index.html") ? read("terms/index.html") : "";
+check("terms cover the read-only machine interfaces", /read-only/i.test(termsHtml) && /\/mcp/i.test(termsHtml));
+
 // --- exported file count summary ------------------------------------------
 const countHtml = (dir: string): number =>
   readdirSync(dir, { withFileTypes: true }).reduce((acc, entry) => {
