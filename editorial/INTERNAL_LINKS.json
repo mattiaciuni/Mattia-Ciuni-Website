@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-29",
-  "wave": "001",
+  "wave": "001-002",
   "verified_internal_links": {
     "TM-017": [
       "/thoughts/why-human-knowledge-deserves-economic-value/",
@@ -27,6 +27,28 @@
       "/thoughts/what-makes-an-answer-useful/#evidence-has-to-support-the-actual-claim",
       "/notes/on-boring-systems/",
       "/work/anyone/"
+    ],
+    "TM-050": [
+      "/thoughts/what-makes-an-answer-useful/#evidence-has-to-support-the-actual-claim",
+      "/thoughts/how-to-compare-conflicting-sources/",
+      "/thoughts/how-to-define-a-grounded-retrieval-test-fixture/",
+      "/notes/the-agentic-economy-is-a-trust-problem/"
+    ],
+    "TM-141": [
+      "/thoughts/who-owns-a-digital-intelligence/",
+      "/thoughts/how-to-define-a-grounded-retrieval-test-fixture/",
+      "/thoughts/what-makes-a-mind-more-than-a-profile/#a-representation-must-not-impersonate-its-subject",
+      "/notes/the-agentic-economy-is-a-trust-problem/"
+    ],
+    "TM-161": [
+      "/thoughts/how-verified-outcomes-could-shape-pricing/#the-moment-a-metric-becomes-a-target",
+      "/notes/on-boring-systems/"
+    ],
+    "TM-231": [
+      "/thoughts/conviction-vs-certainty/",
+      "/thoughts/building-in-public-with-evidence/",
+      "/thoughts/why-im-building-anyone/#what-would-prove-the-thesis-wrong",
+      "/notes/what-interviews-teach-me-about-people-and-my-own-company/"
     ]
   },
   "pending_edges_from_supplied_graph": "kept private; activate only when target routes are live"

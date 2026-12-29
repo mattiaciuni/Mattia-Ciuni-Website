@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-29",
-  "wave": "001",
+  "wave": "001-002",
   "articles": [
     {
       "id": "TM-017",
@@ -40,6 +40,38 @@
       "scheduled_date": "2027-01-11",
       "scheduled_time": "15:00",
       "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    },
+    {
+      "id": "TM-050",
+      "slug": "what-a-citation-should-actually-prove",
+      "scheduled_date": "2027-01-11",
+      "scheduled_time": "18:00",
+      "review": "editorial/reviews/wave-002.md",
+      "score": 90
+    },
+    {
+      "id": "TM-141",
+      "slug": "one-shared-model-is-not-one-model-per-person",
+      "scheduled_date": "2027-01-12",
+      "scheduled_time": "15:00",
+      "review": "editorial/reviews/wave-002.md",
+      "score": 91
+    },
+    {
+      "id": "TM-161",
+      "slug": "why-incentive-systems-attract-farming",
+      "scheduled_date": "2027-01-12",
+      "scheduled_time": "09:00",
+      "review": "editorial/reviews/wave-002.md",
+      "score": 90
+    },
+    {
+      "id": "TM-231",
+      "slug": "how-to-make-a-founder-memo-that-survives-disagreement",
+      "scheduled_date": "2027-01-12",
+      "scheduled_time": "12:00",
+      "review": "editorial/reviews/wave-002.md",
       "score": 90
     }
   ]

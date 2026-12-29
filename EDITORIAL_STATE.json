@@ -1,15 +1,15 @@
 {
-  "state_version": 10,
+  "state_version": 11,
   "candidate_count": 600,
   "editorial_inventory_count": 750,
   "cornerstone_candidates": 12,
-  "status": "anyone_rebrand_verified_wave_001_complete",
+  "status": "wave_002_imported_and_reconciled",
   "current_phase": "P3_editorial_execution",
   "confirmed_target_repo": "mattiaciuni/Mattia-Ciuni-Website",
   "branch": "anyone/editorial-excellence",
   "full_drafts_in_kit": 1,
   "founder_approved": 12,
-  "scheduled": 51,
+  "scheduled": 55,
   "published": 47,
   "social_published": 0,
   "editorial_execution": {
@@ -51,8 +51,8 @@
       ],
       "paused": false,
       "future_start": "2026-12-30",
-      "future_end": "2027-01-11",
-      "note": "4 articles per day at 09:00, 12:00, 15:00 and 18:00 Europe/Rome; 46 scheduled pieces; published pieces preserved. Phase 0 Anyone rebrand completed and verified; scheduled publishing resumed."
+      "future_end": "2027-01-12",
+      "note": "4 articles per day at 09:00, 12:00, 15:00 and 18:00 Europe/Rome; 55 scheduled pieces; published pieces preserved. Phase 0 Anyone rebrand completed and verified; scheduled publishing resumed."
     },
     "calendar": [
       {
@@ -462,14 +462,46 @@
         "id": "TM-406",
         "slug": "how-to-define-a-grounded-retrieval-test-fixture",
         "status": "scheduled"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "18:00",
+        "format": "technical",
+        "id": "TM-050",
+        "slug": "what-a-citation-should-actually-prove",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-12",
+        "time": "09:00",
+        "format": "technical",
+        "id": "TM-161",
+        "slug": "why-incentive-systems-attract-farming",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-12",
+        "time": "12:00",
+        "format": "strategic",
+        "id": "TM-231",
+        "slug": "how-to-make-a-founder-memo-that-survives-disagreement",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-12",
+        "time": "15:00",
+        "format": "strategic",
+        "id": "TM-141",
+        "slug": "one-shared-model-is-not-one-model-per-person",
+        "status": "scheduled"
       }
     ],
     "backlog": {
       "target_articles": 700,
       "inherited_written": 64,
       "backlog_to_write": 636,
-      "backlog_written": 5,
-      "backlog_remaining": 631,
+      "backlog_written": 9,
+      "backlog_remaining": 627,
       "written_batch_wave_001": [
         "TM-017",
         "TM-102",
@@ -477,9 +509,19 @@
         "TM-301",
         "TM-406"
       ],
-      "review_record": "editorial/reviews/wave-001.md"
+      "review_record": "editorial/reviews/wave-001.md",
+      "written_batch_wave_002": [
+        "TM-050",
+        "TM-141",
+        "TM-161",
+        "TM-231"
+      ],
+      "review_records": [
+        "editorial/reviews/wave-001.md",
+        "editorial/reviews/wave-002.md"
+      ]
     }
   },
-  "next_action": "Wave 001 imported and verified (tsc, next build, 171 verify checks pass). Continue backlog from production_order 3 (TM-263). Draft in .tmp-buff/anyone_wave_002, run node scripts/editorial-queue.mjs, generate visuals with --scheduled --only, then build and verify.",
+  "next_action": "Wave 002 imported and reconciled (9 of 636 backlog articles written and scheduled). Continue from production_order 3 (TM-263); the next drafts live in .tmp-buff/anyone_wave_003.",
   "resume_command": "node scripts/editorial-queue.mjs <next-wave-dir> && npx tsx scripts/generate-visuals.mts --scheduled --only <slug> && npm run build && node scripts/verify.js"
 }
