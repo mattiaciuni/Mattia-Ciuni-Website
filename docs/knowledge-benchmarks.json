@@ -1,0 +1,271 @@
+{
+  "generated_at": "2026-12-29T17:06:08.029Z",
+  "environment": {
+    "runtime": "Cloudflare Pages local runtime (wrangler pages dev), Node v24.21.0",
+    "base_url": "http://127.0.0.1:8788",
+    "note": "Local lab measurement. Excludes network latency and production edge distribution. Token counts use ~4 characters/token; providers tokenize differently."
+  },
+  "snapshot": {
+    "version": "k-719af17854f0",
+    "documents": 83,
+    "entities": 18,
+    "triples": 2012
+  },
+  "tool_definition_overhead": {
+    "initialize_response_bytes": 541,
+    "initialize_estimated_tokens": 135,
+    "tools_list_bytes": 10393,
+    "tools_list_estimated_tokens": 2599,
+    "tool_count": 12
+  },
+  "search_latency_ms": {
+    "n": 100,
+    "mean": 25.95,
+    "p50": 23.55,
+    "p95": 30.25,
+    "p99": 31.95,
+    "min": 18.59,
+    "max": 238.05
+  },
+  "search_response_bytes": {
+    "mean": 13231,
+    "max": 14020
+  },
+  "fetch_latency_ms": {
+    "n": 100,
+    "mean": 25.21,
+    "p50": 22.71,
+    "p95": 30.17,
+    "p99": 47.18,
+    "min": 17.69,
+    "max": 223.76
+  },
+  "fetch_response_bytes": {
+    "mean": 19512,
+    "max": 19784
+  },
+  "rest_latency_ms": {
+    "n": 100,
+    "mean": 25.7,
+    "p50": 23,
+    "p95": 30.5,
+    "p99": 33.36,
+    "min": 17.12,
+    "max": 229.2
+  },
+  "token_comparison": [
+    {
+      "id": "thoughts/a-network-without-a-conventional-feed",
+      "title": "A Network Without a Conventional Feed",
+      "conventional_html": {
+        "bytes": 101954,
+        "estimated_tokens": 25480
+      },
+      "markdown_card": {
+        "bytes": 9851,
+        "estimated_tokens": 2463
+      },
+      "ai_view_html": {
+        "bytes": 12344,
+        "estimated_tokens": 3084
+      },
+      "mcp_fetch_response": {
+        "bytes": 26718,
+        "estimated_tokens": 6680
+      },
+      "mcp_content_only": {
+        "bytes": 9442,
+        "estimated_tokens": 2361
+      },
+      "reduction_vs_html_percent": 73.8,
+      "markdown_vs_html_percent": 90.3
+    },
+    {
+      "id": "thoughts/after-the-age-of-artificial-intelligence",
+      "title": "After the Age of Artificial Intelligence",
+      "conventional_html": {
+        "bytes": 101625,
+        "estimated_tokens": 25398
+      },
+      "markdown_card": {
+        "bytes": 9378,
+        "estimated_tokens": 2345
+      },
+      "ai_view_html": {
+        "bytes": 12474,
+        "estimated_tokens": 3115
+      },
+      "mcp_fetch_response": {
+        "bytes": 25594,
+        "estimated_tokens": 6399
+      },
+      "mcp_content_only": {
+        "bytes": 8972,
+        "estimated_tokens": 2243
+      },
+      "reduction_vs_html_percent": 74.8,
+      "markdown_vs_html_percent": 90.8
+    },
+    {
+      "id": "thoughts/ai-agents-need-more-authority-not-more-intelligence",
+      "title": "AI agents don't need more intelligence. They need more authority.",
+      "conventional_html": {
+        "bytes": 89775,
+        "estimated_tokens": 22435
+      },
+      "markdown_card": {
+        "bytes": 6894,
+        "estimated_tokens": 1724
+      },
+      "ai_view_html": {
+        "bytes": 10093,
+        "estimated_tokens": 2520
+      },
+      "mcp_fetch_response": {
+        "bytes": 21478,
+        "estimated_tokens": 5370
+      },
+      "mcp_content_only": {
+        "bytes": 6402,
+        "estimated_tokens": 1601
+      },
+      "reduction_vs_html_percent": 76.1,
+      "markdown_vs_html_percent": 92.3
+    }
+  ],
+  "search_relevance": {
+    "queries": 12,
+    "hit_at_1": 12,
+    "hit_at_3": 12,
+    "hit_at_1_rate": 1,
+    "hit_at_3_rate": 1,
+    "queries_detail": [
+      {
+        "query": "deterministic authorization for ai agents",
+        "expected": "thoughts/deterministic-authorization-for-ai-agents",
+        "rank": 1,
+        "top3": [
+          "thoughts/deterministic-authorization-for-ai-agents",
+          "thoughts/no-llm-in-the-authorization-path",
+          "thoughts/money-layer-for-ai-agents"
+        ]
+      },
+      {
+        "query": "why ai agents need permission systems",
+        "expected": "thoughts/why-ai-agents-need-permission-systems",
+        "rank": 1,
+        "top3": [
+          "thoughts/why-ai-agents-need-permission-systems",
+          "thoughts/ai-agents-need-more-authority-not-more-intelligence",
+          "thoughts/what-comes-after-the-creator-economy"
+        ]
+      },
+      {
+        "query": "Noesia is now Know Computer",
+        "expected": "notes/noesia-is-now-know-computer",
+        "rank": 1,
+        "top3": [
+          "notes/noesia-is-now-know-computer",
+          "thoughts/why-im-building-knowcomputer",
+          "it/work/archive"
+        ]
+      },
+      {
+        "query": "hash chained ledger audit trail agent payments",
+        "expected": "thoughts/why-agent-payments-need-an-append-only-audit-trail",
+        "rank": 1,
+        "top3": [
+          "thoughts/why-agent-payments-need-an-append-only-audit-trail",
+          "notes/what-a-security-audit-taught-me",
+          "thoughts/why-ai-agents-need-permission-systems"
+        ]
+      },
+      {
+        "query": "idempotent payments for ai agents",
+        "expected": "notes/idempotent-payments-for-ai-agents",
+        "rank": 1,
+        "top3": [
+          "notes/idempotent-payments-for-ai-agents",
+          "thoughts/why-ai-agents-keep-stopping-at-checkout",
+          "thoughts/money-layer-for-ai-agents"
+        ]
+      },
+      {
+        "query": "Anyone human intelligence economy",
+        "expected": "work/anyone",
+        "rank": 1,
+        "top3": [
+          "work/anyone",
+          "it/work/anyone",
+          "es/work/anyone"
+        ]
+      },
+      {
+        "query": "who is Mattia Ciuni",
+        "expected": "about",
+        "rank": 1,
+        "top3": [
+          "about",
+          "home",
+          "it/about"
+        ]
+      },
+      {
+        "query": "personal context layer Know Computer",
+        "expected": "thoughts/why-im-building-knowcomputer",
+        "rank": 1,
+        "top3": [
+          "thoughts/why-im-building-knowcomputer",
+          "notes/noesia-is-now-know-computer",
+          "work/archive"
+        ]
+      },
+      {
+        "query": "revocation stop an agent mid flight",
+        "expected": "thoughts/revocation-how-to-stop-an-agent-mid-flight",
+        "rank": 1,
+        "top3": [
+          "thoughts/revocation-how-to-stop-an-agent-mid-flight",
+          "thoughts/why-ai-agents-keep-stopping-at-checkout",
+          "thoughts/the-moment-ai-agents-stop-being-assistants"
+        ]
+      },
+      {
+        "query": "no llm in the authorization path",
+        "expected": "thoughts/no-llm-in-the-authorization-path",
+        "rank": 1,
+        "top3": [
+          "thoughts/no-llm-in-the-authorization-path",
+          "thoughts/deterministic-authorization-for-ai-agents",
+          "thoughts/the-authorization-layer-for-autonomous-agents"
+        ]
+      },
+      {
+        "query": "merchants tell an agent from a human",
+        "expected": "thoughts/only-23-percent-of-merchants-can-tell-an-agent-from-a-human",
+        "rank": 1,
+        "top3": [
+          "thoughts/only-23-percent-of-merchants-can-tell-an-agent-from-a-human",
+          "thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent",
+          "thoughts/the-moment-ai-agents-stop-being-assistants"
+        ]
+      },
+      {
+        "query": "artifact based hiring",
+        "expected": "thoughts/artifact-based-hiring",
+        "rank": 1,
+        "top3": [
+          "thoughts/artifact-based-hiring",
+          "thoughts/welcoming-alex-mwaniki-founding-engineer-core",
+          "notes/noesia-is-now-know-computer"
+        ]
+      }
+    ]
+  },
+  "context_vs_raw_pages": {
+    "topic": "deterministic authorization for AI agents",
+    "mcp_context_estimated_tokens": 1603,
+    "raw_html_pages_estimated_tokens": 61518,
+    "reduction_percent": 97.4
+  }
+}

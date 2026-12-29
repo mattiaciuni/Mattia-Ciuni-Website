@@ -30,3 +30,41 @@
   Cross-Origin-Opener-Policy: same-origin
   Link: </llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="service-doc"; type="text/markdown", </feed.xml>; rel="alternate"; type="application/rss+xml", </sitemap.xml>; rel="alternate"; type="application/xml"
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloud.umami.is https://www.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.clarity.ms https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://cloud.umami.is https://*.clarity.ms https://*.google-analytics.com https://*.analytics.google.com https://huggingface.co https://*.hf.co https://*.huggingface.co https://cdn.jsdelivr.net; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# Public knowledge infrastructure (read-only, anonymous)
+/knowledge/*
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+
+/dataset/*
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+
+/markdown/*
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+
+/graph.jsonld
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  Content-Type: application/ld+json; charset=utf-8
+
+/graph.ttl
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  Content-Type: text/turtle; charset=utf-8
+
+/graph.nt
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  Content-Type: application/n-triples; charset=utf-8
+
+/identity.jsonld
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  Content-Type: application/ld+json; charset=utf-8
+
+/openapi.json
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json; charset=utf-8

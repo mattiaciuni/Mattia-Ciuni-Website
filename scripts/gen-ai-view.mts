@@ -139,7 +139,7 @@ ${markdown}
 <body>
 <header>
 <nav aria-label="View switch">
-<a href="${esc(spec.canonical)}">Human View</a> · <strong>AI View</strong> · <a href="/ai/articles/">All articles</a> · <a href="/ai/index.json">index.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>
+<a href="${esc(spec.canonical)}">Human View</a> · <strong>AI View</strong> · <a href="/mcp/">MCP</a> · <a href="/ai/articles/">All articles</a> · <a href="/ai/index.json">index.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>
 </nav>
 </header>
 <main>
@@ -188,6 +188,8 @@ addPage({
 <li><a href="/ai/index.json">index.json — structured index of every representation</a></li>
 <li><a href="/llms.txt">llms.txt — short guide for language models</a></li>
 <li><a href="/llms-full.txt">llms-full.txt — full public content as compact markdown</a></li>
+<li><a href="/mcp/">MCP — public read-only Model Context Protocol server</a></li>
+<li><a href="/api/">REST API</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/dataset/">Dataset</a> · <a href="/graph/">Knowledge graph</a></li>
 </ul>
 <p>Human View: <a href="/">${BASE}/</a>. Markdown cards for every public page use the same path with a .md extension. Content negotiation: send <code>Accept: text/markdown</code> to a public page URL.</p>`,
   indexEntry: { type: "home", title: BRAND.founder, description: identity.descriptor, humanUrl: `${BASE}/`, aiUrl: `${BASE}/ai/` },

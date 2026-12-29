@@ -80,6 +80,57 @@ const catalog = {
         },
       ],
     },
+    {
+      anchor: base + "/mcp",
+      "service-desc": [
+        {
+          href: base + "/.well-known/mcp.json",
+          type: "application/json",
+          title: "MCP server manifest",
+        },
+      ],
+      "service-doc": [
+        {
+          href: base + "/mcp/",
+          type: "text/html",
+          title: "MCP integration page",
+        },
+      ],
+    },
+    {
+      anchor: base + "/api/v1",
+      "service-desc": [
+        {
+          href: base + "/openapi.json",
+          type: "application/json",
+          title: "OpenAPI specification",
+        },
+      ],
+      "service-doc": [
+        {
+          href: base + "/api/",
+          type: "text/html",
+          title: "REST API documentation",
+        },
+      ],
+    },
+    {
+      anchor: base + "/a2a",
+      "service-desc": [
+        {
+          href: base + "/.well-known/agent-card.json",
+          type: "application/json",
+          title: "A2A Agent Card",
+        },
+      ],
+      "service-doc": [
+        {
+          href: base + "/intelligence/",
+          type: "text/html",
+          title: "Public intelligence infrastructure",
+        },
+      ],
+    },
   ],
 };
 write(".well-known/api-catalog", JSON.stringify(catalog, null, 2) + "\n");
@@ -114,6 +165,16 @@ const ard = {
       representativeQueries: [
         "Find short notes about AI agents and payment infrastructure",
         "What does Mattia write about reliable agentic systems?",
+      ],
+    },
+    {
+      identifier: `urn:air:${hostname}:service:mcp`,
+      displayName: "Mattia Ciuni Public Knowledge MCP Server",
+      type: "application/json",
+      url: `${base}/.well-known/mcp.json`,
+      representativeQueries: [
+        "Connect to Mattia Ciuni's public knowledge MCP server",
+        "Search Mattia Ciuni's published knowledge with citations",
       ],
     },
     {

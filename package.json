@@ -12,13 +12,13 @@
     "dev": "next dev",
     "dev:pages": "node scripts/dev-pages.mjs",
     "preview": "npm run dev:pages",
-    "predev": "node scripts/gen-cards.mjs && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs",
+    "predev": "node scripts/gen-cards.mjs && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-knowledge.mjs",
     "prebuild": "node scripts/gen-cms-copy.mjs && tsx scripts/gen-cms-seed.mts && node scripts/check-heading-sizes.mjs && node scripts/check-brand.mjs && tsx scripts/gen-audio.mts --check",
     "audio:generate": "tsx scripts/gen-audio.mts",
     "audio:check": "tsx scripts/gen-audio.mts --check",
     "test:audio": "node scripts/test-audio.mjs",
     "build": "next build",
-    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
+    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/gen-knowledge.mjs && node scripts/gen-openapi.mjs && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
     "start": "next start",
     "lint": "eslint .",
     "check:brand": "node scripts/check-brand.mjs",
@@ -53,7 +53,10 @@
     "test:admin-panel": "node scripts/check-heading-sizes.mjs && tsx scripts/test-media.mjs && tsx scripts/test-media-api.mjs && tsx scripts/test-admin-actions.mjs",
     "images:optimize": "node scripts/optimize-images.mjs",
     "perf:check": "node scripts/perf-check.mjs",
-    "check:ai-view": "node scripts/check-ai-view.mjs"
+    "check:ai-view": "node scripts/check-ai-view.mjs",
+    "test:mcp": "node scripts/test-mcp.mjs",
+    "test:knowledge": "node scripts/test-knowledge.mjs",
+    "mcp:stdio": "node scripts/mcp-stdio.mjs"
   },
   "dependencies": {
     "@xenova/transformers": "^2.17.2",
@@ -68,7 +71,8 @@
     "tesseract.js": "^7.0.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "sparqljs": "^3.7.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -86,6 +90,7 @@
     "postcss": "8.4.38",
     "tailwindcss": "3.4.4",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@modelcontextprotocol/sdk": "^1.32.3"
   }
 }

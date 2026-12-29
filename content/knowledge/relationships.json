@@ -1,0 +1,38 @@
+[
+  {
+    "subject": "mattia-ciuni",
+    "predicate": "founded",
+    "object": "anyone",
+    "derivedFrom": {
+      "rule": "identity.role states Founder & CEO of Anyone",
+      "sourceDocument": "about"
+    }
+  },
+  {
+    "subject": "know-computer",
+    "predicate": "supersedes",
+    "object": "noesia",
+    "derivedFrom": {
+      "rule": "published note states Noesia is now Know Computer",
+      "sourceDocument": "notes/noesia-is-now-know-computer"
+    }
+  },
+  {
+    "subject": "noesia",
+    "predicate": "evolved_from",
+    "object": "payle",
+    "derivedFrom": {
+      "rule": "published note states Payle came first, then Ceilya, then Noesia",
+      "sourceDocument": "notes/noesia-is-now-know-computer"
+    }
+  },
+  {
+    "subject": "know-computer",
+    "predicate": "evolved_from",
+    "object": "noesia",
+    "derivedFrom": {
+      "rule": "published note states Noesia is now Know Computer",
+      "sourceDocument": "notes/noesia-is-now-know-computer"
+    }
+  }
+]

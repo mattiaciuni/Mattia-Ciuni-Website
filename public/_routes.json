@@ -62,7 +62,21 @@
     "/admin/*",
     "/.well-known/*",
     "/api/admin/*",
-    "/media/*"
+    "/media/*",
+    "/mcp/*",
+    "/a2a",
+    "/api/v1",
+    "/api/v1/*",
+    "/intelligence/*",
+    "/graph/*",
+    "/dataset/*",
+    "/sparql/*",
+    "/api/",
+    "/sparql",
+    "/mcp",
+    "/intelligence",
+    "/graph",
+    "/dataset"
   ],
   "exclude": []
 }

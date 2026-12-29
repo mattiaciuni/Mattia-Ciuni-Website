@@ -78,6 +78,12 @@ export default function ViewSwitch() {
         >
           AI View
         </a>
+        <a
+          href="/mcp/"
+          className="rounded-full px-2 py-[5px] text-gray-1000 outline-none hover:text-[#0877D8] focus-visible:ring-2 focus-visible:ring-[#69B8ED] dark:text-gray-100 dark:hover:text-[#69B8ED]"
+        >
+          MCP
+        </a>
       </div>
       <div
         id="view-switch-tooltip"

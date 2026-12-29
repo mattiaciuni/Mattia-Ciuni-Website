@@ -6,6 +6,7 @@ Minimal developer site (stile jakub.kr), tema chiaro fisso `#FCFCFC`, colonna 69
 
 Tre file, e sono il contratto del sito — non si scrive un articolo senza il secondo, non si tocca la SEO senza il primo:
 
+- **[`docs/HUMAN-INTELLIGENCE-NODE.md`](docs/HUMAN-INTELLIGENCE-NODE.md)** — the public knowledge infrastructure: MCP at `/mcp`, REST `/api/v1`, A2A, Markdown, JSON-LD, graph, SPARQL, WebFinger, dataset, tests, benchmarks, cost projections and deployment gates.
 - **[`docs/SEO.md`](docs/SEO.md)** — come la SEO è fatta **qui**: chi scrive quale file, cosa si genera da cosa, i comandi che controllano.
 - **[`docs/AUTHORING.md`](docs/AUTHORING.md)** — come si scrive un articolo: campi, blocchi, sintassi, e le **regole dei collegamenti** (ogni articolo nomina almeno un altro articolo e una nota, le sezioni si citano con `#anchor`).
 - **[`docs/SEO-GEO-AI.md`](docs/SEO-GEO-AI.md)** — l'impianto completo per tre lettori (motore di ricerca, motore generativo, agente), cosa è generico e cosa è dato di questo sito, e la lista di **cosa non si pubblica e perché**.

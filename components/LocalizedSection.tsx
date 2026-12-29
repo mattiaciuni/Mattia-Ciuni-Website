@@ -13,14 +13,14 @@ import { uiCopy } from "@/lib/i18n-ui";
 import { identityPages } from "@/lib/identity-pages";
 import { legalExtraCopy } from "@/lib/legal-i18n";
 
-type Section = "about" | "work" | "thoughts" | "notes" | "feedback" | "privacy" | "terms" | "cookies" | "legal" | "newsletter" | "link" | "voice-notes" | "videos" | "accessibility" | "ai-transparency";
+type Section = "about" | "work" | "thoughts" | "notes" | "feedback" | "privacy" | "terms" | "cookies" | "legal" | "newsletter" | "link" | "voice-notes" | "videos" | "accessibility" | "ai-transparency" | "mcp" | "intelligence" | "api" | "dataset" | "graph" | "sparql";
 
 const sectionNames: Record<Locale, Record<Section, string>> = {
-  en: { about: "About", work: "Work", thoughts: "Thoughts", notes: "Notes", feedback: "Feedback", privacy: "Privacy Policy", terms: "Terms of Service", cookies: "Cookies", legal: "Legal Center", newsletter: "Newsletter", link: "Links", "voice-notes": "Voice Notes", videos: "Videos", accessibility: "Accessibility", "ai-transparency": "AI Transparency" },
-  it: { about: "Chi sono", work: "Lavoro", thoughts: "Pensieri", notes: "Note", feedback: "Feedback", privacy: "Privacy", terms: "Termini di servizio", cookies: "Cookie", legal: "Centro legale", newsletter: "Newsletter", link: "Link", "voice-notes": "Note vocali", videos: "Video", accessibility: "Accessibilità", "ai-transparency": "Trasparenza AI" },
-  fr: { about: "À propos", work: "Travail", thoughts: "Réflexions", notes: "Notes", feedback: "Retours", privacy: "Confidentialité", terms: "Conditions", cookies: "Cookies", legal: "Centre juridique", newsletter: "Newsletter", link: "Liens", "voice-notes": "Notes vocales", videos: "Vidéos", accessibility: "Accessibilité", "ai-transparency": "Transparence IA" },
-  es: { about: "Sobre mí", work: "Trabajo", thoughts: "Ideas", notes: "Notas", feedback: "Comentarios", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", legal: "Centro legal", newsletter: "Newsletter", link: "Enlaces", "voice-notes": "Notas de voz", videos: "Vídeos", accessibility: "Accesibilidad", "ai-transparency": "Transparencia IA" },
-  de: { about: "Über mich", work: "Arbeit", thoughts: "Gedanken", notes: "Notizen", feedback: "Feedback", privacy: "Datenschutz", terms: "Bedingungen", cookies: "Cookies", legal: "Rechtliches", newsletter: "Newsletter", link: "Links", "voice-notes": "Sprachnotizen", videos: "Videos", accessibility: "Barrierefreiheit", "ai-transparency": "KI-Transparenz" },
+  en: { about: "About", work: "Work", thoughts: "Thoughts", notes: "Notes", feedback: "Feedback", privacy: "Privacy Policy", terms: "Terms of Service", cookies: "Cookies", legal: "Legal Center", newsletter: "Newsletter", link: "Links", "voice-notes": "Voice Notes", videos: "Videos", accessibility: "Accessibility", "ai-transparency": "AI Transparency", mcp: "MCP server", intelligence: "Intelligence", api: "REST API", dataset: "Dataset", graph: "Knowledge graph", sparql: "SPARQL" },
+  it: { about: "Chi sono", work: "Lavoro", thoughts: "Pensieri", notes: "Note", feedback: "Feedback", privacy: "Privacy", terms: "Termini di servizio", cookies: "Cookie", legal: "Centro legale", newsletter: "Newsletter", link: "Link", "voice-notes": "Note vocali", videos: "Video", accessibility: "Accessibilità", "ai-transparency": "Trasparenza AI", mcp: "Server MCP", intelligence: "Intelligence", api: "REST API", dataset: "Dataset", graph: "Grafo della conoscenza", sparql: "SPARQL" },
+  fr: { about: "À propos", work: "Travail", thoughts: "Réflexions", notes: "Notes", feedback: "Retours", privacy: "Confidentialité", terms: "Conditions", cookies: "Cookies", legal: "Centre juridique", newsletter: "Newsletter", link: "Liens", "voice-notes": "Notes vocales", videos: "Vidéos", accessibility: "Accessibilité", "ai-transparency": "Transparence IA", mcp: "Serveur MCP", intelligence: "Intelligence", api: "API REST", dataset: "Dataset", graph: "Graphe de connaissances", sparql: "SPARQL" },
+  es: { about: "Sobre mí", work: "Trabajo", thoughts: "Ideas", notes: "Notas", feedback: "Comentarios", privacy: "Privacidad", terms: "Términos", cookies: "Cookies", legal: "Centro legal", newsletter: "Newsletter", link: "Enlaces", "voice-notes": "Notas de voz", videos: "Vídeos", accessibility: "Accesibilidad", "ai-transparency": "Transparencia IA", mcp: "Servidor MCP", intelligence: "Intelligence", api: "API REST", dataset: "Dataset", graph: "Grafo de conocimiento", sparql: "SPARQL" },
+  de: { about: "Über mich", work: "Arbeit", thoughts: "Gedanken", notes: "Notizen", feedback: "Feedback", privacy: "Datenschutz", terms: "Bedingungen", cookies: "Cookies", legal: "Rechtliches", newsletter: "Newsletter", link: "Links", "voice-notes": "Sprachnotizen", videos: "Videos", accessibility: "Barrierefreiheit", "ai-transparency": "KI-Transparenz", mcp: "MCP-Server", intelligence: "Intelligence", api: "REST-API", dataset: "Dataset", graph: "Wissensgraph", sparql: "SPARQL" },
 };
 
 const navSections: Section[] = ["about", "work", "thoughts", "notes", "feedback"];
@@ -40,6 +40,12 @@ function LegalContent({ locale, section }: { locale: Locale; section: Section })
     about: [text.aboutBody], work: [text.workBody], thoughts: [text.shortThoughts], notes: [text.longNotes], feedback: [text.feedbackBody],
     accessibility: legalExtraCopy[locale].accessibility,
     "ai-transparency": legalExtraCopy[locale]["ai-transparency"],
+    mcp: [locale === "it" ? "Documentazione tecnica del server MCP pubblico. La documentazione completa è in inglese su /mcp/." : "Technical documentation for the public MCP server. Full documentation is maintained in English at /mcp/."],
+    intelligence: [locale === "it" ? "Infrastruttura pubblica della conoscenza. Documentazione completa in inglese su /intelligence/." : "Public knowledge infrastructure. Full documentation is maintained in English at /intelligence/."],
+    api: [locale === "it" ? "API REST pubblica in sola lettura. Documentazione completa in inglese su /api/." : "Public read-only REST API. Full documentation is maintained in English at /api/."],
+    dataset: [locale === "it" ? "Dataset pubblico versionato. Documentazione completa in inglese su /dataset/." : "Versioned public dataset. Full documentation is maintained in English at /dataset/."],
+    graph: [locale === "it" ? "Grafo pubblico della conoscenza. Documentazione completa in inglese su /graph/." : "Public knowledge graph. Full documentation is maintained in English at /graph/."],
+    sparql: [locale === "it" ? "Endpoint SPARQL pubblico in sola lettura. Documentazione completa in inglese su /sparql/." : "Public read-only SPARQL endpoint. Full documentation is maintained in English at /sparql/."],
   };
   return <div className="space-y-5 text-text-paragraph">{paragraphs[section].map((paragraph) => <p key={paragraph} className="m-0">{paragraph}</p>)}</div>;
 }
@@ -74,6 +80,16 @@ export function LocalizedSection({ locale, section }: { locale: Locale; section:
       : section === "work" ? <>
         <section className="mb-16 sm:mb-24"><h1 className="max-w-[620px] font-serif text-4xl font-medium leading-tight sm:text-5xl">{ui.workHero}</h1><p className="mt-6 max-w-[600px] text-lg text-text-paragraph">{text.workBody}</p></section><section className="mb-16 border-t border-gray-300 pt-8"><h2 className="font-serif text-3xl">Anyone</h2><LegalContent locale={locale} section="work" /><div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-1000"><Link href={`/${locale}/work/anyone/`} className="article-underline">{identityPages[locale].project.eyebrow} →</Link><Link href={`/${locale}/work/archive/`} className="article-underline">{identityPages[locale].archive.eyebrow} →</Link></div></section><section className="border-t border-gray-300 pt-8"><h2 className="font-serif text-3xl">{ui.celeste}</h2><p className="mt-5 text-text-paragraph">{ui.celesteBody}</p></section>
       </> : section === "about" ? <><section className="mb-16 sm:mb-24"><h1 className="max-w-[600px] font-serif text-4xl font-medium leading-tight sm:text-5xl">{text.aboutLead}</h1><p className="mt-6 max-w-[600px] text-lg text-text-paragraph">{text.aboutBody}</p></section><section className="mb-16 border-t border-gray-300 pt-8"><h2 className="font-serif text-2xl">{ui.aboutWhat}</h2><LegalContent locale={locale} section="about" /></section></> : <><section className="mb-16 sm:mb-24"><h1 className="font-serif text-4xl font-medium leading-tight sm:text-5xl">{title}</h1><div className="mt-6 max-w-[600px]"><LegalContent locale={locale} section={section} /></div></section></>}
+
+      {([ "mcp", "intelligence", "api", "dataset", "graph", "sparql"] as Section[]).includes(section) && (
+        <nav aria-label="Public infrastructure" className="mt-10 border-t border-gray-300">
+          {(["mcp", "intelligence", "api", "dataset", "graph", "sparql"] as Section[]).map((target) => (
+            <Link key={target} href={`/${locale}/${target}/`} className="flex items-center justify-between border-b border-gray-300 py-4">
+              <span className="font-serif text-lg">{sectionNames[locale][target]}</span><span className="text-gray-1000">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <nav aria-label={text.language} className="mt-16 border-t border-gray-300">{navSections.map((target) => <Link key={target} href={`/${locale}/${target}/`} className="flex items-center justify-between border-b border-gray-300 py-4"><span className="font-serif text-lg">{sectionNames[locale][target]}</span><span className="text-gray-1000">→</span></Link>)}</nav>
     </main>

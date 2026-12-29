@@ -17,7 +17,7 @@ import { NewsletterSection } from "@/components/NewsletterSection";
 import { uiCopy } from "@/lib/i18n-ui";
 import { legalExtraCopy, legalExtraTitles } from "@/lib/legal-i18n";
 
-const SECTIONS = ["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "accessibility", "ai-transparency"] as const;
+const SECTIONS = ["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "accessibility", "ai-transparency", "mcp", "intelligence", "api", "dataset", "graph", "sparql"] as const;
 type Section = (typeof SECTIONS)[number];
 
 type HomeCopy = {
@@ -45,6 +45,12 @@ function sectionText(locale: Locale, section: Section) {
     about: { title: text.about, body: text.aboutBody }, work: { title: text.work, body: text.workBody }, thoughts: { title: text.thoughts, body: text.shortThoughts }, notes: { title: text.notes, body: text.longNotes }, feedback: { title: text.feedback, body: text.feedbackBody }, privacy: { title: text.privacy, body: locale === "it" ? "Come raccolgo, uso e proteggo i dati quando visiti questo sito." : "How this site collects, uses and protects information when you visit." }, terms: { title: text.terms, body: locale === "it" ? "Le regole che si applicano all'uso di questo sito e dei suoi contenuti." : "The rules that apply when you use this site and its public content." }, cookies: { title: text.cookies, body: locale === "it" ? "Le tecnologie di archiviazione usate da questo sito." : "The storage technologies used by this site." }, legal: { title: text.legal, body: locale === "it" ? "Documenti, contatti e informazioni legali del sito." : "Site documents, contacts and legal information." }, newsletter: { title: text.newsletter, body: locale === "it" ? "Una email a settimana: cosa ho spedito, cosa si è rotto e cosa ho deciso." : "One email a week: what I shipped, what broke and what I decided." }, link: { title: text.link, body: text.founder }, "voice-notes": { title: home.voice, body: home.voiceBody }, videos: { title: home.videos, body: home.videosBody },
     accessibility: { title: legalExtraTitles[locale].accessibility, body: legalExtraCopy[locale].accessibility[0] },
     "ai-transparency": { title: legalExtraTitles[locale]["ai-transparency"], body: legalExtraCopy[locale]["ai-transparency"][0] },
+    mcp: { title: "MCP server", body: locale === "it" ? "Server Model Context Protocol pubblico e in sola lettura per la conoscenza pubblica di Mattia Ciuni. Documentazione tecnica in inglese." : "Public read-only Model Context Protocol server for Mattia Ciuni's public knowledge. Technical documentation is maintained in English." },
+    intelligence: { title: "Intelligence", body: locale === "it" ? "Una snapshot pubblica della conoscenza, servita attraverso protocolli aperti. Documentazione tecnica in inglese." : "One public knowledge snapshot served through open protocols. Technical documentation is maintained in English." },
+    api: { title: "REST API", body: locale === "it" ? "API REST v1 in sola lettura per la conoscenza pubblica. Documentazione tecnica in inglese." : "Read-only REST API v1 for the public knowledge snapshot. Technical documentation is maintained in English." },
+    dataset: { title: "Dataset", body: locale === "it" ? "Dataset pubblico versionato con checksum e manifest. Documentazione tecnica in inglese." : "Versioned public dataset with checksums and manifest. Technical documentation is maintained in English." },
+    graph: { title: "Knowledge graph", body: locale === "it" ? "Grafo deterministico e versionato della conoscenza pubblica. Documentazione tecnica in inglese." : "Deterministic versioned graph of the public knowledge. Technical documentation is maintained in English." },
+    sparql: { title: "SPARQL", body: locale === "it" ? "Endpoint SPARQL 1.1 in sola lettura sul grafo pubblico. Documentazione tecnica in inglese." : "Read-only SPARQL 1.1 endpoint over the public graph. Technical documentation is maintained in English." },
   };
   return content[section];
 }

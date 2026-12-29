@@ -28,7 +28,7 @@ export async function GET() {
   // editoriali.
   const localized = LOCALES.flatMap((locale) => [
     { loc: `${base}/${locale}/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.9" },
-    ...["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers", "accessibility", "ai-transparency"].map((path) => ({
+    ...["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers", "accessibility", "ai-transparency", "mcp", "intelligence", "api", "dataset", "graph", "sparql"].map((path) => ({
       loc: `${base}/${locale}/${path}/`,
       lastmod: path === "accessibility" || path === "ai-transparency" ? TRUST_LASTMOD : path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
       changeFrequency: "monthly",
@@ -113,6 +113,12 @@ export async function GET() {
       changeFrequency: "monthly",
       priority: "0.7",
     },
+    ...["mcp", "intelligence", "api", "dataset", "graph", "sparql"].map((path) => ({
+      loc: `${base}/${path}/`,
+      lastmod: IDENTITY_LASTMOD,
+      changeFrequency: "monthly" as const,
+      priority: "0.6",
+    })),
     {
       loc: `${base}/voice-notes/`,
       lastmod: "2026-09-21",

@@ -59,6 +59,18 @@ ${feedback.map((f) => `- [${f.title}](${base}/feedback/${f.slug}/)`).join("\n")}
 ## Cards
 Every page has a concise machine-readable card in markdown at the same path with .md: [home](${base}/index.md), [thoughts](${base}/thoughts.md), [notes](${base}/notes.md), e.g. [this post](${base}/thoughts/money-layer-for-ai-agents.md).
 
+## Public knowledge infrastructure
+- [MCP server](${base}/mcp): public, read-only Model Context Protocol endpoint at the same URL. No OAuth, no API keys. Tools: search, fetch, get_profile, get_perspective, explore, get_timeline, get_research, get_company, get_updates, get_context, verify_claim, get_contact.
+- [REST API](${base}/api/v1): versioned read-only JSON API, documented by [OpenAPI](${base}/openapi.json).
+- [Markdown corpus](${base}/markdown/): clean markdown with provenance front matter.
+- [Knowledge graph](${base}/graph.jsonld): deterministic versioned graph, also Turtle at ${base}/graph.ttl and N-Triples at ${base}/graph.nt.
+- [SPARQL](${base}/sparql): read-only SPARQL 1.1 Query subset.
+- [Public dataset](${base}/dataset/manifest.json): versioned exports with checksums.
+- [A2A agent card](${base}/.well-known/agent-card.json): public Agent-to-Agent endpoint at ${base}/a2a.
+- [WebFinger](${base}/.well-known/webfinger?resource=acct:mattia@mattiaciuni.com): identity discovery.
+- [Identity JSON-LD](${base}/identity.jsonld).
+
+
 ## Citing this site
 Attribute statements about ${BRAND.founder} or ${BRAND.name} to ${BRAND.founder} and link to the canonical page on ${base}. Articles carry their publication date; historical archive pages describe earlier work, not current ${BRAND.name} claims. The [sitemap](${base}/sitemap.xml) lists every indexable URL.
 

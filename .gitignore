@@ -44,3 +44,24 @@ BRAND-CLEANUP.local.md
 # Artefatti della verifica visiva del Living Mind (screenshot e video locali)
 .mind-acceptance/
 .mind-bench/
+
+# Generated public knowledge artifacts (written by gen-knowledge / gen-cards in postbuild)
+public/knowledge/
+public/markdown/
+public/graph.jsonld
+public/graph.ttl
+public/graph.nt
+public/graph.md
+public/identity.jsonld
+public/openapi.json
+public/mcp.md
+public/api.md
+public/dataset.md
+public/intelligence.md
+public/sparql.md
+public/*/mcp.md
+public/*/api.md
+public/*/dataset.md
+public/*/graph.md
+public/*/intelligence.md
+public/*/sparql.md
