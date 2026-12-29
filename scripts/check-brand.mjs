@@ -125,6 +125,7 @@ const hostRules = [
   // No ToMinds domain is verified yet. Any host carrying the token is blocked
   // until control of a domain is verified and this rule is updated on purpose.
   { token: "tominds", host: "mattiaciuni.com", era: "current" },
+  { token: "anyoneis", host: "anyoneis.com", era: "current" },
   { token: "noesia", host: "withnoesia.com", era: "historical" },
 ];
 

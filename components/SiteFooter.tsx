@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ForAICard } from "@/components/ForAICard";
+import ViewSwitch from "@/components/ViewSwitch";
 import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon } from "@/components/ui/static-icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -45,7 +46,10 @@ export function SiteFooter() {
           {text.feed} <ArrowUpRightIcon size={15} className="inline-flex shrink-0" />
         </a>
         <span>© 2026 Mattia Ciuni, Founder &amp; CEO of ToMinds. Building intelligence. Staying human.</span>
-        <ForAICard />
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <ViewSwitch />
+          <ForAICard />
+        </div>
       </div>
       {/*
         I due canali che non stavano in nessun'altra pagina: i video su YouTube

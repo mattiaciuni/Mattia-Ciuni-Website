@@ -20,7 +20,13 @@ export async function GET() {
 
   const text = `# Mattia Ciuni
 
-> Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: Building intelligence. Staying human. ToMinds is in development; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
+> Mattia Ciuni is the Founder of Anyone (https://anyoneis.com), an Intelligence Network exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: Building intelligence. Staying human. The company is in development; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
+
+## AI-native representations
+- [AI View](${base}/ai/): dedicated pure semantic HTML equivalence for machines, one page per public article and section, no CSS or JavaScript.
+- [AI index](${base}/ai/index.json): structured index of every public page with Human View, AI View and markdown links.
+- [Full content](${base}/llms-full.txt): all published articles, notes and feedback in compact markdown.
+- Markdown cards: append .md to any public page path, or send Accept: text/markdown to the page URL.
 
 ## About Mattia Ciuni
 - [Mattia Ciuni](${base}/): Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy.

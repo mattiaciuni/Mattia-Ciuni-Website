@@ -337,6 +337,16 @@ check(
     post.includes(`rel="alternate" type="text/markdown" href="${PROD}/thoughts/money-layer-for-ai-agents.md"`) &&
     note.includes("rel=\"alternate\" type=\"text/markdown\"")
 );
+const aiIndexJson = JSON.parse(read("ai/index.json"));
+check("ai-view: index.json is valid and lists every published article", aiIndexJson.version === 1 && aiIndexJson.pages.filter((p) => p.type === "article").length === postCount && aiIndexJson.brand.company === "Anyone" && aiIndexJson.brand.website === "https://anyoneis.com");
+check("ai-view: section pages exist (home, about, articles, research, work)", ["ai/index.html", "ai/about/index.html", "ai/articles/index.html", "ai/research/index.html", "ai/work/index.html"].every((f) => fs.existsSync(path.join(out, f))));
+const aiSample = read("ai/articles/money-layer-for-ai-agents/index.html");
+check("ai-view: article page is pure semantic HTML without CSS, JS or images", aiSample.includes("<article>") && !/<script|<style|<img|<svg|\sstyle=|\son[a-z]+=/i.test(aiSample));
+check("ai-view: article canonical points to the Human View URL", aiSample.includes(`<link rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/">`) && aiSample.includes('href="/thoughts/money-layer-for-ai-agents/"'));
+check("ai-view: article count matches published posts", (aiIndexJson.pages.filter((p) => p.type === "article").length) === postCount);
+const aiMetrics = JSON.parse(read("ai/metrics.json"));
+check("ai-view: measured token reduction is substantial", aiMetrics.summary.aiRawTokens < aiMetrics.summary.humanRawTokens && aiMetrics.summary.reductionPercent >= 80 && aiMetrics.pages["/thoughts/money-layer-for-ai-agents/"]?.reductionPercent >= 80);
+check("ai-view: llms-full.txt contains full public content", fs.existsSync(path.join(out, "llms-full.txt")) && read("llms-full.txt").includes("## Why AI agents need permission systems") && read("llms-full.txt").includes("## The money layer for AI agents"));
 const llmtxt = read("llms.txt");
 check("llms.txt: valid", llmtxt.startsWith("# Mattia Ciuni") && llmtxt.includes("## Thoughts") && llmtxt.includes("## Notes") && llmtxt.includes("## Feedback") && llmtxt.includes("/thoughts/") && llmtxt.includes("/notes/") && llmtxt.includes("/feedback/") && llmtxt.includes("/work/") && llmtxt.includes("mailto:") && llmtxt.includes(".md"));
 
@@ -1081,7 +1091,10 @@ const htmlPages = (dir, acc = []) => {
   }
   return acc;
 };
-const pages = htmlPages(out);
+// AI View pages (/ai/...) are deliberately pure semantic HTML without the
+// human site's head metadata, so the human-page sweeps below skip them and
+// dedicated AI View checks run separately.
+const pages = htmlPages(out).filter((file) => path.relative(out, file).split(path.sep)[0] !== "ai");
 
 // Ogni pagina dichiara la sua card **completa**: `width`, `height` e `type`.
 // Senza `type` alcuni lettori provano a indovinare il formato dall'indirizzo, e

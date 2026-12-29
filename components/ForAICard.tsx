@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { aiPathFor, markdownCardFor } from "@/lib/ai-view";
 
 export function ForAICard() {
   const pathname = usePathname() ?? "/";
@@ -11,10 +12,10 @@ export function ForAICard() {
   // a chiunque leggesse l'HTML che esiste una versione macchina di quella pagina.
   // Le pagine private non si annunciano, qui come in ogni indice.
   if (p === "/admin" || p.startsWith("/admin/")) return null;
-  const card = p === "/" ? "index.md" : p.slice(1) + ".md";
+  const card = markdownCardFor(pathname);
   return (
-    <p className="ml-auto text-xs">
-      For AI: <a href={"/" + card}>{card}</a>
+    <p className="text-xs">
+      For AI: <a href={card}>{card.replace(/^\//, "")}</a> · <a href={aiPathFor(pathname)}>AI View</a>
     </p>
   );
 }
