@@ -215,7 +215,7 @@ check("discovery catalogue uses the canonical origin", discovery.includes(base) 
 // --- middleware controls (source contract) --------------------------------
 const middleware = readFileSync(join(root, "functions", "_middleware.ts"), "utf8");
 check("middleware sets Vary: Accept on markdown negotiation", middleware.includes('Vary: "Accept"'));
-check("middleware sets Vary: Accept on HTML responses", middleware.includes('headers.set("Vary", "Accept")'));
+check("middleware sets Vary: Accept on HTML responses", middleware.includes('headers.set("Vary", mergeVary(headers.get("Vary"), "Accept"))'));
 check("middleware denies private paths before reading assets", middleware.includes("isPrivate") && middleware.includes("privatePath.endsWith(\".md\")"));
 
 // --- exported file count summary ------------------------------------------

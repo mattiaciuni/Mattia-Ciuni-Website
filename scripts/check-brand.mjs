@@ -156,6 +156,7 @@ const quoted = new Map([
   ["lib/mind-retrieval.ts", ['"tominds"']],
   ["scripts/mind-bench/dataset.mjs", ['"tominds"']],
   ["scripts/mind-bench/run-bench.ts", ['"tominds"', "|tominds|"]],
+  ["scripts/check-identity-parity.mts", ["ToMinds", "To Minds", "tominds"]],
 ]);
 
 // Preserved content and its generated seed keep the words of their own date.
@@ -174,6 +175,8 @@ const historicalContent = new Set([
 const isHistoricalContent = (file) =>
   historicalContent.has(file) ||
   file.startsWith("content/cms/job/") ||
+  // Internal editorial planning data from the pre-rename phase.
+  file.startsWith("editorial/") ||
   // Archived benchmark transcripts record what a model answered on a fixed
   // date, like archived search snapshots; host rules still apply.
   file.startsWith("mind-bench/baseline/");
@@ -193,7 +196,9 @@ const legacyRecords = (file) =>
   file === "docs/identity-migration.md" ||
   file.startsWith("docs/audits/") ||
   file.startsWith("TOMINDS_") ||
-  file.startsWith(".claude/");
+  file.startsWith(".claude/") ||
+  // Internal editorial planning records from before the rename.
+  file.startsWith("editorial/");
 
 // The card sources are held to a stricter rule than the rest of the repo: no
 // retired brand name at all, not even historical. Everywhere else a bare
