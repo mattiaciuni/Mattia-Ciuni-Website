@@ -157,6 +157,9 @@ const quoted = new Map([
   ["scripts/mind-bench/dataset.mjs", ['"tominds"']],
   ["scripts/mind-bench/run-bench.ts", ['"tominds"', "|tominds|"]],
   ["scripts/check-identity-parity.mts", ["ToMinds", "To Minds", "tominds"]],
+  // Negative retrieval fixture and its recorded result deliberately quote a stale claim.
+  ["scripts/eval-retrieval.mts", ["Mattia Ciuni is the founder of ToMinds"]],
+  ["release/RETRIEVAL_EVALUATION.md", ["Mattia Ciuni is the founder of ToMinds"]],
 ]);
 
 // Preserved content and its generated seed keep the words of their own date.
