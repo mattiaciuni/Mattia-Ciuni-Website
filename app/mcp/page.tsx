@@ -174,7 +174,8 @@ export default function McpPage() {
           <Link href="/api/" className="article-underline">REST API</Link>,{" "}
           <Link href="/dataset/" className="article-underline">public dataset</Link>,{" "}
           <Link href="/graph/" className="article-underline">knowledge graph</Link>,{" "}
-          <Link href="/sparql/" className="article-underline">SPARQL</Link>.
+          <Link href="/sparql/" className="article-underline">SPARQL</Link> and{" "}
+          <Link href="/support/" className="article-underline">Support</Link>.
         </p>
       </Section>
     </IntelligenceShell>

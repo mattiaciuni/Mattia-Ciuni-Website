@@ -113,7 +113,7 @@ export async function GET() {
       changeFrequency: "monthly",
       priority: "0.7",
     },
-    ...["mcp", "intelligence", "api", "dataset", "graph", "sparql"].map((path) => ({
+    ...["mcp", "intelligence", "api", "dataset", "graph", "sparql", "support"].map((path) => ({
       loc: `${base}/${path}/`,
       lastmod: IDENTITY_LASTMOD,
       changeFrequency: "monthly" as const,
