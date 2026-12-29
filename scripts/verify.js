@@ -178,9 +178,9 @@ const postCount = publishedSlugs("lib/posts.ts").length;
 // uscite restano com'erano) e ogni nuovo ZIP che alimenta la coda passa da qui.
 check("editorial: post slugs are unique", new Set(postEntries.map((e) => e.slug)).size === postEntries.length);
 const futurePosts = postEntries.filter((e) => e.date > BUILD_DAY);
-const validSlots = new Set(["09:00", "17:00"]);
+const validSlots = new Set(["09:00", "12:00", "15:00", "18:00"]);
 check(
-  "editorial: every scheduled piece has a 09:00 or 17:00 Rome slot",
+  "editorial: every scheduled piece has a Rome slot (09:00, 12:00, 15:00 or 18:00)",
   futurePosts.every((e) => validSlots.has(e.time)),
 );
 const futureByDay = new Map();
@@ -189,9 +189,9 @@ for (const e of futurePosts) {
   futureByDay.get(e.date).push(e);
 }
 const calendarOk = [...futureByDay.values()].every(
-  (list) => list.length <= 2 && new Set(list.map((e) => e.time)).size === list.length,
+  (list) => list.length <= 4 && new Set(list.map((e) => e.time)).size === list.length,
 );
-check("editorial: at most two pieces per day, one per slot (Europe/Rome)", calendarOk);
+check("editorial: at most four pieces per day, one per slot (Europe/Rome)", calendarOk);
 
 // Gli asset audio e i feed podcast sono generati dallo stesso manifest. Il
 // lettore audio è stato ritirato dalla vista: il manifest decide quali pezzi

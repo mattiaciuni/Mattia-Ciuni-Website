@@ -8,8 +8,8 @@
  * articles that are not already in `lib/posts.ts`, and appends them to the
  * editorial queue. The calendar rules are fixed:
  *
- *   - at most two pieces per day;
- *   - slots 09:00 and 17:00 Europe/Rome;
+ *   - at most four pieces per day;
+ *   - slots 09:00, 12:00, 15:00 and 18:00 Europe/Rome;
  *   - existing published and scheduled pieces are never moved;
  *   - new pieces fill the next free slots, never increase the daily rate;
  *   - order alternates topics and search intent inside the batch;
@@ -30,8 +30,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS_PATH = join(ROOT, "lib", "posts.ts");
 const TIME_ZONE = "Europe/Rome";
-const SLOTS = ["09:00", "17:00"];
-const MAX_PER_DAY = 2;
+const SLOTS = ["09:00", "12:00", "15:00", "18:00"];
+const MAX_PER_DAY = 4;
 const MIN_WORDS = 1000;
 
 const args = process.argv.slice(2);

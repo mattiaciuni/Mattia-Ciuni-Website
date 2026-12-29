@@ -1,0 +1,28 @@
+[
+ {
+  "slug": "why-im-building-tominds",
+  "date": "2027-01-10",
+  "id": "TM-001",
+  "title": "Why I'm Building ToMinds",
+  "category": "Thoughts",
+  "description": "Why I''m building ToMinds: an approach to connecting human knowledge through AI while keeping evidence, identity and permission intact.",
+  "query": "why I'm building ToMinds",
+  "intent": "Understand the founder's thesis, the problem and the boundaries of ToMinds as a project in development.",
+  "tags": [
+   "ToMinds",
+   "Human intelligence",
+   "Building in public"
+  ],
+  "keywords": [
+   "building ToMinds",
+   "intelligence network",
+   "human knowledge",
+   "human centered AI",
+   "human intelligence economy"
+  ],
+  "scores": {
+   "strategic": 2.0,
+   "technical": 1,
+   "thought": 5
+  },
+  "tokens": 

@@ -11,7 +11,6 @@ import { RelatedList } from "@/components/RelatedList";
 import { InlineText } from "@/components/RichText";
 import { ChevronRight } from "@/components/icons";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
-import { AudioPlayer } from "@/components/MediaPlayers";
 import { ArticleAudioPlayer } from "@/components/EditorialAudio";
 import { getAudioEpisode, isoDuration } from "@/lib/audio";
 import SectionCopyLink from "@/components/SectionCopyLink";
@@ -114,12 +113,7 @@ function RenderBlock({ block, index }: { block: Block; index: number }) {
         <code>{block.code}</code>
       </pre>
     );
-  if (block.type === "audio")
-    return (
-      <div className="my-1">
-        <AudioPlayer src={block.src} title={block.title} />
-      </div>
-    );
+  if (block.type === "audio") return null; // the voice player is retired from view
   return (
     <p data-audio-block={index} className="w-full text-text-paragraph">
       <InlineText text={block.text} />
