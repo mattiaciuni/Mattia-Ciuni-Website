@@ -67,10 +67,12 @@ contributor named in the post where one is credited.
 
 ## What is not here
 
-There is no server-side search endpoint, no server-side MCP server, no A2A agent, no
-authentication and no user accounts. The machine-readable surface is the list above
-plus static JSON/JSON-LD/plain representations, `/.well-known/openapi.json`,
-`/.well-known/api-catalog`, `/.well-known/ai-catalog.json`, `/.well-known/agent-skills/index.json`,
+There is no authentication and no user account. The machine-readable surface is the list
+above plus static JSON/JSON-LD/plain representations, a public read-only server-side MCP
+endpoint at `/mcp` (Streamable HTTP, tools and manifest in `/.well-known/mcp.json`), a
+read-only A2A agent at `/a2a` (`/.well-known/agent-card.json`), a read-only REST API at
+`/api/v1` (`/.well-known/openapi.json`), `/.well-known/api-catalog`,
+`/.well-known/ai-catalog.json`, `/.well-known/agent-skills/index.json`,
 `/.well-known/knowledge-graph.jsonld` and `/.well-known/dataset.json`. Browser WebMCP tools
 live in `/webmcp.js`; they require a browser with WebMCP support and are not a server API.
 

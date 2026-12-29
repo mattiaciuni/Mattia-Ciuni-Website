@@ -726,7 +726,7 @@ const openapi = {
   info: {
     title: "Mattia Ciuni — public representation API",
     version: "1.0.0",
-    description: "Read-only representations of public pages on mattiaciuni.com. There is no server-side MCP or A2A agent; WebMCP browser tools live at /webmcp.js. This contract documents only endpoints that exist.",
+    description: "Read-only representations of public pages on mattiaciuni.com. This contract documents HTTP content-negotiated representations and links to the implemented server-side MCP (/mcp) and A2A (/a2a) endpoints described in their own manifests. WebMCP browser tools live at /webmcp.js.",
   },
   servers: [{ url: BASE }],
   paths: {
@@ -784,7 +784,13 @@ const openapi = {
       },
     },
   },
-  "x-protocols": { webmcp: { script: `${BASE}/webmcp.js`, serverSideMcp: false, a2aAgent: false } },
+  "x-protocols": {
+    webmcp: { script: `${BASE}/webmcp.js` },
+    mcp: { endpoint: `${BASE}/mcp`, transport: "streamable-http", manifest: `${BASE}/.well-known/mcp.json` },
+    a2a: { endpoint: `${BASE}/a2a`, agentCard: `${BASE}/.well-known/agent-card.json` },
+    serverSideMcp: true,
+    a2aAgent: true,
+  },
 };
 const openapiText = JSON.stringify(openapi, null, 2) + "\n";
 writeWellKnown(".well-known/openapi.json", openapiText);

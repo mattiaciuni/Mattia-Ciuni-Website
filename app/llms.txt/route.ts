@@ -33,7 +33,7 @@ export async function GET() {
 - Plain text: /ai/plain/{key}.txt. Structured JSON: /ai/data/{key}.json. JSON-LD: /ai/data/{key}.jsonld.
 - Content negotiation: text/html, text/markdown, text/plain, application/json, application/ld+json with quality values, wildcards and fallback; Vary: Accept; representation-specific ETags and conditional requests.
 - Discovery: /.well-known/openapi.json, /.well-known/knowledge-graph.jsonld, /.well-known/dataset.json, /.well-known/webfinger, /.well-known/api-catalog, /.well-known/ai-catalog.json, /.well-known/agent-skills/index.json.
-- Protocols: no server-side MCP or A2A agent is published on this origin. Browser WebMCP tools are at /webmcp.js. Use HTTP content negotiation and the static representations above.
+- Protocols: public read-only server-side MCP at ${base}/mcp (Streamable HTTP, manifest ${base}/.well-known/mcp.json) and A2A agent at ${base}/a2a (agent card ${base}/.well-known/agent-card.json). Browser WebMCP tools are at ${base}/webmcp.js. Use HTTP content negotiation and the static representations above.
 
 ## About Mattia Ciuni
 - [Mattia Ciuni](${base}/): ${BRAND.role}, an Intelligence Network exploring the Human Intelligence Economy.
