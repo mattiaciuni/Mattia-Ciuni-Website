@@ -152,9 +152,7 @@ const quoted = new Map([
   ["scripts/verify.js", ["urn:tominds:editorial-audio:"]],
   ["lib/audio-store.ts", ["tominds:audio-focus"]],
   ["lib/mind-engine.ts", ["tominds"]],
-  // The contact email "minds@..." contains the substring "to minds", which the
-  // retired-phrase sweep matches case-insensitively; the address is canonical.
-  ["lib/legal-i18n.ts", ["to minds"]],
+  
   ["lib/mind-retrieval.ts", ['"tominds"']],
   ["scripts/mind-bench/dataset.mjs", ['"tominds"']],
   ["scripts/mind-bench/run-bench.ts", ['"tominds"', "|tominds|"]],

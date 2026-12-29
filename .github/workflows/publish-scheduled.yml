@@ -18,18 +18,18 @@
 #
 # Il costo e' una riga in cronologia, e per questo il workflow spinge solo
 # quando qualcosa esce davvero. `scripts/is-anything-due-today.mjs` legge i
-# registri e risponde: il calendario editoriale pubblica al massimo due pezzi
-# al giorno, uno alle 09:00 e uno alle 17:00 ora di Roma (`Europe/Rome`), e il
-# cron gira quattro volte al giorno per coprire entrambe le ore in inverno
-# (CET) e in estate (CEST). Solo la corsa dentro la finestra di una fascia
-# spinge; le altre escono verdi e non creano commit. Senza questo controllo la
-# cronologia si riempirebbe di commit che non cambiano niente.
+# registri e risponde: il calendario editoriale pubblica al massimo quattro
+# pezzi al giorno, alle 09:00, 12:00, 15:00 e 18:00 ora di Roma
+# (`Europe/Rome`), e il cron gira otto volte al giorno per coprire tutte le
+# fasce in inverno (CET) e in estate (CEST). Solo la corsa dentro la finestra
+# di una fascia spinge; le altre escono verdi e non creano commit. Senza questo
+# controllo la cronologia si riempirebbe di commit che non cambiano niente.
 #
-# 07:00 e 08:00 UTC coprono le 09:00 di Roma (CEST e CET), 15:00 e 16:00 UTC
-# coprono le 17:00 di Roma (CEST e CET). La regola che decide resta una sola in
-# `lib/publication.ts`, con il fuso di Roma: un pezzo senza la sua fascia non
-# esce, e un pezzo con la data di oggi e la fascia gia' passata esce alla prima
-# build utile.
+# 07:00 e 08:00 UTC coprono le 09:00 di Roma (CEST e CET), 10:00 e 11:00 UTC
+# le 12:00, 13:00 e 14:00 UTC le 15:00, 16:00 e 17:00 UTC le 18:00. La regola
+# che decide resta una sola in `lib/publication.ts`, con il fuso di Roma: un
+# pezzo senza la sua fascia non esce, e un pezzo con la data di oggi e la
+# fascia gia' passata esce alla prima build utile.
 
 name: Publish scheduled pieces
 

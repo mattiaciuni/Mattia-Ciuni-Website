@@ -12,14 +12,14 @@ import { BRAND } from "./brand";
  *
  * Deliberately not claimed: funding, incorporation details, legal
  * registrations, revenue, users, investors, partnerships, launch dates or live
- * product capabilities. The contact address stays minds@mattiaciuni.com until
+ * product capabilities. The contact address stays anyone@mattiaciuni.com until
  * an approved replacement exists. Previous work lives in the public archive.
  */
 export const identity = {
   person: BRAND.founder,
   role: BRAND.role,
   handle: "@mattia0dev",
-  email: "minds@mattiaciuni.com",
+  email: "anyone@mattiaciuni.com",
   currentProject: BRAND.name,
   companyWebsite: BRAND.website,
   category: BRAND.category,
@@ -32,7 +32,7 @@ export const identity = {
   thesis:
     "The next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable.",
   intro: `I'm the founder of ${BRAND.name}, building the next era of human intelligence. I build in public, test what I ship, and care more about working systems than impressive demos.`,
-  bio: `I'm the founder of ${BRAND.name}, building the next era of human intelligence. I build in public, test what I ship, and care more about working systems than impressive demos.\n\nMy inbox is always open. Reach me at minds@mattiaciuni.com or find me on X, GitHub, LinkedIn, Instagram, YouTube, Spotify and Crunchbase.`,
+  bio: `I'm the founder of ${BRAND.name}, building the next era of human intelligence. I build in public, test what I ship, and care more about working systems than impressive demos.\n\nMy inbox is always open. Reach me at anyone@mattiaciuni.com or find me on X, GitHub, LinkedIn, Instagram, YouTube, Spotify and Crunchbase.`,
   historicalNote: `I'm the Founder of ${BRAND.name}. You can explore my previous work in the public archive.`,
   previousWorkNote: "Explore my previous work in the public archive.",
   currentProjectPath: BRAND.workPath,

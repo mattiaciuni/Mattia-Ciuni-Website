@@ -95,7 +95,7 @@ check("post: article:published_time", post.includes("article:published_time"));
 check("blog: twitter title fixed", blog.includes('twitter:title" content="Thoughts'));
 check("index: twitter large image", index.includes('twitter:card" content="summary_large_image"'));
 check("index: rel=me x3", (index.match(/rel="me noopener"/g) || []).length === 3);
-check("index: mailto", index.includes("mailto:minds@mattiaciuni.com"));
+check("index: mailto", index.includes("mailto:anyone@mattiaciuni.com"));
 // Il theme-color segue il tema: due meta con media query (light #FCFCFC, dark
 // #0A0A0A), gli stessi valori di --tc-background in globals.css. Un solo valore
 // fisso lascerebbe la barra del browser del colore sbagliato in dark mode.
@@ -1444,7 +1444,7 @@ check("security: CSP allows Clarity", /script-src[^;]*https:\/\/www\.clarity\.ms
 check("legal: cookies lists the Clarity session cookies", cookies.includes("_clck") && cookies.includes("_clsk") && cookies.includes("Microsoft Clarity"));
 check("legal: cookies says Umami writes nothing", cookies.includes("Umami") && cookies.includes("no cookie, no local storage"));
 check("security: production hardening headers are configured", headersFile.includes("Content-Security-Policy:") && headersFile.includes("Strict-Transport-Security:") && headersFile.includes("Cross-Origin-Opener-Policy:") && headersFile.includes("X-Frame-Options: DENY") && headersFile.includes("X-Content-Type-Options: nosniff") && headersFile.includes("frame-ancestors 'none'"));
-check("security: vulnerability disclosure document is published", fs.existsSync(path.join(out, ".well-known", "security.txt")) && read(".well-known/security.txt").includes("Contact: mailto:minds@mattiaciuni.com") && read(".well-known/security.txt").includes("Canonical:"));
+check("security: vulnerability disclosure document is published", fs.existsSync(path.join(out, ".well-known", "security.txt")) && read(".well-known/security.txt").includes("Contact: mailto:anyone@mattiaciuni.com") && read(".well-known/security.txt").includes("Canonical:"));
 check("security: public forms reject cross-origin browser posts", readFileSync(path.join(__dirname, "..", "functions", "api", "feedback.ts"), "utf8").includes("cross_origin") && readFileSync(path.join(__dirname, "..", "functions", "api", "subscribe.ts"), "utf8").includes("cross_origin"));
 const feedbackFormSource = readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8");
 check("accessibility: feedback dialog is a native modal with a labelled focusable implementation", feedbackFormSource.includes("aria-labelledby=\"feedback-dialog-title\"") && feedbackFormSource.includes("<dialog") && feedbackFormSource.includes("showModal()") && feedbackFormSource.includes("closeRef.current?.focus()") && feedbackFormSource.includes("triggerRef"));

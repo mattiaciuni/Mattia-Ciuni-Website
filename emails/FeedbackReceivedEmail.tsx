@@ -18,7 +18,7 @@ export type FeedbackReceivedEmailProps = {
 };
 
 const siteUrl = "https://mattiaciuni.com";
-const siteEmail = "minds@mattiaciuni.com";
+const siteEmail = "anyone@mattiaciuni.com";
 
 // I tre esiti possibili, così come sono scritti. La freccia è un'immagine
 // (public/mail-arrow.png): in posta un'icona inline nel testo non è affidabile.

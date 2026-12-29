@@ -98,7 +98,7 @@ Mattia Ciuni
 
 Founder of Anyone
 
-minds@mattiaciuni.com
+anyone@mattiaciuni.com
 
 You are receiving this e-mail because you submitted feedback through the personal website of Mattia Ciuni.`;
 
@@ -143,6 +143,6 @@ Mattia Ciuni
 
 Founder of Anyone
 
-minds@mattiaciuni.com
+anyone@mattiaciuni.com
 
 You are receiving this e-mail because you submitted feedback through the personal website of Mattia Ciuni.`;

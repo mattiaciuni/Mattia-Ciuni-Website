@@ -17,7 +17,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
     accessibility: [
       "This site targets WCAG 2.2 Level AA. The goal is a site that works with a keyboard, a screen reader, reduced motion and both light and dark themes.",
       "The interface uses semantic HTML, native dialogs and form controls, visible focus states and text alternatives for images. Decorative images are hidden from assistive technology.",
-      "Accessibility issues can be reported to minds@mattiaciuni.com. Reports are read and fixed when confirmed.",
+      "Accessibility issues can be reported to anyone@mattiaciuni.com. Reports are read and fixed when confirmed.",
     ],
     "ai-transparency": [
       "This site uses artificial intelligence in a small number of specific ways. This page describes each one.",
@@ -30,7 +30,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
     accessibility: [
       "Questo sito punta al livello WCAG 2.2 AA. L'obiettivo è un sito utilizzabile da tastiera, con screen reader, movimento ridotto e temi chiaro e scuro.",
       "L'interfaccia usa HTML semantico, dialog e controlli di form nativi, stati di focus visibili e testi alternativi per le immagini. Le immagini decorative sono nascoste alle tecnologie assistive.",
-      "I problemi di accessibilità si segnalano a minds@mattiaciuni.com. Le segnalazioni vengono lette e corrette quando confermate.",
+      "I problemi di accessibilità si segnalano a anyone@mattiaciuni.com. Le segnalazioni vengono lette e corrette quando confermate.",
     ],
     "ai-transparency": [
       "Questo sito usa l'intelligenza artificiale in un numero limitato di modi specifici. Questa pagina li descrive.",
@@ -43,7 +43,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
     accessibility: [
       "Ce site vise le niveau WCAG 2.2 AA. L'objectif est un site utilisable au clavier, avec un lecteur d'écran, un mouvement réduit et des thèmes clair et sombre.",
       "L'interface utilise du HTML sémantique, des dialogues et des contrôles de formulaire natifs, des états de focus visibles et des alternatives textuelles pour les images. Les images décoratives sont masquées aux technologies d'assistance.",
-      "Les problèmes d'accessibilité peuvent être signalés à minds@mattiaciuni.com. Les signalements sont lus et corrigés lorsqu'ils sont confirmés.",
+      "Les problèmes d'accessibilité peuvent être signalés à anyone@mattiaciuni.com. Les signalements sont lus et corrigés lorsqu'ils sont confirmés.",
     ],
     "ai-transparency": [
       "Ce site utilise l'intelligence artificielle dans un petit nombre de cas précis. Cette page les décrit.",
@@ -56,7 +56,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
     accessibility: [
       "Este sitio apunta al nivel WCAG 2.2 AA. El objetivo es un sitio usable con teclado, lector de pantalla, movimiento reducido y temas claro y oscuro.",
       "La interfaz usa HTML semántico, diálogos y controles de formulario nativos, estados de foco visibles y texto alternativo para las imágenes. Las imágenes decorativas quedan ocultas a las tecnologías de asistencia.",
-      "Los problemas de accesibilidad se pueden comunicar a minds@mattiaciuni.com. Los avisos se leen y se corrigen cuando se confirman.",
+      "Los problemas de accesibilidad se pueden comunicar a anyone@mattiaciuni.com. Los avisos se leen y se corrigen cuando se confirman.",
     ],
     "ai-transparency": [
       "Este sitio usa inteligencia artificial en un número limitado de formas concretas. Esta página describe cada una.",
@@ -69,7 +69,7 @@ export const legalExtraCopy: Record<Locale, { accessibility: string[]; "ai-trans
     accessibility: [
       "Diese Website strebt WCAG 2.2 Level AA an. Nutzbar mit Tastatur, Screenreader, reduzierter Bewegung sowie hellem und dunklem Thema.",
       "Die Oberfläche nutzt semantisches HTML, native Dialoge und Formularelemente, sichtbare Fokus-Zustände und Alternativtexte für Bilder. Dekorative Bilder sind für assistive Technologien ausgeblendet.",
-      "Barrierefreiheitsprobleme können an minds@mattiaciuni.com gemeldet werden. Meldungen werden gelesen und behoben, wenn sie bestätigt sind.",
+      "Barrierefreiheitsprobleme können an anyone@mattiaciuni.com gemeldet werden. Meldungen werden gelesen und behoben, wenn sie bestätigt sind.",
     ],
     "ai-transparency": [
       "Diese Website nutzt künstliche Intelligenz in wenigen konkreten Fällen. Diese Seite beschreibt jeden davon.",
