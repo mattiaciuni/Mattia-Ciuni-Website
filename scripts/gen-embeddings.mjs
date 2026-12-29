@@ -13,7 +13,29 @@ async function main() {
   const entries = index.entries || [];
   console.log("Generating embeddings for", entries.length, "entries...");
 
-  const extractor = await pipeline("feature-extraction", MODEL);
+  let extractor;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      extractor = await pipeline("feature-extraction", MODEL);
+      break;
+    } catch (error) {
+      // Only a confirmed upstream rate limit may degrade the optional semantic
+      // index. All other errors still fail the build.
+      if (!/\b429\b/.test(String(error))) throw error;
+      if (attempt < 2) {
+        const delay = 10000 * (attempt + 1);
+        console.warn("Embedding model rate-limited (HTTP 429); retrying in " + delay + "ms.");
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+      // Never ship vectors copied from an older corpus. The client already
+      // supports BM25 without semantic vectors; report this degraded artifact.
+      const fallback = JSON.stringify({ model: MODEL, dim: 384, embeddings: [], degraded: true, reason: "upstream_rate_limit" });
+      fs.writeFileSync("out/rag/embeddings.json", fallback);
+      console.warn("DEGRADED: upstream HTTP 429 persisted; deploying lexical BM25 retrieval without semantic embeddings.");
+      return;
+    }
+  }
   const embeddings = [];
   for (let i = 0; i < entries.length; i++) {
     const text = entries[i].title + ". " + entries[i].description + ". " + entries[i].content.slice(0, 500);
