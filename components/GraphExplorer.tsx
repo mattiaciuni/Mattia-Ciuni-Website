@@ -61,7 +61,7 @@ export function GraphExplorer() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search entities, aliases or concepts"
-          className="w-full rounded border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-1200 outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED]"
+          className="w-full rounded border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-1200 outline-none focus-visible:ring-2 px-fv-r-sky"
         />
       </label>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -72,7 +72,7 @@ export function GraphExplorer() {
                 type="button"
                 onClick={() => setSelected(entity.id)}
                 aria-pressed={active?.id === entity.id}
-                className={`w-full rounded px-2 py-1 text-left text-sm ${active?.id === entity.id ? "bg-[#69B8ED]/15 text-[#0877D8] dark:text-[#69B8ED]" : "text-gray-1000 hover:text-gray-1200"}`}
+                className={`w-full rounded px-2 py-1 text-left text-sm ${active?.id === entity.id ? "px-b-sky-15 px-t-ink px-d-t-sky" : "text-gray-1000 hover:text-gray-1200"}`}
               >
                 {entity.name}
                 <span className="ml-1 font-pixel text-[10px] uppercase">{entity.type}</span>
@@ -97,7 +97,7 @@ export function GraphExplorer() {
                   const other = rel.subject_id === active.id ? rel.object_id : rel.subject_id;
                   return (
                     <li key={`${rel.predicate}-${other}-${index}`} className="border-b border-gray-200 pb-2">
-                      <span className="font-mono text-xs text-[#0877D8] dark:text-[#69B8ED]">{rel.predicate}</span>{" "}
+                      <span className="font-mono text-xs px-t-ink px-d-t-sky">{rel.predicate}</span>{" "}
                       <span className="text-gray-1200">{nameOf(other)}</span>{" "}
                       <span className="font-pixel text-[10px] uppercase text-gray-1000">({typeOf(rel, active.id)})</span>
                       {Boolean(rel.evidence?.rule) && <p className="text-xs text-gray-1000">Rule: {String(rel.evidence?.rule)}{rel.evidence?.source_document ? ` · source: ${String(rel.evidence.source_document)}` : ""}</p>}

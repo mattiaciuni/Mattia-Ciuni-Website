@@ -148,7 +148,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-2 text-xs text-gray-1100 transition-colors hover:border-[#69B8ED] hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-2 text-xs text-gray-1100 transition-colors px-h-bd-sky hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
     >
       {children}
     </button>
@@ -208,7 +208,7 @@ function useReadAlong(slug: string, state: AudioState, ui: AudioUi) {
       style.id = styleId;
       style.textContent =
         "::highlight(audio-sentence){background-color:rgba(143,205,244,.34);color:inherit;}html.dark ::highlight(audio-sentence){background-color:rgba(57,142,213,.38);}"
-        + "[data-audio-active]{text-decoration-color:#398ED5;}";
+        + "[data-audio-active]{px-t-u-color-deep;}";
       document.head.appendChild(style);
     }
     return () => undefined;
@@ -385,7 +385,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
       aria-label={ui.listen}
       data-editorial-audio-inline=""
       data-audio-slug={slug}
-      className="my-4 inline-flex w-full max-w-full items-center gap-2 rounded-full border border-[#69B8ED]/25 bg-white/65 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-black/40"
+      className="my-4 inline-flex w-full max-w-full items-center gap-2 rounded-full border px-bd-sky-25 bg-white/65 px-3 py-1.5 shadow-sm backdrop-blur-md dark:bg-black/40"
     >
       <button
         type="button"
@@ -394,7 +394,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
           if (isCurrent) actions.togglePlay();
           else void actions.playEpisode(slug, { startAt: resume > 0 ? resume : undefined });
         }}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] transition-colors hover:bg-[#8FCDF4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border px-bd-sky px-b-mist px-t-ink transition-colors hover:bg-[#8FCDF4] focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
       >
         <PlayPauseIcon playing={playing} />
       </button>
@@ -426,7 +426,7 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
           step={0.25}
           value={state.speed}
           onChange={(event) => actions.setSpeed(Number(event.target.value))}
-          className="h-1 w-12 cursor-pointer accent-[#398ED5]"
+          className="h-1 w-12 cursor-pointer px-a-deep"
         />
       </label>
       {resume > 0 && !isCurrent ? (
@@ -448,9 +448,9 @@ export function ArticleAudioPlayer({ slug, locale }: { slug: string; locale: Loc
             clearSelection();
             window.getSelection()?.removeAllRanges();
           }}
-          className="fixed z-[60] inline-flex items-center gap-1.5 rounded-full border border-[#69B8ED]/25 bg-white/65 px-3 py-1.5 text-xs font-medium text-[#0877D8] shadow-sm backdrop-blur-md transition-colors hover:bg-[#69B8ED]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:bg-black/40 dark:text-[#69B8ED]"
+          className="fixed z-[60] inline-flex items-center gap-1.5 rounded-full border px-bd-sky-25 bg-white/65 px-3 py-1.5 text-xs font-medium px-t-ink shadow-sm backdrop-blur-md transition-colors px-h-b-sky-15 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky dark:bg-black/40 px-d-t-sky"
         >
-          <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-[#0877D8]" />
+          <span aria-hidden="true" className="inline-block h-1.5 w-1.5 px-b-ink" />
           {ui.playFromHere}
         </button>
       ) : null}
@@ -477,7 +477,7 @@ function EpisodeRow({
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-gray-300/70 py-2 last:border-b-0">
       <div className="min-w-0 flex-1">
-        <Link href={`${prefix}/thoughts/${episode.slug}/`} className="block truncate text-xs font-medium text-gray-1200 hover:text-[#398ED5]">
+        <Link href={`${prefix}/thoughts/${episode.slug}/`} className="block truncate text-xs font-medium text-gray-1200 px-h-t-deep">
           {episode.title}
         </Link>
         <span className="text-[11px] text-gray-1000">{episode.date} · {formatAudioTime(episode.durationSeconds)}</span>
@@ -509,7 +509,7 @@ function FullControls({ state, ui, duration, currentTime, playing }: { state: Au
         type="button"
         aria-label={playing ? ui.pause : ui.play}
         onClick={() => audioActions.togglePlay()}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+        className="flex h-9 w-9 items-center justify-center rounded-full border px-bd-sky px-b-mist px-t-ink focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
       >
         <PlayPauseIcon playing={playing} />
       </button>
@@ -519,7 +519,7 @@ function FullControls({ state, ui, duration, currentTime, playing }: { state: Au
         aria-label={ui.speed}
         value={state.speed}
         onChange={(event) => audioActions.setSpeed(Number(event.target.value))}
-        className="h-8 rounded-md border border-gray-300 bg-transparent px-1.5 text-xs text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+        className="h-8 rounded-md border border-gray-300 bg-transparent px-1.5 text-xs text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
       >
         {availableSpeeds().map((speed) => (
           <option key={speed} value={speed}>{speed}x</option>
@@ -616,13 +616,13 @@ export default function EditorialAudioDock() {
           aria-label={state.playing ? ui.pause : ui.play}
           onClick={() => actions.togglePlay()}
           disabled={!current}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#69B8ED] bg-[#E6F5FF] text-[#0877D8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] disabled:opacity-40"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border px-bd-sky px-b-mist px-t-ink focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky disabled:opacity-40"
         >
           <PlayPauseIcon playing={state.playing} />
         </button>
         <div className="min-w-0 flex-1">
           {current ? (
-            <Link href={`${prefix}/thoughts/${current.slug}/`} className="block truncate text-xs font-medium hover:text-[#398ED5]">
+            <Link href={`${prefix}/thoughts/${current.slug}/`} className="block truncate text-xs font-medium px-h-t-deep">
               {current.title}
             </Link>
           ) : (
@@ -633,7 +633,7 @@ export default function EditorialAudioDock() {
           type="button"
           aria-label={ui.close}
           onClick={() => actions.closeDock()}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-1000 transition-colors hover:border-[#69B8ED] hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-1000 transition-colors px-h-bd-sky hover:text-gray-1200 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
         >
           <span aria-hidden="true" className="text-sm leading-none">×</span>
         </button>
@@ -646,11 +646,11 @@ export default function EditorialAudioDock() {
               <FullControls state={state} ui={ui} duration={duration} currentTime={state.currentTime} playing={state.playing} />
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-gray-1000">
-                  <input type="checkbox" checked={state.continuous} onChange={(event) => actions.setContinuous(event.target.checked)} className="h-3.5 w-3.5 accent-[#398ED5]" />
+                  <input type="checkbox" checked={state.continuous} onChange={(event) => actions.setContinuous(event.target.checked)} className="h-3.5 w-3.5 px-a-deep" />
                   {ui.autoplay}
                 </label>
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-gray-1000">
-                  <input type="checkbox" checked={state.autoScroll} onChange={(event) => actions.setAutoScroll(event.target.checked)} className="h-3.5 w-3.5 accent-[#398ED5]" />
+                  <input type="checkbox" checked={state.autoScroll} onChange={(event) => actions.setAutoScroll(event.target.checked)} className="h-3.5 w-3.5 px-a-deep" />
                   {ui.autoScroll}
                 </label>
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-gray-1000">
@@ -663,7 +663,7 @@ export default function EditorialAudioDock() {
                       if (value === "off" || value === "end") actions.setSleep(value);
                       else actions.setSleep("timer", Number(value));
                     }}
-                    className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                    className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                   >
                     <option value="off">{ui.sleepOff}</option>
                     <option value="timer" disabled>{ui.sleep}</option>
@@ -692,7 +692,7 @@ export default function EditorialAudioDock() {
                 role="tab"
                 aria-selected={tab === item.id}
                 onClick={() => setTab(item.id)}
-                className={`rounded-md px-2 py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] ${tab === item.id ? "bg-[#E6F5FF] font-medium text-[#0877D8] dark:bg-[#0877D8]/25 dark:text-[#E6F5FF]" : "text-gray-1000 hover:text-gray-1200"}`}
+                className={`rounded-md px-2 py-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky ${tab === item.id ? "px-b-mist font-medium px-t-ink px-d-b-ink-25 px-d-t-mist" : "text-gray-1000 hover:text-gray-1200"}`}
               >
                 {item.label}
               </button>
@@ -715,7 +715,7 @@ export default function EditorialAudioDock() {
                         <button
                           type="button"
                           onClick={() => actions.playQueueIndex(index)}
-                          className="min-w-0 flex-1 truncate text-left text-xs hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                          className="min-w-0 flex-1 truncate text-left text-xs px-h-t-deep focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                         >
                           {episode.title}
                         </button>
@@ -738,7 +738,7 @@ export default function EditorialAudioDock() {
                   aria-label={ui.categories}
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                  className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                 >
                   <option value="all">{ui.categories}: {ui.all}</option>
                   {audioCategories().map((item) => <option key={item} value={item}>{item}</option>)}
@@ -747,7 +747,7 @@ export default function EditorialAudioDock() {
                   aria-label={ui.topics}
                   value={topic}
                   onChange={(event) => setTopic(event.target.value)}
-                  className="h-7 max-w-[150px] rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                  className="h-7 max-w-[150px] rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                 >
                   <option value="all">{ui.topics}: {ui.all}</option>
                   {audioTags().map((item) => <option key={item} value={item}>{item}</option>)}
@@ -756,7 +756,7 @@ export default function EditorialAudioDock() {
                   aria-label={ui.languages}
                   value={language}
                   onChange={(event) => setLanguage(event.target.value)}
-                  className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                  className="h-7 rounded-md border border-gray-300 bg-transparent px-1 text-[11px] text-gray-1100 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                 >
                   <option value="all">{ui.languages}: {ui.all}</option>
                   {audioLanguages().map((item) => <option key={item} value={item}>{item}</option>)}
@@ -818,12 +818,12 @@ export default function EditorialAudioDock() {
                     return (
                       <li key={entry.slug} className="flex flex-wrap items-center gap-2 border-b border-gray-300/70 py-2 last:border-b-0">
                         <div className="min-w-0 flex-1">
-                          <Link href={`${prefix}/thoughts/${entry.slug}/`} className="block truncate text-xs font-medium hover:text-[#398ED5]">
+                          <Link href={`${prefix}/thoughts/${entry.slug}/`} className="block truncate text-xs font-medium px-h-t-deep">
                             {episode.title}
                           </Link>
                           <div className="mt-1 flex items-center gap-2 text-[10px] text-gray-1000">
                             <span className="inline-block h-1 w-20 overflow-hidden bg-gray-300" aria-hidden="true">
-                              <span className="block h-full bg-[#398ED5]" style={{ width: `${entry.completed ? 100 : pct}%` }} />
+                              <span className="block h-full px-b-deep" style={{ width: `${entry.completed ? 100 : pct}%` }} />
                             </span>
                             <span>{entry.completed ? "100%" : `${formatAudioTime(entry.position)} / ${formatAudioTime(entry.duration)}`}</span>
                           </div>

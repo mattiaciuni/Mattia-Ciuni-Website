@@ -55,7 +55,7 @@ export function ThemeToggle() {
       onClick={() => dark !== null && choose(!dark)}
       aria-label={label}
       title={label}
-      className="inline-flex h-6 w-6 items-center justify-center text-[#0877D8] transition-opacity hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:text-[#69B8ED]"
+      className="inline-flex h-6 w-6 items-center justify-center px-t-ink transition-opacity hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-t-sky"
     >
       {dark === null ? null : dark ? (
         <svg aria-hidden="true" viewBox="0 0 7 7" fill="currentColor" shapeRendering="crispEdges" className="h-4 w-4"><rect x="3" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/></svg>

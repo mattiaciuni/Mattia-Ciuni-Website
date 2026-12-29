@@ -70,7 +70,7 @@ export default function MindCursor({ x, y, visible, underline = [] }: MindCursor
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="-translate-x-[2px] -translate-y-[1px]">
             <path d="M2.5 1.5 L2.5 13.2 L6.1 9.9 L8.3 14.6 L10.4 13.7 L8.2 9.1 L13 9.1 Z" fill="#69B8ED" stroke="#0877D8" strokeWidth="1" strokeLinejoin="round" />
           </svg>
-          <span className="mt-[10px] rounded-full bg-[#398ED5] px-1.5 py-[1px] text-[9px] font-medium leading-[13px] tracking-wide text-white">
+          <span className="mt-[10px] rounded-full px-b-deep px-1.5 py-[1px] text-[9px] font-medium leading-[13px] tracking-wide text-white">
             Mind
           </span>
         </div>

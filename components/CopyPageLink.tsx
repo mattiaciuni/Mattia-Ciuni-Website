@@ -32,7 +32,7 @@ export function CopyPageLink({ label = "Copy link" }: { label?: string }) {
       title={copied ? "Copied" : label}
       aria-label={copied ? "Page link copied" : label}
       aria-live="polite"
-      className="inline-flex items-center gap-1.5 font-pixel text-[10px] leading-none text-[#0877D8] transition-opacity hover:opacity-65 dark:text-[#69B8ED]"
+      className="inline-flex items-center gap-1.5 font-pixel text-[10px] leading-none px-t-ink transition-opacity hover:opacity-65 px-d-t-sky"
     >
       {copied ? <Check size={14} /> : <LinkIcon size={14} />}
       <span>{copied ? "Copied" : label}</span>

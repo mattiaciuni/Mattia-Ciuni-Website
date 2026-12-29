@@ -778,3 +778,60 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
     opacity: 1;
   }
 }
+
+/* Consolidated pixel-blue utilities (same declarations as the former Tailwind arbitrary values). */
+.px-t-ink{color:#0877d8}
+.px-t-ink-60{color:#0877d899}
+.px-d-t-sky:is(.dark *){color:#69b8ed}
+.px-d-t-sky-60:is(.dark *){color:#69b8ed99}
+.px-fv-o-sky:focus-visible{outline-color:#69b8ed}
+.px-h-t-deep:hover{color:#398ed5}
+.px-fv-r-sky:focus-visible{--tw-ring-color:#69b8ed}
+.px-b-mist{background-color:#e6f5ff}
+.px-b-deep{background-color:#398ed5}
+.px-bd-sky-25{border-color:#69b8ed40}
+.px-h-t-ink:hover{color:#0877d8}
+.px-bd-sky-30{border-color:#69b8ed4d}
+.px-t-deep{color:#398ed5}
+.px-h-b-sky-10:hover{background-color:#69b8ed1a}
+.px-h-b-mist2:hover{background-color:#d7ecfc}
+.px-d-b-sky-15:is(.dark *){background-color:#69b8ed26}
+.px-bd-sky{border-color:#69b8ed}
+.px-bd-sky-20{border-color:#69b8ed33}
+.px-bd-sky-25{border-color:#69b8ed40}
+.px-bd-sky-30{border-color:#69b8ed4d}
+.px-bd-sky-35{border-color:#69b8ed59}
+.px-bd-sky-40{border-color:#69b8ed66}
+.px-bd-sky-50{border-color:#69b8ed80}
+.px-a-deep{accent-color:#398ed5}
+.px-h-b-ink:hover{background-color:#0877d8}
+.px-u-sky-40{text-decoration-color:#69b8ed66}
+.px-h-bd-sky:hover{border-color:#69b8ed}
+.px-h-bd-sky-50:hover{border-color:#69b8ed80}
+.px-h-b-sky-15:hover{background-color:#69b8ed26}
+.px-b-ink{background-color:#0877d8}
+.px-b-sky-15{background-color:#69b8ed26}
+.px-h-b-sky-20:hover{background-color:#69b8ed33}
+.px-bd-sky-20{border-color:#69b8ed33}
+.px-b-sky{background-color:#69b8ed}
+.px-b-sky-15{background-color:#69b8ed26}
+.px-b-sky-40{background-color:#69b8ed66}
+.px-d-b-ink-25:is(.dark *){background-color:#0877d840}
+.px-d-t-mist:is(.dark *){color:#e6f5ff}
+.px-bd-sky-35{border-color:#69b8ed59}
+.px-h-bd-sky-50:hover{border-color:#69b8ed80}
+.px-t-ink-60{color:#0877d899}
+.px-d-t-sky-60:is(.dark *){color:#69b8ed99}
+.px-bd-sky-40{border-color:#69b8ed66}
+.px-u-sky{text-decoration-color:#69b8ed}
+.px-u-sky-40{text-decoration-color:#69b8ed66}
+.px-h-b-deep:hover{background-color:#398ed5}
+.px-bd-sky-50{border-color:#69b8ed80}
+.px-fw-bd-sky:focus-within{border-color:#69b8ed}
+.px-t-sky{color:#69b8ed}
+.px-fw-bd-ink:focus-within{border-color:#0877d8}
+.px-fw-r-sky-25:focus-within{--tw-ring-color:#69b8ed40}
+.px-fv-o-ink:focus-visible{outline-color:#0877d8}
+.px-d-h-b-sky-25:hover:is(.dark *){background-color:#69b8ed40}
+.px-b-sky-40{background-color:#69b8ed66}
+.px-b-sky-12{background-color:rgba(105,184,237,.12)}

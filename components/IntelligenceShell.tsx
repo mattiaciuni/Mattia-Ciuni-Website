@@ -21,7 +21,7 @@ export function IntelligenceShell({
         <span aria-hidden="true">·</span>
         <span aria-current="page">{title}</span>
       </nav>
-      {kicker && <p className="mb-3 font-pixel text-[10px] uppercase text-[#0877D8] dark:text-[#69B8ED]">{kicker}</p>}
+      {kicker && <p className="mb-3 font-pixel text-[10px] uppercase px-t-ink px-d-t-sky">{kicker}</p>}
       <header className="mb-10">
         <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">{title}</h1>
         <p className="mt-5 max-w-[580px] text-text-paragraph">{intro}</p>
@@ -56,7 +56,7 @@ export function CodeBlock({ children, language }: { children: string; language?:
 
 export function StatusBadge({ children, tone = "blue" }: { children: ReactNode; tone?: "blue" | "neutral" | "amber" }) {
   const tones = {
-    blue: "border-[#69B8ED]/35 bg-[#69B8ED]/12 text-[#0877D8] dark:text-[#69B8ED]",
+    blue: "px-bd-sky-35 px-b-sky-12 px-t-ink px-d-t-sky",
     neutral: "border-gray-300 bg-gray-50 text-gray-1000",
     amber: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   } as const;

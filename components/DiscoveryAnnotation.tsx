@@ -98,7 +98,7 @@ export default function DiscoveryAnnotation({ language, show, onDismiss }: Disco
         {/* Thin dotted connector pointing up towards the brain */}
         <span aria-hidden="true" className="mb-2 flex h-8 flex-col items-center gap-[3px]">
           {Array.from({ length: 5 }).map((_, index) => (
-            <span key={index} className="h-[2px] w-[2px] bg-[#69B8ED]" style={{ opacity: 0.35 + index * 0.14 }} />
+            <span key={index} className="h-[2px] w-[2px] px-b-sky" style={{ opacity: 0.35 + index * 0.14 }} />
           ))}
         </span>
         <h2
@@ -109,14 +109,14 @@ export default function DiscoveryAnnotation({ language, show, onDismiss }: Disco
           {copy.headline}
         </h2>
         <p className="mt-1 text-[13px] leading-snug text-[rgb(var(--tc-gray-1000))]">{copy.instructions}</p>
-        <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#398ED5]">{copy.attribution}</p>
+        <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.18em] px-t-deep">{copy.attribution}</p>
         <div className="mt-1.5 flex items-center gap-2 text-[11px]">
           <button
             type="button"
             onClick={() => setExplain((value) => !value)}
             aria-expanded={explain}
             aria-controls="mind-discovery-disclosure"
-            className="text-[rgb(var(--tc-gray-1000))]/80 underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+            className="text-[rgb(var(--tc-gray-1000))]/80 underline decoration-dotted underline-offset-2 transition-colors duration-200 px-h-t-deep focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
           >
             What is this?
           </button>
@@ -125,7 +125,7 @@ export default function DiscoveryAnnotation({ language, show, onDismiss }: Disco
             type="button"
             onClick={close}
             aria-label={copy.dismiss}
-            className="text-[rgb(var(--tc-gray-1000))]/70 transition-colors duration-200 hover:text-[#398ED5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+            className="text-[rgb(var(--tc-gray-1000))]/70 transition-colors duration-200 px-h-t-deep focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
           >
             {copy.dismiss}
           </button>

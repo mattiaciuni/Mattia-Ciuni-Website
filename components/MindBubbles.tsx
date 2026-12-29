@@ -88,7 +88,7 @@ export default function MindBubbles({
             type="button"
             onClick={onClearAll}
             aria-label="Clear conversation"
-            className="pointer-events-auto flex h-5 w-5 items-center justify-center rounded-full border border-[#69B8ED]/30 bg-white/80 text-[11px] text-[#0877D8] opacity-40 shadow-sm backdrop-blur-md transition-opacity hover:opacity-100 hover:text-[#398ED5] dark:bg-black/60 dark:text-[#69B8ED]"
+            className="pointer-events-auto flex h-5 w-5 items-center justify-center rounded-full border px-bd-sky-30 bg-white/80 text-[11px] px-t-ink opacity-40 shadow-sm backdrop-blur-md transition-opacity hover:opacity-100 px-h-t-deep dark:bg-black/60 px-d-t-sky"
           >
             ×
           </button>
@@ -99,7 +99,7 @@ export default function MindBubbles({
           <button
             type="button"
             onClick={onContinue}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#69B8ED]/40 bg-white/80 px-2.5 py-1 text-[11px] text-[#0877D8] shadow-sm backdrop-blur-md transition-colors hover:bg-[#69B8ED]/15 dark:bg-black/50 dark:text-[#69B8ED]"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-bd-sky-40 bg-white/80 px-2.5 py-1 text-[11px] px-t-ink shadow-sm backdrop-blur-md transition-colors px-h-b-sky-15 dark:bg-black/50 px-d-t-sky"
           >
             Continue
           </button>
@@ -122,17 +122,17 @@ export default function MindBubbles({
               <div className="group relative pointer-events-auto max-w-[92%] rounded-2xl rounded-bl-md px-3 py-2 font-pixel text-[13px] leading-relaxed text-[rgb(var(--tc-gray-1200))]" style={{ background: "rgba(230,245,255,0.98)", backgroundImage: DOT_TEXTURE, border: "1px solid rgba(105,184,237,0.4)" }}>
                 <p className="whitespace-pre-wrap">
                   {message.text}
-                  {message.streaming && <span className="ml-0.5 inline-block h-[10px] w-[2px] translate-y-[1px] animate-pulse bg-[#398ED5]" aria-hidden="true" />}
+                  {message.streaming && <span className="ml-0.5 inline-block h-[10px] w-[2px] translate-y-[1px] animate-pulse px-b-deep" aria-hidden="true" />}
                 </p>
 
                 {message.sources?.length ? (
-                  <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[#0877D8]">
+                  <div className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] px-t-ink">
                     {message.sources.slice(0, 3).map((source) => (
                       <button
                         key={source.url}
                         type="button"
                         onClick={() => onCite(source.url, source.passage)}
-                        className="text-left underline decoration-[#69B8ED] underline-offset-2 transition-colors hover:text-[#398ED5]"
+                        className="text-left underline px-u-sky underline-offset-2 transition-colors px-h-t-deep"
                       >
                         {source.title}
                       </button>
@@ -142,19 +142,19 @@ export default function MindBubbles({
 
                 {!message.streaming && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 font-pixel text-[10px] text-[rgb(var(--tc-gray-1000))]/70">
-                    <button type="button" onClick={() => onCopy(message.text)} className="transition-colors hover:text-[#0877D8]">
+                    <button type="button" onClick={() => onCopy(message.text)} className="transition-colors px-h-t-ink">
                       Copy
                     </button>
                     {speakingId === message.id ? (
-                      <button type="button" onClick={onStopSpeaking} className="transition-colors hover:text-[#0877D8]">
+                      <button type="button" onClick={onStopSpeaking} className="transition-colors px-h-t-ink">
                         Stop
                       </button>
                     ) : (
-                      <button type="button" onClick={() => onListen(message)} className="transition-colors hover:text-[#0877D8]">
+                      <button type="button" onClick={() => onListen(message)} className="transition-colors px-h-t-ink">
                         Listen
                       </button>
                     )}
-                    <button type="button" onClick={() => onRegenerate(message)} className="transition-colors hover:text-[#0877D8]">
+                    <button type="button" onClick={() => onRegenerate(message)} className="transition-colors px-h-t-ink">
                       Regenerate
                     </button>
 

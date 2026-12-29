@@ -36,7 +36,7 @@ function tooltipHtml(m: PageMetrics): string {
     `<p>AI View: ${fmt(m.aiRawTokens)} tokens (raw HTML)</p>` +
     `<p>Saved: ${fmt(m.savedRawTokens)} tokens · ${m.reductionPercent}% less markup</p>` +
     `<p>Response size: ${(m.humanBytes / 1024).toFixed(1)} KB → ${(m.aiBytes / 1024).toFixed(1)} KB</p>` +
-    `<p class="mt-1 border-t border-[#69B8ED]/20 pt-1 text-[9px] opacity-80">` +
+    `<p class="mt-1 border-t px-bd-sky-20 pt-1 text-[9px] opacity-80">` +
     `Extracted content: ${fmt(m.humanContentTokens)} → ${fmt(m.aiContentTokens)} tokens. Estimate at ~4 characters per token; providers tokenize differently.</p>`
   );
 }
@@ -107,7 +107,7 @@ export default function ViewSwitch() {
     tip === "mcp"
       ? "<p>MCP: this site's public knowledge as a read-only Model Context Protocol server.</p>" +
         "<p>Search, fetch and explore documents from any compatible client. No keys, no accounts, no cookies.</p>" +
-        '<p class="mt-1 border-t border-[#69B8ED]/20 pt-1 text-[9px] opacity-80">Endpoint and tools: /mcp/</p>'
+        '<p class="mt-1 border-t px-bd-sky-20 pt-1 text-[9px] opacity-80">Endpoint and tools: /mcp/</p>'
       : tip === "raw"
         ? "<p>RAW: the same page as plain Markdown, for reading and copying.</p>" +
           "<p>Served at the .md URL or when a client sends Accept: text/markdown.</p>"
@@ -120,7 +120,7 @@ export default function ViewSwitch() {
 
   return (
     <div className="group relative inline-flex items-center">
-      <div className="inline-flex items-center rounded-full border border-[#69B8ED]/25 p-0.5 font-pixel text-[10px] leading-none">
+      <div className="inline-flex items-center rounded-full border px-bd-sky-25 p-0.5 font-pixel text-[10px] leading-none">
         <button
           type="button"
           aria-current="page"
@@ -128,7 +128,7 @@ export default function ViewSwitch() {
           onClick={() => remember("human")}
           onMouseEnter={() => setTip("human")}
           onFocus={() => setTip("human")}
-          className="rounded-full bg-[#69B8ED]/15 px-2 py-[5px] text-[#0877D8] outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] dark:text-[#69B8ED]"
+          className="rounded-full px-b-sky-15 px-2 py-[5px] px-t-ink outline-none focus-visible:ring-2 px-fv-r-sky px-d-t-sky"
         >
           HUMAN
         </button>
@@ -138,7 +138,7 @@ export default function ViewSwitch() {
           onMouseEnter={() => setTip("ai")}
           onFocus={() => setTip("ai")}
           aria-label="AI — lightweight semantic HTML"
-          className="rounded-full px-2 py-[5px] text-[#0877D8] outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 focus-visible:ring-[#69B8ED] dark:text-[#69B8ED]"
+          className="rounded-full px-2 py-[5px] px-t-ink outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 px-fv-r-sky px-d-t-sky"
         >
           AI
         </a>
@@ -148,7 +148,7 @@ export default function ViewSwitch() {
           onMouseEnter={() => setTip("raw")}
           onFocus={() => setTip("raw")}
           aria-label="RAW — Markdown"
-          className="rounded-full px-2 py-[5px] text-[#0877D8] outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 focus-visible:ring-[#69B8ED] dark:text-[#69B8ED]"
+          className="rounded-full px-2 py-[5px] px-t-ink outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 px-fv-r-sky px-d-t-sky"
         >
           RAW
         </a>
@@ -156,7 +156,7 @@ export default function ViewSwitch() {
           href={mcpHref}
           onMouseEnter={() => setTip("mcp")}
           onFocus={() => setTip("mcp")}
-          className="rounded-full px-2 py-[5px] text-[#0877D8] outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 focus-visible:ring-[#69B8ED] dark:text-[#69B8ED]"
+          className="rounded-full px-2 py-[5px] px-t-ink outline-none transition-opacity hover:opacity-65 focus-visible:ring-2 px-fv-r-sky px-d-t-sky"
         >
           MCP
         </a>
@@ -165,7 +165,7 @@ export default function ViewSwitch() {
         id="view-switch-tooltip"
         role="tooltip"
         suppressHydrationWarning
-        className="pointer-events-none absolute bottom-full left-0 z-[70] mb-2 w-[17.5rem] max-w-[calc(100vw-3rem)] rounded-md border border-[#69B8ED]/30 bg-white/85 px-2.5 py-2 font-pixel text-[10px] leading-[1.6] text-[#0877D8] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-black/60 dark:text-[#69B8ED]"
+        className="pointer-events-none absolute bottom-full left-0 z-[70] mb-2 w-[17.5rem] max-w-[calc(100vw-3rem)] rounded-md border px-bd-sky-30 bg-white/85 px-2.5 py-2 font-pixel text-[10px] leading-[1.6] px-t-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-black/60 px-d-t-sky"
       >
         <div data-view-tooltip-inner suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
       </div>

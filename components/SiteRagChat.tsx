@@ -928,7 +928,7 @@ export function SiteRagChat() {
             onBlur={() => setHovered(false)}
             aria-label={expanded ? "Close the Living Mind" : "Open the Living Mind"}
             aria-expanded={expanded}
-            className="pointer-events-auto rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            className="pointer-events-auto rounded-full outline-none focus-visible:ring-2 px-fv-r-sky focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
           >
             <BrainEntity
               state={brainState}
@@ -958,7 +958,7 @@ export function SiteRagChat() {
               <button
                 type="button"
                 onClick={() => activate()}
-                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg text-[#0877D8] transition-colors hover:bg-[#69B8ED]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg px-t-ink transition-colors px-h-b-sky-20 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                 aria-label="Text conversation"
                 title="Text"
               >
@@ -967,14 +967,14 @@ export function SiteRagChat() {
                   <path d="M5 6h6M5 8h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
               </button>
-              <span aria-hidden="true" className="h-5 w-px bg-[#69B8ED]/40" />
+              <span aria-hidden="true" className="h-5 w-px px-b-sky-40" />
               <button
                 type="button"
                 onClick={() => {
                   activate();
                   startCall();
                 }}
-                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg text-[#0877D8] transition-colors hover:bg-[#69B8ED]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED]"
+                className="font-pixel flex h-8 w-8 items-center justify-center rounded-lg px-t-ink transition-colors px-h-b-sky-20 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky"
                 aria-label="Voice conversation"
                 title="Voice"
               >
@@ -1023,7 +1023,7 @@ export function SiteRagChat() {
               try { localStorage.setItem("mind-auto-model", next ? "1" : "0"); } catch { /* ignore */ }
               if (next && !modelReadyRef.current) enableModel();
             }}
-            className="pointer-events-auto font-pixel text-[10px] text-[rgb(var(--tc-gray-1000))]/60 transition-colors hover:text-[#398ED5]"
+            className="pointer-events-auto font-pixel text-[10px] text-[rgb(var(--tc-gray-1000))]/60 transition-colors px-h-t-deep"
           >
             {autoModel ? "AI model: auto" : "AI model: off (click to enable)"}
           </button>

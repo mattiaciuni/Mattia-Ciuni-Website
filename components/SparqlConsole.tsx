@@ -74,7 +74,7 @@ export function SparqlConsole() {
             key={example.label}
             type="button"
             onClick={() => run(example.query)}
-            className="rounded-full border border-gray-300 px-2.5 py-1 font-pixel text-[10px] text-gray-1000 hover:text-[#0877D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED]"
+            className="rounded-full border border-gray-300 px-2.5 py-1 font-pixel text-[10px] text-gray-1000 px-h-t-ink focus-visible:outline-none focus-visible:ring-2 px-fv-r-sky"
           >
             {example.label}
           </button>
@@ -87,7 +87,7 @@ export function SparqlConsole() {
           onChange={(event) => setQuery(event.target.value)}
           rows={10}
           spellCheck={false}
-          className="w-full rounded border border-gray-300 bg-gray-50 p-3 font-mono text-xs text-gray-1200 outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED]"
+          className="w-full rounded border border-gray-300 bg-gray-50 p-3 font-mono text-xs text-gray-1200 outline-none focus-visible:ring-2 px-fv-r-sky"
         />
       </label>
       <div className="flex flex-wrap items-center gap-3">

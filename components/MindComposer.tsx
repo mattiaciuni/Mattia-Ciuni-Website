@@ -71,13 +71,13 @@ const STATUS_COPY: Record<Exclude<ComposerStatus, "idle">, string> = {
 const ACTIVE_STATUSES = new Set<ComposerStatus>(["connecting", "listening", "transcribing", "thinking"]);
 
 const baseButton =
-  "shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgb(var(--tc-preview-bg))] disabled:pointer-events-none disabled:opacity-50";
+  "shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 px-fv-r-sky focus-visible:ring-offset-2 focus-visible:ring-offset-[rgb(var(--tc-preview-bg))] disabled:pointer-events-none disabled:opacity-50";
 const iconButton = `${baseButton} flex h-8 w-8 items-center justify-center rounded-full`;
 const pillButton = `${baseButton} flex h-8 items-center justify-center rounded-full px-3 text-[12px] font-medium leading-none`;
-const ghostButton = `${iconButton} text-[rgb(var(--tc-gray-1000))] hover:bg-[#69B8ED]/10 hover:text-[#398ED5]`;
-const ghostPill = `${pillButton} text-[rgb(var(--tc-gray-1000))] hover:bg-[#69B8ED]/10 hover:text-[#398ED5]`;
-const primaryPill = `${pillButton} bg-[#0877D8] text-white hover:bg-[#398ED5]`;
-const activeIcon = `${iconButton} bg-[#398ED5] text-white hover:bg-[#0877D8]`;
+const ghostButton = `${iconButton} text-[rgb(var(--tc-gray-1000))] px-h-b-sky-10 px-h-t-deep`;
+const ghostPill = `${pillButton} text-[rgb(var(--tc-gray-1000))] px-h-b-sky-10 px-h-t-deep`;
+const primaryPill = `${pillButton} px-b-ink text-white px-h-b-deep`;
+const activeIcon = `${iconButton} px-b-deep text-white px-h-b-ink`;
 
 function sizeLabel(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -197,8 +197,8 @@ export default function MindComposer(props: MindComposerProps) {
       data-mind-primary={voiceMode ? undefined : ""}
       className={`${baseButton} motion-safe:animate-[mind-fade-in_160ms_ease-out_1] flex h-8 w-8 items-center justify-center rounded-full ${
         voiceMode
-          ? "border border-[#69B8ED]/50 text-[#398ED5] hover:bg-[#69B8ED]/10"
-          : "bg-[#398ED5] text-white hover:bg-[#0877D8]"
+          ? "border px-bd-sky-50 px-t-deep px-h-b-sky-10"
+          : "px-b-deep text-white px-h-b-ink"
       }`}
     >
       <span className="block h-[9px] w-[9px] rounded-[1px] bg-current" />
@@ -217,7 +217,7 @@ export default function MindComposer(props: MindComposerProps) {
           type="button"
           onClick={onStopSpeaking}
           data-mind-primary=""
-          className={`${pillButton} motion-safe:animate-[mind-fade-in_160ms_ease-out_1] bg-[#398ED5] text-white hover:bg-[#0877D8]`}
+          className={`${pillButton} motion-safe:animate-[mind-fade-in_160ms_ease-out_1] px-b-deep text-white px-h-b-ink`}
         >
           Interrupt
         </button>
@@ -279,14 +279,14 @@ export default function MindComposer(props: MindComposerProps) {
               className="flex h-6 max-w-[220px] items-center gap-1.5 rounded-full border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] pl-2.5 pr-1 text-[11px] leading-none text-[rgb(var(--tc-gray-1000))] motion-safe:animate-[mind-fade-in_160ms_ease-out_1]"
             >
               <span className="truncate">{attachment.name}</span>
-              <span className={`shrink-0 ${attachment.state === "error" ? "text-red-500" : "text-[#398ED5]"}`}>
+              <span className={`shrink-0 ${attachment.state === "error" ? "text-red-500" : "px-t-deep"}`}>
                 {attachment.state === "reading" ? "Reading…" : attachment.state === "error" ? (attachment.error ?? "Failed") : sizeLabel(attachment.size)}
               </span>
               <button
                 type="button"
                 onClick={() => onRemoveAttachment(attachment.id)}
                 aria-label={`Remove ${attachment.name}`}
-                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[13px] leading-none text-[rgb(var(--tc-gray-1000))]/60 transition-colors hover:bg-[#69B8ED]/10 hover:text-[#398ED5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED]"
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[13px] leading-none text-[rgb(var(--tc-gray-1000))]/60 transition-colors px-h-b-sky-10 px-h-t-deep focus-visible:outline-none focus-visible:ring-2 px-fv-r-sky"
               >
                 ×
               </button>
@@ -295,7 +295,7 @@ export default function MindComposer(props: MindComposerProps) {
           <button
             type="button"
             onClick={onDismissAttachments}
-            className="flex h-6 items-center rounded-full px-2 text-[10px] leading-none text-[rgb(var(--tc-gray-1000))]/60 underline decoration-dotted underline-offset-2 transition-colors hover:text-[#398ED5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#69B8ED]"
+            className="flex h-6 items-center rounded-full px-2 text-[10px] leading-none text-[rgb(var(--tc-gray-1000))]/60 underline decoration-dotted underline-offset-2 transition-colors px-h-t-deep focus-visible:outline-none focus-visible:ring-2 px-fv-r-sky"
           >
             Clear
           </button>
@@ -306,7 +306,7 @@ export default function MindComposer(props: MindComposerProps) {
         ref={formRef}
         onSubmit={submit}
         aria-label="Ask Mattia anything"
-        className="relative flex min-h-12 w-full items-center gap-1.5 rounded-[24px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-1.5 py-1.5 transition-colors duration-200 focus-within:border-[#69B8ED]"
+        className="relative flex min-h-12 w-full items-center gap-1.5 rounded-[24px] border border-[rgb(var(--tc-gray-300))] bg-[rgb(var(--tc-preview-bg))] px-1.5 py-1.5 transition-colors duration-200 px-fw-bd-sky"
       >
         {/* Attachment */}
         <button
@@ -336,11 +336,11 @@ export default function MindComposer(props: MindComposerProps) {
         {voiceMode ? (
           <div className="flex min-h-6 min-w-0 flex-1 items-center py-0.5" aria-live="polite">
             {spokenSentence ? (
-              <p className="truncate font-pixel text-[13px] leading-5 text-[#398ED5]">{spokenSentence}</p>
+              <p className="truncate font-pixel text-[13px] leading-5 px-t-deep">{spokenSentence}</p>
             ) : transcript ? (
               <p className={`truncate font-pixel text-[13px] leading-5 ${humanFinal ? "text-[rgb(var(--tc-gray-1200))]" : "text-[rgb(var(--tc-gray-1000))]/70"}`}>
                 {transcript}
-                {!humanFinal && <span className="ml-0.5 text-[#69B8ED]">…</span>}
+                {!humanFinal && <span className="ml-0.5 px-t-sky">…</span>}
               </p>
             ) : (
               <p className="truncate font-pixel text-[13px] leading-5 text-[rgb(var(--tc-gray-1000))]/55">Ask Mattia anything…</p>
@@ -390,7 +390,7 @@ export default function MindComposer(props: MindComposerProps) {
           >
             <span
               aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${status === "error" ? "bg-red-500" : "bg-[#398ED5]"} ${
+              className={`h-1.5 w-1.5 rounded-full ${status === "error" ? "bg-red-500" : "px-b-deep"} ${
                 statusPulse ? "motion-safe:animate-pulse" : ""
               }`}
             />

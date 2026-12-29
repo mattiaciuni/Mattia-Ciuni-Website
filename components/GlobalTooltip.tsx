@@ -78,7 +78,7 @@ export default function GlobalTooltip() {
   return (
     <div
       role="tooltip"
-      className="pointer-events-none fixed z-[70] top-[max(60px,env(safe-area-inset-top))] right-[max(12px,env(safe-area-inset-right))] md:right-[max(24px,env(safe-area-inset-right))] rounded-md border border-[#69B8ED]/30 bg-white/75 px-2.5 py-1 text-[11px] leading-none text-[#0877D8] shadow-sm backdrop-blur-md dark:bg-black/50 dark:text-[#69B8ED] font-pixel"
+      className="pointer-events-none fixed z-[70] top-[max(60px,env(safe-area-inset-top))] right-[max(12px,env(safe-area-inset-right))] md:right-[max(24px,env(safe-area-inset-right))] rounded-md border px-bd-sky-30 bg-white/75 px-2.5 py-1 text-[11px] leading-none px-t-ink shadow-sm backdrop-blur-md dark:bg-black/50 px-d-t-sky font-pixel"
     >
       {text}
     </div>

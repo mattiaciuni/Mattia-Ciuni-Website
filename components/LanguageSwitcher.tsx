@@ -136,12 +136,12 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
         aria-expanded={open}
         popoverTarget={menuId}
         popoverTargetAction="toggle"
-        className="inline-flex items-center justify-between gap-1.5 rounded-full border border-[#69B8ED]/25 px-2 py-1 text-left font-pixel text-[10px] leading-none text-[#0877D8] transition-colors hover:border-[#69B8ED]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:text-[#69B8ED]"
+        className="inline-flex items-center justify-between gap-1.5 rounded-full border px-bd-sky-25 px-2 py-1 text-left font-pixel text-[10px] leading-none px-t-ink transition-colors px-h-bd-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-t-sky"
       >
         <span className="flex min-w-0 items-center gap-1.5">
           {flag(currentLocale)}
           <span className="min-w-0 truncate">{current.native}</span>
-          <span className="shrink-0 text-[#0877D8]/60 dark:text-[#69B8ED]/60">{currentLocale.toUpperCase()}</span>
+          <span className="shrink-0 px-t-ink-60 px-d-t-sky-60">{currentLocale.toUpperCase()}</span>
         </span>
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="m4 6 4 4 4-4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />

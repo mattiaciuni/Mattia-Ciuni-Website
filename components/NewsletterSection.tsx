@@ -136,7 +136,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
   const form = (
     <form
       onSubmit={submit}
-      className="mt-3 box-border grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-full border border-gray-400 p-1 transition-colors focus-within:border-[#0877D8] focus-within:ring-2 focus-within:ring-[#69B8ED]/25 sm:gap-2"
+      className="mt-3 box-border grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-full border border-gray-400 p-1 transition-colors px-fw-bd-ink focus-within:ring-2 px-fw-r-sky-25 sm:gap-2"
       noValidate
     >
       <label htmlFor="newsletter-email" className="sr-only">
@@ -170,7 +170,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
       <button
         type="submit"
         disabled={state === "loading"}
-        className="inline-flex min-h-10 min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E6F5FF] px-4 font-pixel text-[11px] leading-none text-[#0877D8] transition-colors hover:bg-[#D7ECFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0877D8] disabled:cursor-wait disabled:opacity-50 dark:bg-[#69B8ED]/15 dark:text-[#69B8ED] dark:hover:bg-[#69B8ED]/25"
+        className="inline-flex min-h-10 min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-b-mist px-4 font-pixel text-[11px] leading-none px-t-ink transition-colors px-h-b-mist2 focus-visible:outline focus-visible:outline-2 px-fv-o-ink disabled:cursor-wait disabled:opacity-50 px-d-b-sky-15 px-d-t-sky px-d-h-b-sky-25"
       >
         {state === "loading" ? copy.subscribing : copy.subscribe}
         <span aria-hidden="true">→</span>
@@ -199,7 +199,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
             <button
               type="button"
               onClick={useAnotherEmail}
-              className="mt-2 font-pixel text-[10px] text-[#0877D8] underline decoration-[#69B8ED]/40 underline-offset-4 hover:text-[#398ED5] dark:text-[#69B8ED]"
+              className="mt-2 font-pixel text-[10px] px-t-ink underline px-u-sky-40 underline-offset-4 px-h-t-deep px-d-t-sky"
             >
               {copy.useAnother}
             </button>
@@ -234,7 +234,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
         ) : displayState === "duplicate" ? (
           <output className="mt-7 block" aria-live="polite">
             <span className="block font-serif text-lg leading-relaxed text-gray-1200 sm:text-xl">{copy.duplicate}</span>
-            <button type="button" onClick={useAnotherEmail} className="mt-3 font-pixel text-[10px] text-[#0877D8] underline decoration-[#69B8ED]/40 underline-offset-4 hover:text-[#398ED5] dark:text-[#69B8ED]">
+            <button type="button" onClick={useAnotherEmail} className="mt-3 font-pixel text-[10px] px-t-ink underline px-u-sky-40 underline-offset-4 px-h-t-deep px-d-t-sky">
               {copy.useAnother}
             </button>
           </output>
@@ -255,7 +255,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
             </output>
             <p className="mt-3 max-w-[520px] text-[12px] leading-[1.5] text-gray-1000 sm:text-[13px] sm:leading-relaxed">
               {copy.privacy}{" "}
-              <Link href={locale === "en" ? "/privacy/" : `/${locale}/privacy/`} className="font-pixel text-[10px] text-[#0877D8] underline decoration-[#69B8ED]/40 underline-offset-4 hover:text-[#398ED5] dark:text-[#69B8ED]">{privacyLabel}</Link>
+              <Link href={locale === "en" ? "/privacy/" : `/${locale}/privacy/`} className="font-pixel text-[10px] px-t-ink underline px-u-sky-40 underline-offset-4 px-h-t-deep px-d-t-sky">{privacyLabel}</Link>
             </p>
           </>
         )}
