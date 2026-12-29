@@ -119,7 +119,7 @@ export default async function CareerDetailPage({ params, locale = "en", basePath
               pagina. Gli stessi quattro dati della griglia in header, in forma
               compatta, più lo stato delle candidature e il CTA. */}
           <div className="rounded-2xl border border-gray-300 bg-preview-bg p-5">
-            <p className="font-serif text-2xl leading-tight">{job.title}</p>
+            <p className="font-serif text-2xl font-semibold leading-tight">{job.title}</p>
             <p className="mt-4 text-sm leading-relaxed text-gray-1000">{job.status === "open" ? (job.applyNote || (locale === "it" ? "Le candidature sono aperte." : locale === "fr" ? "Les candidatures sont ouvertes." : locale === "es" ? "Las candidaturas están abiertas." : locale === "de" ? "Bewerbungen sind offen." : "Applications are open.")) : (locale === "it" ? "Le candidature non sono ancora aperte." : "Applications are not open yet.")}</p>
             <dl className="mt-5 space-y-3 border-t border-gray-300 pt-4 text-sm">
               {[

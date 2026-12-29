@@ -122,7 +122,7 @@ export default function VideosPage() {
         </div>
       ) : (
         <section className="border-t border-gray-300 pt-6" aria-label="Videos">
-          <p className="m-0 font-serif text-2xl leading-tight">No videos yet.</p>
+          <p className="m-0 font-serif text-2xl font-semibold leading-tight">No videos yet.</p>
           <p className="mt-3 max-w-[560px] text-text-paragraph">The first videos will stay close to the work: what I am building, what failed, and what changed my mind.</p>
           <Link href="/thoughts/" className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read the thoughts</Link>
         </section>

@@ -150,7 +150,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
       <div
         id={menuId}
         popover="auto"
-        className="fixed bottom-[calc(100%+0.5rem)] left-1/2 right-auto top-auto z-30 m-0 w-[220px] -translate-x-1/2 overflow-hidden rounded-[18px] border border-gray-300 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        className="fixed bottom-[calc(100%+0.5rem)] left-1/2 right-auto top-auto z-30 m-0 w-[220px] -translate-x-1/2 overflow-hidden rounded-xl border px-bd-sky-30 bg-preview-bg p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
       >
           {LOCALES.map((locale) => (
             <Link
@@ -159,13 +159,13 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
               onClick={() => { onChoose(locale); const el = document.getElementById(menuId); el?.hidePopover(); }}
               title={localeMeta[locale].native}
               aria-current={locale === currentLocale ? "true" : undefined}
-              className={`flex w-full items-center justify-between gap-3 rounded-[12px] px-3 py-1.5 text-left text-sm text-gray-1200 transition-colors hover:bg-gray-100 ${locale === currentLocale ? "bg-gray-100" : ""}`}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left font-pixel text-[11px] leading-none px-t-ink transition-colors px-h-b-sky-10 px-d-t-sky ${locale === currentLocale ? "px-b-sky-15" : ""}`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 {flag(locale)}
                 <span className="min-w-0 flex-1 whitespace-nowrap">{localeMeta[locale].native}</span>
               </span>
-              <span className="ml-auto shrink-0 text-xs text-gray-1000">{locale.toUpperCase()}</span>
+              <span className="ml-auto shrink-0 text-[9px] px-t-ink-60 px-d-t-sky-60">{locale.toUpperCase()}</span>
             </Link>
           ))}
         </div>

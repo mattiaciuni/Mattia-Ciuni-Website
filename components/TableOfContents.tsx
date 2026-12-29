@@ -121,7 +121,7 @@ export default function TableOfContents({ items, locale = "en", placement = "art
                   label={item.label}
                   size={14}
                   className={cn(
-                    `${placement === "viewport-left" ? "ml-2 mr-2" : "mr-2"} text-neutral-400 transition-opacity duration-300 hover:text-neutral-500 focus-visible:opacity-100 motion-reduce:transition-none`,
+                    `${placement === "viewport-left" ? "ml-2 mr-2" : "mr-1.5"} px-t-ink px-d-t-sky transition-opacity duration-300 px-h-t-deep focus-visible:opacity-100 motion-reduce:transition-none`,
                     expanded
                       ? "opacity-0 group-hover/row:opacity-100"
                       : "pointer-events-none opacity-0",
@@ -138,7 +138,7 @@ export default function TableOfContents({ items, locale = "en", placement = "art
                     aria-hidden="true"
                     className={cn(
                       `absolute ${placement === "viewport-left" ? "left-0" : "right-0"} h-0.5 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none`,
-                      isActive ? "bg-neutral-400" : "bg-neutral-300",
+                      isActive ? "px-b-ink" : "px-b-sky-40",
                     )}
                     style={{
                       width: expanded ? 0 : isActive ? 24 : 12,
@@ -147,10 +147,10 @@ export default function TableOfContents({ items, locale = "en", placement = "art
                   />
                   <span
                     className={cn(
-                      `whitespace-nowrap text-xs font-medium transition-all duration-300 ease-out motion-reduce:transition-none ${placement === "viewport-left" ? "text-left" : "text-right"}`,
+                      `whitespace-nowrap font-pixel text-[10px] leading-none transition-all duration-300 ease-out motion-reduce:transition-none ${placement === "viewport-left" ? "text-left" : "text-right"} px-d-t-sky`,
                       isActive
-                        ? "text-neutral-500"
-                        : "text-neutral-400 hover:text-neutral-500",
+                        ? "px-t-ink"
+                        : "px-t-ink-60 px-h-t-deep",
                     )}
                     style={{
                       opacity: expanded ? 1 : 0,
@@ -186,7 +186,7 @@ export function MobileTableOfContents({ items, locale = "en" }: { items: TocItem
         aria-expanded={open}
         aria-controls="on-this-page"
         onClick={() => { setOpen((value) => !value); track("toc_toggle", { open: !open, placement: "mobile" }); }}
-        className="flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-sm text-gray-1000"
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 font-pixel text-[10px] uppercase tracking-wide px-t-ink px-d-t-sky"
       >
         {text.onThisPage}
         <span
@@ -213,7 +213,7 @@ export function MobileTableOfContents({ items, locale = "en" }: { items: TocItem
                   track("toc_click", { anchor: item.anchor, placement: "mobile" });
                   navigateTo(event, item.anchor);
                 }}
-                className="text-sm text-text-paragraph"
+                className="font-pixel text-[11px] leading-none px-t-ink px-d-t-sky px-h-t-deep"
               >
                 {item.label}
               </a>
@@ -221,7 +221,7 @@ export function MobileTableOfContents({ items, locale = "en" }: { items: TocItem
                 anchor={item.anchor}
                 label={item.label}
                 size={14}
-                className="text-neutral-400 hover:text-neutral-500"
+                className="px-t-ink px-d-t-sky px-h-t-deep"
               />
             </li>
           ))}

@@ -155,7 +155,7 @@ export default async function Note({
               {ui.home}
             </Link>
           </li>
-          <li aria-hidden="true">|</li>
+          <li aria-hidden="true">·</li>
           <li>
             <Link
               href={`${prefix}/notes/`}
@@ -164,7 +164,7 @@ export default async function Note({
               {ui.notes}
             </Link>
           </li>
-          <li aria-hidden="true">|</li>
+          <li aria-hidden="true">·</li>
           <li aria-current="page" className="min-w-0 break-words text-gray-1200">
             {note.title}
           </li>

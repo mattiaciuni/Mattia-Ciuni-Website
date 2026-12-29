@@ -54,7 +54,7 @@ export default function VoiceNotesPage() {
         </ol>
       ) : (
         <section className="border-t border-gray-300 pt-6" aria-label="Voice notes">
-          <p className="m-0 font-serif text-2xl leading-tight">No recordings yet.</p>
+          <p className="m-0 font-serif text-2xl font-semibold leading-tight">No recordings yet.</p>
           <p className="mt-3 max-w-[560px] text-text-paragraph">The first recording will be a thought I did not want to flatten into text. Until then, the written notes are here.</p>
           <Link href="/notes/" className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read the notes</Link>
         </section>

@@ -121,7 +121,7 @@ export default function FeedbackIndex() {
               </div>
               <Link
                 href={`/feedback/${f.slug}/`}
-                className="mt-1.5 block font-serif text-lg font-medium leading-snug text-gray-1200 underline decoration-transparent underline-offset-4 transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:decoration-gray-1200"
+                className="mt-1.5 block font-serif text-lg font-semibold leading-snug text-gray-1200 underline decoration-transparent underline-offset-4 transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:decoration-gray-1200"
               >
                 {f.title}
               </Link>

@@ -30,12 +30,10 @@ export default function AnnouncementPill() {
         </button>
         <Link
           href="/work/anyone/"
-          className="group inline-flex items-center gap-2 text-[12px] leading-none px-t-ink px-d-t-sky"
+          className="inline-flex items-center gap-2 text-[12px] leading-none px-t-ink px-d-t-sky"
         >
           <span className="whitespace-nowrap">Building the next era of human intelligence.</span>
-          <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
-            →
-          </span>
+          <span aria-hidden="true">→</span>
         </Link>
       </div>
     </div>

@@ -40,7 +40,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
         <HistoryBackButton fallbackHref={locale === "en" ? "/work/" : `/${locale}/work/`} fallbackLabel="Go back" />
         <span className="text-sm text-gray-1000">{copy.eyebrow}</span>
       </header>
-      <p className="mb-10 font-serif text-xl italic text-gray-1100">Building intelligence. Staying human.</p>
+      <p className="mb-10 font-serif text-xl font-semibold text-gray-1100">Building intelligence. Staying human.</p>
       <p className="mb-10 text-sm text-gray-1000">
         Official website: <a href={BRAND.website} className="article-underline">{BRAND.domain}</a>
       </p>
