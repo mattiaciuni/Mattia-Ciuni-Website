@@ -40,6 +40,8 @@ export function generateStaticParams() {
   return LOCALES.flatMap((locale) => SECTIONS.map((slug) => ({ locale, slug })));
 }
 
+export const dynamicParams = false;
+
 function sectionText(locale: Locale, section: Section) {
   const text = copy[locale];
   const home = homeCopy[locale];

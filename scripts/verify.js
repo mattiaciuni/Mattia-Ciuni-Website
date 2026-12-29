@@ -1655,10 +1655,8 @@ check(
     /\.text-text-paragraph\s*\{\s*color:\s*rgb\(var\(--tc-paragraph\)\)/.test(globalsCss),
 );
 check(
-  "theme: back button keeps a theme-aware arrow",
-  historyButtonSource.includes("text-[#0877D8]") &&
-    historyButtonSource.includes("dark:text-[#69B8ED]") &&
-    historyButtonSource.includes('aria-hidden="true"'),
+  "theme: back button keeps a theme-aware white arrow",
+  historyButtonSource.includes("text-gray-1200") && historyButtonSource.includes('stroke="currentColor"'),
 );
 
 // La pagina 404 ha **una** freccia indietro, quella con il testo accanto.
@@ -1939,8 +1937,5 @@ check(
     /cron: "30 7 \* \* 1"/.test(deepWatchWorkflow),
 );
 
-// Sale a 152KB: il selettore HUMAN/AI/RAW/MCP, il link MCP nel footer e i
-// micro-link pixel aggiungono ~1KB di HTML/CSS reale alla shell statica
-// (misurato 151.0KB); LCP, CLS e trasferimento restano nei budget di perf-check.
-check("weight: homepage html+css < 152KB raw", bytes < 152 * 1024);
+check("weight: homepage html+css < 150KB raw", bytes < 150 * 1024);
 process.exit(fail ? 1 : 0);
