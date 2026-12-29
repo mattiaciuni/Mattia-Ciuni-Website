@@ -18,34 +18,43 @@
 #
 # Il costo e' una riga in cronologia, e per questo il workflow spinge solo
 # quando qualcosa esce davvero. `scripts/is-anything-due-today.mjs` legge i
-# registri e risponde: il calendario editoriale pubblica al massimo quattro
-# pezzi al giorno, alle 09:00, 12:00, 15:00 e 18:00 ora di Roma
-# (`Europe/Rome`), e il cron gira otto volte al giorno per coprire tutte le
-# fasce in inverno (CET) e in estate (CEST). Solo la corsa dentro la finestra
-# di una fascia spinge; le altre escono verdi e non creano commit. Senza questo
-# controllo la cronologia si riempirebbe di commit che non cambiano niente.
+# registri e risponde: quattro volte a settimana, due sono giorni di coda e due
+# sono di riserva, e senza questo controllo la cronologia si riempirebbe di
+# duecento commit che non cambiavano niente. Nei giorni in cui non esce nulla
+# il workflow esce verde e lo dice, che e' un esito normale e non un guasto.
 #
-# 07:00 e 08:00 UTC coprono le 09:00 di Roma (CEST e CET), 10:00 e 11:00 UTC
-# le 12:00, 13:00 e 14:00 UTC le 15:00, 16:00 e 17:00 UTC le 18:00. La regola
-# che decide resta una sola in `lib/publication.ts`, con il fuso di Roma: un
-# pezzo senza la sua fascia non esce, e un pezzo con la data di oggi e la
-# fascia gia' passata esce alla prima build utile.
+# Fino al 28 dicembre 2026 il cron girava quattro volte a settimana il 06:00
+# UTC, una esecuzione sola per ogni giorno di coda piu' due di riserva. E' la
+# versione precedente: con quattro uscite al giorno quella riga pubblicava
+# l'intero giorno alle 06:00, cioe' tutto insieme e prima del primo slot. Ricostruire quando non c'e' niente da pubblicare non costa niente
+# di visibile: il sitemap esce identico, `scripts/ping-indexnow.mjs` non
+# annuncia nulla se nessun pezzo porta la data di oggi, e nessuna pagina
+# cambia.
+#
+# Il giorno conta: la data di pubblicazione si confronta con il giorno UTC della
+# build (`BUILD_DAY` in `lib/publication.ts`). Un pezzo datato giovedi' esce con
+# la build di giovedi' alle 06:00 UTC e, se quel push cade, con quello di
+# venerdi'. Per questo il giovedi' e' nel cron: con il solo lun/mer/ven un
+# pezzo di giovedi' sarebbe rimasto in attesa fino al venerdi' senza che nessuno
+# lo notasse.
+
+# 29 dicembre 2026: il mandato editoriale introduce quattro uscite al giorno,
+# alle 09:00, 12:00, 15:00 e 18:00 Europe/Rome, e quelle ore le conosce solo
+# questo cron. Gira sei minuti dopo ogni ora utile in UTC perche' le quattro
+# ore di Roma cadono un'ora prima d'estate e un'ora prima d'inverno: 09:00 Roma
+# e' 08:00 UTC d'inverno e 07:00 UTC d'estate, e cosi' per le altre tre. Otto
+# esecuzioni al giorno coprono entrambe le stagioni, e a decidere se c'e'
+# davvero qualcosa da pubblicare resta `scripts/is-anything-due-today.mjs`, che
+# risponde `due=false` quando nessuno slot e' passato dopo l'ultima build:
+# nessun push, quindi, nei giorni in cui la coda non ha niente. Il :06 e' il
+# margine perche' una build non parta nello stesso minuto dello slot che deve
+# rilasciare.
 
 name: Publish scheduled pieces
 
-# Phase 0 Anyone rebrand completed and quality gates passed; scheduled
-# publishing is active again. Eight UTC runs cover the four Rome slots in CET
-# and CEST: 07/08, 10/11, 13/14 and 16/17.
 on:
   schedule:
-    - cron: "0 7 * * *"
-    - cron: "0 8 * * *"
-    - cron: "0 10 * * *"
-    - cron: "0 11 * * *"
-    - cron: "0 13 * * *"
-    - cron: "0 14 * * *"
-    - cron: "0 16 * * *"
-    - cron: "0 17 * * *"
+    - cron: "6 7,8,10,11,13,14,16,17 * * *"
   workflow_dispatch:
 
 permissions:

@@ -6,6 +6,16 @@ ADMIN_TOTP_RESET_TOKEN=replace-with-a-different-reset-secret
 LOCAL_ADMIN=1
 SUPABASE_URL=https://kthtavvhjharmluqfdzn.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=replace-with-a-server-only-service-role-key
+# --- Telegram: la notifica privata di un'uscita (`functions/api/telegram.ts`).
+# Sono tre valori, tutti e tre obbligatori perché il canale esista: se ne manca
+# uno la Function risponde 503 `not_configured` e non invia e non scrive nulla.
+# Il token lo dà BotFather, la chat id è quella di Mattia (o del gruppo dove
+# riceve le notifiche), il segreto è una stringa inventata da noi che viaggia
+# nell'intestazione `X-Telegram-Secret` di chi chiama l'endpoint. Nessuno dei
+# tre va scritto nel repository: qui ci sono solo dei segnaposto.
+TELEGRAM_BOT_TOKEN=replace-with-the-BotFather-token
+TELEGRAM_CHAT_ID=replace-with-the-allowlisted-chat-id
+TELEGRAM_WEBHOOK_SECRET=replace-with-a-long-random-string
 # Facoltativo. Il sale con cui `functions/api/collect.ts` calcola l'hash
 # giornaliero delle visite. Se assente usa la chiave del database: non serve
 # configurarlo, ma averne uno dedicato permette di ruotarlo senza toccare altro.
