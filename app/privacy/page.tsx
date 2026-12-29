@@ -299,6 +299,41 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "mcp-and-public-interfaces",
+    title: "The MCP server and public APIs",
+    content: (
+      <>
+        <p>
+          The read-only endpoints at <code className="font-mono text-[13px]">/mcp</code>,{" "}
+          <code className="font-mono text-[13px]">/api/v1</code>,{" "}
+          <code className="font-mono text-[13px]">/a2a</code> and{" "}
+          <code className="font-mono text-[13px]">/sparql</code> are public and anonymous: no account, no OAuth, no API
+          key, no cookie and no analytics script. They return only the same public, published material described on
+          this site.
+        </p>
+        <p>
+          What you send to them (search queries, document identifiers, tool arguments) is processed transiently to
+          build the response and is not written to my database or reused to build a profile. I do not keep my own
+          server-side request log for these endpoints. Abuse protection uses a short-lived in-memory counter derived
+          from your IP address inside the Cloudflare runtime; it resets after 60 seconds and is not persisted.
+        </p>
+        <p>
+          The hosting provider, Cloudflare, processes requests as infrastructure and may keep standard technical logs
+          under its own retention period. No other recipient receives MCP request data, and nothing is sold or used
+          for advertising. Do not send personal, confidential or sensitive information in a query: the endpoints are
+          designed to answer questions about published public content only.
+        </p>
+        <p>
+          Privacy requests, corrections or deletion questions about these endpoints can go to{" "}
+          <a href={`mailto:${site.email}`} className="article-underline">
+            {site.email}
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
     id: "how-long",
     title: "How long it is kept",
     content: (

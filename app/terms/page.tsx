@@ -131,6 +131,33 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "mcp-and-machine-interfaces",
+    title: "The MCP server and machine interfaces",
+    content: (
+      <>
+        <p>
+          The public MCP server at <code className="font-mono text-[13px]">/mcp</code>, the REST API at{" "}
+          <code className="font-mono text-[13px]">/api/v1</code>, the A2A endpoint and the SPARQL endpoint are
+          read-only. They expose published material, cannot modify the site, cannot send messages and cannot act on
+          anyone&apos;s behalf. Access is anonymous and free; fair-use rate limits apply to keep the service
+          available.
+        </p>
+        <p>
+          Answers returned through these interfaces are retrieved from published documents and include citations,
+          publication dates and content hashes. They are not a statement by Mattia Ciuni beyond what the cited source
+          says, and the server does not simulate private opinions or impersonate him. When a query has no reliable
+          support in the published corpus, the correct result is an explicit insufficient-evidence response, not a
+          fabricated answer.
+        </p>
+        <p>
+          You may connect your own MCP-compatible client. You remain responsible for how your client presents the
+          retrieved content and for complying with the attribution rules above. Service availability, tool names and
+          response formats may change as the public knowledge infrastructure evolves.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "availability",
     title: "Availability and changes",
     content: (
