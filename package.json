@@ -55,7 +55,6 @@
     "perf:check": "node scripts/perf-check.mjs",
     "check:ai-view": "node scripts/check-ai-view.mjs",
     "test:mcp": "node scripts/test-mcp.mjs",
-    "test:knowledge": "node scripts/test-knowledge.mjs",
     "mcp:stdio": "node scripts/mcp-stdio.mjs"
   },
   "dependencies": {
