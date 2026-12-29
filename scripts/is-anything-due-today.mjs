@@ -8,11 +8,12 @@
  * questo script risponde e' l'unica che conta per il workflow: in questo
  * momento e' scaduta una fascia oraria, e quindi vale la pena di spingere?
  *
- * Il calendario editoriale pubblica al massimo due pezzi al giorno, uno alle
- * 09:00 e uno alle 17:00 ora di Roma (`Europe/Rome`). Il workflow gira quattro
- * volte al giorno (07:00, 08:00, 15:00, 16:00 UTC) per coprire entrambe le ore
- * in inverno e in estate: solo la corsa dentro la finestra di una fascia
- * spinge, le altre escono verdi senza fare niente.
+ * Il calendario editoriale pubblica al massimo quattro pezzi al giorno, alle
+ * 09:00, 12:00, 15:00 e 18:00 ora di Roma (`Europe/Rome`). Il workflow gira
+ * otto volte al giorno (07:00, 08:00, 10:00, 11:00, 13:00, 14:00, 16:00,
+ * 17:00 UTC) per coprire tutte le fasce in inverno e in estate: solo la corsa
+ * dentro la finestra di una fascia spinge, le altre escono verdi senza fare
+ * niente.
  *
  * La finestra e' di 59 minuti: una fascia scaduta da meno di un'ora e' "di
  * oggi adesso". Serve a non spingere due volte la stessa fascia nella stessa

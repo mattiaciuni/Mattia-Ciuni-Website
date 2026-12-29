@@ -13,8 +13,8 @@ import { publicJobs as publicCareerJobs } from "@/lib/careers/jobs-public";
 
 export const dynamic = "force-static";
 
-// Identity migration: the home, about and work surfaces changed on this date.
-const IDENTITY_LASTMOD = "2026-12-27";
+// Identity migration and Anyone rebrand: the home, about and work surfaces changed on this date.
+const IDENTITY_LASTMOD = "2026-12-29";
 // Accessibility and AI transparency pages were completed and localized on this date.
 const TRUST_LASTMOD = "2026-12-28";
 

@@ -1,5 +1,5 @@
 {
-  "state_version": 8,
+  "state_version": 9,
   "candidate_count": 600,
   "editorial_inventory_count": 750,
   "cornerstone_candidates": 12,
@@ -49,11 +49,10 @@
         "16:00",
         "17:00"
       ],
-      "paused": true,
-      "paused_reason": "Phase 0 Anyone rebrand not completed or verified; scheduled publishing is paused.",
+      "paused": false,
       "future_start": "2026-12-30",
       "future_end": "2027-01-10",
-      "note": "4 articles per day at 09:00, 12:00, 15:00 and 18:00 Europe/Rome; 46 scheduled pieces; published pieces preserved. Publishing paused during Anyone rebrand."
+      "note": "4 articles per day at 09:00, 12:00, 15:00 and 18:00 Europe/Rome; 46 scheduled pieces; published pieces preserved. Phase 0 Anyone rebrand completed and verified; scheduled publishing resumed."
     },
     "calendar": [
       {
@@ -426,6 +425,6 @@
       }
     ]
   },
-  "next_action": "Phase 0 rebrand Anyone -> Anyone pending. Scheduled publishing paused (workflow cron disabled). Calendar rescheduled to 4/day 09:00/12:00/15:00/18:00 Europe/Rome for 46 unpublished pieces (2026-12-30 to 2027-01-10).",
+  "next_action": "Phase 0 Anyone rebrand completed and verified. Scheduled publishing resumed via workflow cron: 4/day at 09:00/12:00/15:00/18:00 Europe/Rome for 46 scheduled pieces (2026-12-30 to 2027-01-10).",
   "resume_command": "cd zero-ai-slop-worktree && npx tsc --noEmit && npm run build && node scripts/verify.js"
 }
