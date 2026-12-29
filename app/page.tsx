@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import CopyEmail from "@/components/CopyEmail";
+import MilanClock from "@/components/MilanClock";
 
 import NowSection from "@/components/NowSection";
 import { NotesCarousel } from "@/components/NotesCarousel";
@@ -128,12 +129,12 @@ export default function Home() {
       </header>
 
       <div className="mb-16 space-y-6 text-text-paragraph sm:mb-24">
-        <anyone-clock className="text-gray-1000" />
+        <MilanClock className="text-gray-1000" initialIso={new Date().toISOString()} />
 
         <p className="m-0">
           {identity.intro}
         </p>
-        <p className="m-0 font-serif text-lg italic text-gray-1100">
+        <p className="m-0 font-serif text-lg font-semibold text-gray-1100">
           {identity.tagline}
         </p>
         <p className="m-0">
@@ -214,10 +215,10 @@ export default function Home() {
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
         <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
-          Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. Building intelligence. Staying human.
+          Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. <span className="font-serif font-semibold">Building intelligence. Staying human.</span>
         </p>
         <p className="mt-4 m-0 text-text-paragraph">
-          He leads Anyone on the thesis that the next economic revolution should make human intelligence more valuable. Anyone is in development: this site describes its vision and does not present it as product evidence.
+          He leads Anyone on the thesis that the next economic revolution should make human intelligence more valuable. Anyone is in development.
         </p>
       </section>
 

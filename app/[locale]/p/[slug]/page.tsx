@@ -39,7 +39,12 @@ export function generateStaticParams() {
   // errore (`de|es|fr|it/p/press/index.html`) che i generatori di card e RAG
   // indicizzavano come contenuto reale. Con `dynamicParams = false` sotto, la
   // lista che esce da qui e' anche l'unica lista di URL che il build produce.
-  return cmsPageStaticParams();
+  const params = cmsPageStaticParams();
+  if (params.length > 0) return params;
+  // Con `output: export` una route dinamica deve dichiarare almeno un percorso
+  // anche quando il pannello non ha ancora creato nessuna pagina. Il
+  // segnaposto arriva a `notFound()` e non e' elencato in nessun indice.
+  return [{ locale: "en", slug: "__none__" }];
 }
 
 /**

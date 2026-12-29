@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ForAICard } from "@/components/ForAICard";
 import ViewSwitch from "@/components/ViewSwitch";
 import { BRAND } from "@/lib/brand";
 import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon } from "@/components/ui/static-icons";
@@ -93,7 +92,6 @@ export function SiteFooter() {
         <a href="/feed.xml" className="footer-micro-link inline-flex items-center gap-1.5">
           {text.feed} <ArrowUpRightIcon size={15} className="inline-flex shrink-0" />
         </a>
-        <ForAICard />
         {/* Ambient motion toggle hidden site-wide while background dots are paused (kept for later). */}
         {/* <span aria-hidden="true" className="text-gray-400">·</span> */}
         {/* <AmbientToggle locale={locale} /> */}

@@ -1893,24 +1893,5 @@ export const cmsSeedContent: AdminContentItem[] = [
       "questions": [],
       "content": []
     }
-  },
-  {
-    "id": "seed-page-press",
-    "kind": "page",
-    "slug": "press",
-    "status": "published",
-    "title": "Press and talks",
-    "description": "Talks, podcast appearances and written pieces about building in public, from AI agent payments to Know Computer.",
-    "body_markdown": "This page is the one you are looking at: it was created from the admin panel, not from a file in the project. Anything you write here is committed to Git, built into static HTML and served on this domain.\n\n## What lives here\n\nTalks, podcast appearances and written pieces. Each entry links out, because the useful version of a talk is the one someone else hosted.\n\n## How to edit it\n\n- Open the admin panel and go to Content.\n- Choose the type Page and this page.\n- Edit the title, the description and the body, then Save draft.\n- Publish to Git: the site updates after the next deploy.\n\n> A page that exists in five languages is a promise. This one is English only on purpose, because the other four translations are not written yet.",
-    "data": {
-      "slug": "press",
-      "title": "Press and talks",
-      "description": "Talks, podcast appearances and written pieces about building in public, from AI agent payments to Know Computer.",
-      "date": "2026-09-25",
-      "updated": "2026-09-25",
-      "locales": [
-        "en"
-      ]
-    }
   }
 ];

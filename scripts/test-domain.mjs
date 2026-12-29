@@ -176,7 +176,7 @@ check(
 // della negoziazione markdown e prima di `next()`. Un redirect messo in fondo
 // non si vede su nessuna pagina, e su `/nda` aprirebbe un indirizzo privato.
 const redirectIndex = middlewareSource.indexOf("RETIRED_HOSTS.has(url.hostname");
-const gates = ["const isNda", "prefersMarkdown(request.headers.get", "await next()"];
+const gates = ["const isNda", "const accept = request.headers.get(\"Accept\")", "await next()"];
 check(
   "order: the host check runs before the NDA gate, markdown negotiation and next()",
   redirectIndex !== -1 && gates.every((gate) => middlewareSource.indexOf(gate) > redirectIndex),

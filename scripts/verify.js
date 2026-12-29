@@ -355,7 +355,7 @@ check("brand: no public output mentions the retired brand name", retiredBrandHit
 if (retiredBrandHits.length) console.log("     retired brand found in:", retiredBrandHits.slice(0, 8).join(", "));
 check("ai-view: section pages exist (home, about, articles, research, work)", ["ai/index.html", "ai/about/index.html", "ai/articles/index.html", "ai/research/index.html", "ai/work/index.html"].every((f) => fs.existsSync(path.join(out, f))));
 const aiSample = read("ai/articles/money-layer-for-ai-agents/index.html");
-check("ai-view: article page is pure semantic HTML without CSS, JS or images", aiSample.includes("<article>") && !/<script|<style|<img|<svg|\sstyle=|\son[a-z]+=/i.test(aiSample));
+check("ai-view: article page is pure semantic HTML without scripts, images or inline handlers", aiSample.includes("<article>") && (aiSample.match(/<style>/g) || []).length === 1 && !/<script|<img|<svg|\sstyle=|\son[a-z]+=/i.test(aiSample));
 check("ai-view: article canonical points to the Human View URL", aiSample.includes(`<link rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/">`) && aiSample.includes('href="/thoughts/money-layer-for-ai-agents/"'));
 check("ai-view: article count matches published posts", (aiIndexJson.pages.filter((p) => p.type === "article").length) === postCount);
 const aiMetrics = JSON.parse(read("ai/metrics.json"));
@@ -397,10 +397,10 @@ check("llms.txt: valid", llmtxt.startsWith("# Mattia Ciuni") && llmtxt.includes(
 
 // Card For AI: file .md generati in postbuild da scripts/gen-cards.mjs
 const homeCard = read("index.md");
-check("card home: structured", homeCard.startsWith("# Mattia") && homeCard.includes("- URL: " + PROD) && homeCard.includes("- Type: Home") && homeCard.includes("[Thoughts index](thoughts.md)") && homeCard.includes("[Notes index](notes.md)"));
+check("card home: structured", homeCard.startsWith("# Mattia") && homeCard.includes("- URL: " + PROD) && homeCard.includes("- Type: Home") && homeCard.includes(`[Thoughts index](${PROD}/thoughts.md)`) && homeCard.includes(`[Notes index](${PROD}/notes.md)`));
 check("cards: public copy for dev", fs.existsSync(path.join(__dirname, "..", "public", "index.md")) && fs.existsSync(path.join(__dirname, "..", "public", "thoughts", "money-layer-for-ai-agents.md")));
 const thoughtsCard = read("thoughts.md");
-check("card thoughts index: one line per post", (thoughtsCard.match(/^- \[.*\]\(thoughts\/[a-z0-9-]+\.md\)/gm) || []).length === postCount && thoughtsCard.includes("money-layer-for-ai-agents.md") && thoughtsCard.includes("artifact-based-hiring.md") && thoughtsCard.includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks.md") && thoughtsCard.includes("welcoming-alex-mwaniki-founding-engineer-core.md"));
+check("card thoughts index: one line per post", (thoughtsCard.match(/^- \[.*\]\((?:https:\/\/mattiaciuni\.com\/)?thoughts\/[a-z0-9-]+\.md\)/gm) || []).length === postCount && thoughtsCard.includes("money-layer-for-ai-agents.md") && thoughtsCard.includes("artifact-based-hiring.md") && thoughtsCard.includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks.md") && thoughtsCard.includes("welcoming-alex-mwaniki-founding-engineer-core.md"));
 const postCard = read("thoughts/money-layer-for-ai-agents.md");
 check("card post: content", postCard.includes("- Type: Blog post") && postCard.includes(PROD + "/thoughts/money-layer-for-ai-agents") && postCard.includes("- Published: 2026-09-20"));
 const notesCard = read("notes.md");
@@ -411,7 +411,7 @@ const notesCard = read("notes.md");
 // richiamo che il formato della card non è cambiato.
 check(
   "card notes index: one line per note",
-  (notesCard.match(/^- \[.*\]\(notes\/[a-z0-9-]+\.md\)/gm) || []).length === publishedSlugs("lib/notes.ts").length &&
+  (notesCard.match(/^- \[.*\]\((?:https:\/\/mattiaciuni\.com\/)?notes\/[a-z0-9-]+\.md\)/gm) || []).length === publishedSlugs("lib/notes.ts").length &&
     notesCard.includes("what-a-security-audit-taught-me.md") && notesCard.includes("the-moment-my-ai-agent-asked-for-my-credit-card.md") && notesCard.includes("idempotent-payments-for-ai-agents.md") && notesCard.includes("the-agentic-economy-is-a-trust-problem.md") && notesCard.includes("on-boring-systems.md") && notesCard.includes("what-interviews-teach-me-about-people-and-my-own-company.md") && notesCard.includes("honestly-im-excited.md") && notesCard.includes("about-the-name.md"));
 const feedbackIndexPage = read("feedback/index.html");
 const feedbackPostPage = read("feedback/a-stranger-redesigned-my-pitch-in-one-comment/index.html");
@@ -630,7 +630,8 @@ const routes = JSON.parse(readFileSync(path.join(__dirname, "..", "public", "_ro
 check(
   "admin: no markdown card under a private path, cached or not",
   middleware.includes("const isPrivate") &&
-    middleware.includes('!isPrivate && prefersMarkdown(request.headers.get("Accept")') &&
+    middleware.includes('if (isPrivate && privatePath.endsWith(".md"))') &&
+    middleware.includes("!isPrivate && !isNda && isNegotiablePage") &&
     routes.include.includes("/admin/*")
 );
 // Il 301 che sposta il ranking dal vecchio host a quello production vive nel
@@ -981,9 +982,9 @@ check(
   index.includes('aria-label="Site"') && /href="\/feedback\/"[\s\S]{0,400}?aria-label="Legal"/.test(index)
 );
 
-// Pointeer "For AI:" visibile in fondo a ogni pagina
-check("page: For AI link on home", index.includes("For AI:") && index.includes('href="/index.md"'));
-check("page: For AI link on post", post.includes("For AI:") && post.includes('href="/thoughts/money-layer-for-ai-agents.md"'));
+// L'unico selettore nel footer e' HUMAN / AI / RAW: niente seconda riga "For AI".
+check("page: representation switch on home", index.includes("HUMAN") && index.includes('href="/ai/"') && index.includes('href="/index.md"') && !index.includes("For AI:"));
+check("page: representation switch on post", post.includes("HUMAN") && post.includes('href="/ai/articles/money-layer-for-ai-agents/"') && post.includes('href="/thoughts/money-layer-for-ai-agents.md"') && !post.includes("For AI:"));
 
 // OG images: ogni pagina che ne dichiara una deve averla davvero, nel suo formato
 // 1200x630 (le card le scrive scripts/og.ps1: qui si controlla solo che esistano).
@@ -1468,13 +1469,13 @@ check(
     collectFunction.includes('deviceOf(request.headers.get("User-Agent")'),
 );
 // Umami non e' dietro il consenso: se la CSP non lo autorizza, lo script viene bloccato in silenzio e il contatore resta a zero senza che nessuno se ne accorga. Per questo l'origine e' verificata sia nello `script-src` (lo script) sia nel `connect-src` (l'endpoint che riceve i dati).
-check("security: CSP allows the cookieless counter", /script-src[^;]*https:\/\/cloud\.umami\.is/.test(headersFile) && /connect-src[^;]*https:\/\/cloud\.umami\.is/.test(headersFile));
+check("security: CSP allows the cookieless counter", /script-src[^;]*https:\/\/cloud\.umami\.is/.test(headersFile) && /connect-src[^;]*https:\/\/gateway\.umami\.is/.test(headersFile) && /data-host-url="https:\/\/gateway\.umami\.is"/.test(readFileSync(path.join(__dirname, "..", "components", "UmamiAnalytics.tsx"), "utf8")));
 // Clarity e' sempre attivo come Umami: se la CSP non nomina lo script e l'endpoint,
 // le registrazioni spariscono in silenzio e nessuno se ne accorge.
-check("security: CSP allows Clarity", /script-src[^;]*https:\/\/www\.clarity\.ms/.test(headersFile) && /connect-src[^;]*https:\/\/\*\.clarity\.ms/.test(headersFile));
+check("security: CSP allows Clarity", /script-src[^;]*https:\/\/scripts\.clarity\.ms/.test(headersFile) && /script-src-elem[^;]*https:\/\/scripts\.clarity\.ms/.test(headersFile) && /connect-src[^;]*https:\/\/\*\.clarity\.ms/.test(headersFile) && /connect-src[^;]*https:\/\/c\.bing\.com/.test(headersFile) && /img-src[^;]*https:\/\/\*\.clarity\.ms/.test(headersFile));
 check("legal: cookies lists the Clarity session cookies", cookies.includes("_clck") && cookies.includes("_clsk") && cookies.includes("Microsoft Clarity"));
 check("legal: cookies says Umami writes nothing", cookies.includes("Umami") && cookies.includes("no cookie, no local storage"));
-check("security: production hardening headers are configured", headersFile.includes("Content-Security-Policy:") && headersFile.includes("Strict-Transport-Security:") && headersFile.includes("Cross-Origin-Opener-Policy:") && headersFile.includes("X-Frame-Options: DENY") && headersFile.includes("X-Content-Type-Options: nosniff") && headersFile.includes("frame-ancestors 'none'"));
+check("security: production hardening headers are configured", headersFile.includes("Content-Security-Policy:") && headersFile.includes("Strict-Transport-Security:") && headersFile.includes("Cross-Origin-Opener-Policy:") && headersFile.includes("X-Frame-Options: DENY") && headersFile.includes("X-Content-Type-Options: nosniff") && headersFile.includes("frame-ancestors 'none'") && headersFile.includes("base-uri 'none'") && headersFile.includes("object-src 'none'") && headersFile.includes("frame-src 'none'") && headersFile.includes("script-src-attr 'none'") && headersFile.includes("'wasm-unsafe-eval'") && !headersFile.includes("'unsafe-eval'"));
 check("security: vulnerability disclosure document is published", fs.existsSync(path.join(out, ".well-known", "security.txt")) && read(".well-known/security.txt").includes("Contact: mailto:anyone@mattiaciuni.com") && read(".well-known/security.txt").includes("Canonical:"));
 check("security: public forms reject cross-origin browser posts", readFileSync(path.join(__dirname, "..", "functions", "api", "feedback.ts"), "utf8").includes("cross_origin") && readFileSync(path.join(__dirname, "..", "functions", "api", "subscribe.ts"), "utf8").includes("cross_origin"));
 const feedbackFormSource = readFileSync(path.join(__dirname, "..", "components", "FeedbackForm.tsx"), "utf8");

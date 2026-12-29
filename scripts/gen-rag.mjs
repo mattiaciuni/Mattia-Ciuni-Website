@@ -49,6 +49,13 @@ const isService = (relative) => {
   return /^(?:[a-z]{2}\/)?(cookies|legal|link|accessibility|newsletter)\/index\.md$/.test(clean);
 };
 
+// Alias representations of the same article/index (blog/*.md, projects.md,
+// research.md) must not duplicate entries in the retrieval index.
+const isAlias = (relative) => {
+  const clean = relative.replaceAll("\\", "/");
+  return clean.startsWith("blog/") || clean === "projects.md" || clean === "research.md";
+};
+
 // Declared language from the path, then confirmed against the text: many
 // localized pages are not translated yet and must not pollute that language.
 const LANGUAGE_WORDS = {
@@ -80,7 +87,7 @@ const normalizePath = (value) => value.replaceAll("\\", "/").replace(/^\/+/, "")
 const entries = files(outDir)
   .filter((file) => {
     const relative = normalizePath(file.slice(outDir.length + 1));
-    return !isPrivate(relative) && !isService(relative);
+    return !isPrivate(relative) && !isService(relative) && !isAlias(relative);
   })
   .map((file) => {
     const relative = normalizePath(file.slice(outDir.length + 1));

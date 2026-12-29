@@ -32,6 +32,12 @@ const out = join(root, "out");
 // locale, e aggiungerne una e' una decisione, non un dettaglio.
 const LOCAL_ONLY = ["admin"];
 
+// Il segnaposto della route CMS (`/[locale]/p/[slug]`) quando il pannello non
+// ha ancora creato nessuna pagina. Esiste solo perche' `output: export` vuole
+// almeno un percorso dichiarato da `generateStaticParams`, e risponde notFound:
+// nell'export non deve restare nemmeno la sua cartella.
+const PLACEHOLDER_ROUTES = ["en/p/__none__"];
+
 // Le sorgenti che devono restare al loro posto. Il pannello non e' stato
 // rimosso: e' diventato locale. Se qualcuno cancellasse `app/admin/` credendo di
 // fare la stessa cosa, questo script lo direbbe.
@@ -106,6 +112,15 @@ for (const name of LOCAL_ONLY) {
   rmSync(target, { recursive: true, force: true });
   removed += files;
   console.log(`prune: removed out/${name} from the export (${files} file(s))`);
+}
+
+for (const name of PLACEHOLDER_ROUTES) {
+  const target = join(out, ...name.split("/"));
+  if (!existsSync(target)) continue;
+  const files = countFiles(target);
+  rmSync(target, { recursive: true, force: true });
+  removed += files;
+  console.log(`prune: removed placeholder out/${name} from the export (${files} file(s))`);
 }
 
 // Rilettura: un passo di potatura che non verifica se' stesso e' un passo che

@@ -1,12 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Pixel font for the Brain UI */
+/* Pixel font for the Brain UI. Self-hosted and preloaded by next/font
+   (`--font-pixel` in app/layout.tsx); no external Google Fonts request. */
 .font-pixel {
-  font-family: 'Pixelify Sans', ui-monospace, monospace;
+  font-family: var(--font-pixel), 'Pixelify Sans', ui-monospace, monospace;
   font-feature-settings: 'liga' 0;
 }
 

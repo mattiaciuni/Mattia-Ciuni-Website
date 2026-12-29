@@ -43,6 +43,8 @@ assert.match(deferred, /pathname\?\.startsWith\("\/admin"\)/);
 assert.match(layout, /<UmamiAnalytics \/>/);
 assert.match(umami, /cloud\.umami\.is\/script\.js/);
 assert.match(umami, /data-website-id="[0-9a-f-]{36}"/);
+assert.match(umami, /data-host-url="https:\/\/gateway\.umami\.is"/);
+assert.match(helper, /if \(event === "page_view"\) return;/);
 assert.match(umami, /pathname\?\.startsWith\("\/admin"\)/);
 assert.doesNotMatch(umami, /useSyncExternalStore|"declined"/);
 assert.match(helper, /window\.umami\?\.track\(event, cleanParams\)/);

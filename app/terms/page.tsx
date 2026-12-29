@@ -45,13 +45,23 @@ const sections: LegalSection[] = [
         <p>
           Everything published here is{" "}
           <strong>© Mattia Ciuni, all rights reserved</strong>. Quote it with attribution, link to the original, and do
-          not republish whole articles as your own or sell them. Machine-readable versions exist on purpose: every page
-          has a markdown card at the same address with <code className="font-mono text-[13px]">.md</code>, the whole
-          site is summarised in{" "}
+          not republish whole articles as your own or sell them. Machine-readable versions exist on purpose and come
+          from the same source as the page you are reading: every page has a Markdown card at the same address with{" "}
+          <code className="font-mono text-[13px]">.md</code>, a lightweight AI View under{" "}
+          <a href="/ai/" className="article-underline">
+            /ai/
+          </a>
+          , and plain-text and JSON/JSON-LD forms chosen through the standard{" "}
+          <code className="font-mono text-[13px]">Accept</code> header. The whole site is summarised in{" "}
           <a href="/llms.txt" className="article-underline">
             /llms.txt
+          </a>{" "}
+          and{" "}
+          <a href="/llms-full.txt" className="article-underline">
+            /llms-full.txt
           </a>
-          , and the discovery files describe how to cite it correctly.
+          , and the discovery files describe how to cite it correctly. Every representation says the same thing as
+          the HTML page: the machine views are a lighter shape of the same text, not a second version of it.
         </p>
         <p>
           Crawling and training are deliberately permitted: the site declares{" "}

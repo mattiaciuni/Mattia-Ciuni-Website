@@ -79,6 +79,11 @@ const sections: LegalSection[] = [
           </Link>{" "}
           page.
         </p>
+        <p>
+          The machine-readable representations (the AI View under <code className="font-mono text-[13px]">/ai/</code>,
+          the Markdown cards and the JSON files) are plain files served as they are. They load no analytics, no
+          recording tool and no script of any kind, and they set nothing in your browser.
+        </p>
         <StorageList
           items={[
             {
@@ -88,6 +93,10 @@ const sections: LegalSection[] = [
             {
               name: "_clsk",
               body: "Microsoft Clarity session cookie: it connects consecutive page views inside the same visit into one session recording. 30 minutes, renewed on activity.",
+            },
+            {
+              name: "mattiaciuni:representation",
+              body: "your choice in the HUMAN / AI / RAW selector in the footer, so the next page opens in the same view. Local storage, no expiry, removed when you clear site data.",
             },
             {
               name: "mattia-ciuni-newsletter-subscribed",

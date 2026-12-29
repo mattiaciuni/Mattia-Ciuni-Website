@@ -66,18 +66,15 @@ const catalog = {
     {
       anchor: base + "/",
       "service-desc": [
-        {
-          href: base + "/llms.txt",
-          type: "text/plain",
-          title: "The site in one file, for language models",
-        },
+        { href: base + "/llms.txt", type: "text/plain", title: "The site in one file, for language models" },
+        { href: base + "/.well-known/openapi.json", type: "application/json", title: "OpenAPI 3.1 for public representations" },
+        { href: base + "/.well-known/knowledge-graph.jsonld", type: "application/ld+json", title: "Site knowledge graph" },
+        { href: base + "/.well-known/dataset.json", type: "application/ld+json", title: "Public dataset discovery" },
       ],
       "service-doc": [
-        {
-          href: base + "/index.md",
-          type: "text/markdown",
-          title: "The site as markdown",
-        },
+        { href: base + "/index.md", type: "text/markdown", title: "The site as markdown" },
+        { href: base + "/llms-full.txt", type: "text/plain", title: "Full public content as compact markdown" },
+        { href: base + "/.well-known/webfinger", type: "application/jrd+json", title: "WebFinger resource descriptor" },
       ],
     },
     {
@@ -147,46 +144,14 @@ const ard = {
     identifier: `did:web:${hostname}`,
   },
   entries: [
-    {
-      identifier: `urn:air:${hostname}:content:thoughts`,
-      displayName: "Mattia Ciuni Thoughts",
-      type: "text/markdown",
-      url: `${base}/thoughts.md`,
-      representativeQueries: [
-        "What is Mattia Ciuni building with Anyone?",
-        "Find Mattia's essays about Anyone, intelligence networks and earlier work on Know Computer",
-      ],
-    },
-    {
-      identifier: `urn:air:${hostname}:content:notes`,
-      displayName: "Mattia Ciuni Notes",
-      type: "text/markdown",
-      url: `${base}/notes.md`,
-      representativeQueries: [
-        "Find short notes about AI agents and payment infrastructure",
-        "What does Mattia write about reliable agentic systems?",
-      ],
-    },
-    {
-      identifier: `urn:air:${hostname}:service:mcp`,
-      displayName: "Mattia Ciuni Public Knowledge MCP Server",
-      type: "application/json",
-      url: `${base}/.well-known/mcp.json`,
-      representativeQueries: [
-        "Connect to Mattia Ciuni's public knowledge MCP server",
-        "Search Mattia Ciuni's published knowledge with citations",
-      ],
-    },
-    {
-      identifier: `urn:air:${hostname}:skill:read-and-cite`,
-      displayName: "Read and cite Mattia Ciuni",
-      type: "text/markdown",
-      url: `${base}/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL.md`,
-      representativeQueries: [
-        "How should an agent read and cite this website?",
-        "What sources should an agent use when answering about Mattia Ciuni?",
-      ],
-    },
+    { identifier: `urn:air:${hostname}:content:thoughts`, displayName: "Mattia Ciuni Thoughts", type: "text/markdown", url: `${base}/thoughts.md`, representativeQueries: ["What is Mattia Ciuni building with Anyone?", "Find Mattia's essays about Anyone, intelligence networks and earlier work on Know Computer"] },
+    { identifier: `urn:air:${hostname}:content:notes`, displayName: "Mattia Ciuni Notes", type: "text/markdown", url: `${base}/notes.md`, representativeQueries: ["Find short notes about AI agents and payment infrastructure", "What does Mattia write about reliable agentic systems?"] },
+    { identifier: `urn:air:${hostname}:content:blog-index`, displayName: "Mattia Ciuni Blog Markdown Index", type: "text/markdown", url: `${base}/blog/index.md`, representativeQueries: ["List all Mattia Ciuni articles as Markdown", "Find an article by title or topic"] },
+    { identifier: `urn:air:${hostname}:content:projects`, displayName: "Mattia Ciuni Projects Markdown", type: "text/markdown", url: `${base}/projects.md`, representativeQueries: ["What is Mattia Ciuni building now?", "Find the Anyone project page"] },
+    { identifier: `urn:air:${hostname}:content:research`, displayName: "Mattia Ciuni Research Markdown", type: "text/markdown", url: `${base}/research.md`, representativeQueries: ["Find technical and research articles by Mattia Ciuni", "Which research topics does Mattia Ciuni cover?"] },
+    { identifier: `urn:air:${hostname}:content:ai-index`, displayName: "Mattia Ciuni Structured AI Index", type: "application/json", url: `${base}/ai/index.json`, representativeQueries: ["Get the structured index of all public pages and representations", "List every AI View page as JSON"] },
+    { identifier: `urn:air:${hostname}:content:knowledge-graph`, displayName: "Mattia Ciuni Knowledge Graph", type: "application/ld+json", url: `${base}/.well-known/knowledge-graph.jsonld`, representativeQueries: ["Get the site knowledge graph and entity relationships", "Find the JSON-LD entities for Mattia Ciuni and Anyone"] },
+    { identifier: `urn:air:${hostname}:skill:read-and-cite`, displayName: "Read and cite Mattia Ciuni", type: "text/markdown", url: `${base}/.well-known/agent-skills/read-and-cite-mattia-ciuni/SKILL.md`, representativeQueries: ["How should an agent read and cite this website?", "What sources should an agent use when answering about Mattia Ciuni?"] },
   ],
 };
 write(".well-known/ai-catalog.json", JSON.stringify(ard, null, 2) + "\n");

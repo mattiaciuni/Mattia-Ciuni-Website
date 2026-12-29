@@ -75,7 +75,7 @@ export const onRequestGet = async ({ request, env }: PagesContext): Promise<Resp
     // cambio di contenuto cambia la chiave e il file puo' durare un anno.
     "cache-control": "public, max-age=31536000, immutable",
     "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    "content-security-policy": "default-src 'none'; sandbox",
     "cross-origin-resource-policy": "same-origin",
   });
 

@@ -51,6 +51,24 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "machine-representations",
+    title: "Machine-readable representations",
+    content: (
+      <>
+        <p>
+          The AI View, the Markdown cards, the plain-text files and the JSON/JSON-LD documents are generated at build
+          time from the same source as the pages you read. No model writes or rewrites them: they are the human-written
+          text in a lighter shape, and they say the same thing as the HTML page.
+        </p>
+        <p>
+          They load no analytics, no recording tool and no script of any kind. Requests can choose a representation
+          with the standard <code className="font-mono text-[13px]">Accept</code> header, and every response declares
+          which representations exist for the same canonical URL.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "contact",
     title: "Contact",
     content: (

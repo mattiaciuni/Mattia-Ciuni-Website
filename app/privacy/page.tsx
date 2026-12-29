@@ -37,7 +37,7 @@ const sections: LegalSection[] = [
           <a href={`mailto:${site.email}`} className="article-underline">
             {site.email}
           </a>
-          . The site is a personal publishing project: it is not a Anyone or Know Computer product page and it does not offer user
+          . The site is a personal publishing project: it is not an Anyone or Know Computer product page and it does not offer user
           accounts.
         </p>
         <p>
@@ -251,6 +251,18 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "machine-views",
+    title: "Machine-readable views",
+    content: (
+      <p>
+        The AI View under <code className="font-mono text-[13px]">/ai/</code>, the Markdown cards, the plain-text
+        files and the JSON/JSON-LD documents serve the same public content as the HTML pages. They are static files:
+        they load no analytics, no recording tool and no script, and they set nothing in your browser. Choosing one of
+        them does not create an account or a profile; a request for one is not counted by any personal identifier.
+      </p>
+    ),
+  },
+  {
     id: "browser-storage",
     title: "What stays in your browser",
     content: (
@@ -263,7 +275,9 @@ const sections: LegalSection[] = [
         <Link href="/cookies/" className="article-underline">
           Cookies
         </Link>{" "}
-        page with their durations. None of them identify you personally, and the complete list is on the{" "}
+        page with their durations. The HUMAN / AI / RAW selector in the footer keeps its choice in local storage
+        (<code className="font-mono text-[13px]">mattiaciuni:representation</code>) so the next page opens in the view
+        you picked. None of them identify you personally, and the complete list is on the{" "}
         <Link href="/cookies/" className="article-underline">
           Cookies
         </Link>{" "}

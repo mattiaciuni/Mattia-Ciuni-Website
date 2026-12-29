@@ -33,6 +33,7 @@ export function UmamiAnalytics() {
         id="umami-analytics"
         src="https://cloud.umami.is/script.js"
         data-website-id="3a1dbd1d-11af-4437-a649-e82f55944f53"
+        data-host-url="https://gateway.umami.is"
         strategy="lazyOnload"
       />
     </>

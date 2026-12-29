@@ -27,7 +27,13 @@ mention, but there is no product pricing and no user accounts.
 | the page, for a human | the URL itself, `text/html` is the default |
 | the page, for a model | the same URL with `Accept: text/markdown` |
 | the page as a file | the same URL with `.md` (e.g. `/thoughts/<slug>.md`) |
+| the page as plain text | `/ai/plain/<key>.txt` |
+| the page as structured JSON | `/ai/data/<key>.json` |
+| the page as JSON-LD | `/ai/data/<key>.jsonld` |
 | the whole site, in one fetch | `/llms.txt` |
+| full public corpus | `/llms-full.txt` or `/blog/index.md` |
+| API contract | `/.well-known/openapi.json` |
+| knowledge graph | `/.well-known/knowledge-graph.jsonld` |
 | everything, by address | `/sitemap.xml` (an index, with four children) |
 
 `Accept: text/markdown` returns the page's markdown card with `Content-Type:
@@ -61,11 +67,12 @@ contributor named in the post where one is credited.
 
 ## What is not here
 
-There is no search endpoint, no JSON API, no MCP server, no authentication and no user
-accounts. Do not look for a `/api` for content, a server card, or OAuth endpoints for
-reading pages: the site is a static export, and the machine-readable surface is the list
-above plus `/.well-known/api-catalog`, `/.well-known/ai-catalog.json` and
-`/.well-known/agent-skills/index.json`, which describe exactly these documents.
+There is no server-side search endpoint, no server-side MCP server, no A2A agent, no
+authentication and no user accounts. The machine-readable surface is the list above
+plus static JSON/JSON-LD/plain representations, `/.well-known/openapi.json`,
+`/.well-known/api-catalog`, `/.well-known/ai-catalog.json`, `/.well-known/agent-skills/index.json`,
+`/.well-known/knowledge-graph.jsonld` and `/.well-known/dataset.json`. Browser WebMCP tools
+live in `/webmcp.js`; they require a browser with WebMCP support and are not a server API.
 
 `/.well-known/oauth-authorization-server` and `/.well-known/openid-configuration` return
 `404` on purpose: there is no authorization server at this origin.

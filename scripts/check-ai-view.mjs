@@ -122,8 +122,8 @@ for (const rel of aiHtmlFiles) {
     r.status === 200 &&
     r.type.startsWith("text/html") &&
     r.text.toLowerCase().startsWith("<!doctype html>") &&
-    !/<script\b|<style\b|<img\b|<svg\b|<link\b[^>]*rel="stylesheet"|\sstyle=|\son[a-z]+\s*=/i.test(r.text) &&
-    !/<link\b[^>]*rel="preload"/i.test(r.text);
+    !/<script\b|<img\b|<svg\b|<link\b[^>]*rel="stylesheet"|\sstyle=|\son[a-z]+\s*=/i.test(r.text) &&
+    (r.text.match(/<style\b/g) || []).length === 1;
   check(`raw AI ${url} is 200 and pure semantic HTML`, pure, `status=${r.status} type=${r.type}`);
   const viewport = /<meta name="viewport" content="width=device-width, initial-scale=1">/.test(r.text);
   check(`raw AI ${url} has a mobile viewport`, viewport);
@@ -141,8 +141,10 @@ for (const rel of aiHtmlFiles) {
   const alt = r.text.match(/<link rel="alternate" type="text\/html" href="([^"]+)">/)?.[1] || "";
   check(`raw AI ${url} alternate HTML URL is its own AI URL`, alt === `${PROD}${url}`, alt);
   check(
-    `raw AI ${url} contains its Human View link`,
-    hrefs(r.text).includes(humanPath),
+    `raw AI ${url} contains its HUMAN link`,
+    hrefs(r.text).some((href) => {
+      try { return new URL(href, `${PROD}/`).pathname === humanPath; } catch { return href === humanPath; }
+    }),
     `expected ${humanPath}`
   );
   for (const href of hrefs(r.text)) {
@@ -212,7 +214,6 @@ const humanPages = [
   { path: "/work/anyone/", key: null, ai: "/ai/work/", aiCanonical: `${PROD}/work/` },
   { path: "/it/", key: "/", ai: "/ai/", aiCanonical: `${PROD}/` },
   { path: "/privacy/", key: null, ai: "/ai/", aiCanonical: `${PROD}/` },
-  { path: "/en/p/press/", key: null, ai: "/ai/", aiCanonical: `${PROD}/` },
 ];
 
 function tooltipInner(html) {
@@ -251,9 +252,6 @@ for (const page of humanPages) {
     `got="${plain.slice(0, 120)}" expected="${expected.slice(0, 120)}"`
   );
   const md = forAiHref(html);
-  if (page.path === "/en/p/press/") {
-    check("raw Human /en/p/press/ For AI card keeps the localized path", md === "/en/p/press.md", `got ${md}`);
-  }
   if (md) {
     const mr = await get(md);
     check(`raw Human ${page.path} For AI card ${md} resolves 200`, mr.status === 200, `status=${mr.status}`);
@@ -347,7 +345,7 @@ for (const vp of VIEWPORTS) {
     check(`browser ${vp.name} ${url} status 200`, response?.status() === 200, `status=${response?.status()}`);
     check(
       `browser ${vp.name} ${url} no scripts, styles or images and one h1`,
-      info.scripts === 0 && info.styles === 0 && info.images === 0 && info.h1 === 1,
+      info.scripts === 0 && info.styles === 1 && info.images === 0 && info.h1 === 1,
       JSON.stringify(info)
     );
     check(
@@ -365,7 +363,6 @@ for (const vp of VIEWPORTS) {
     { path: "/work/anyone/", key: null, ai: "/ai/work/" },
     { path: "/it/", key: "/", ai: "/ai/" },
     { path: "/privacy/", key: null, ai: "/ai/" },
-    { path: "/en/p/press/", key: null, ai: "/ai/" },
   ];
   for (const bp of browserPages) {
     const response = await page.goto(BASE + bp.path, { waitUntil: "load" });
@@ -472,14 +469,14 @@ for (const vp of VIEWPORTS) {
     title: document.title,
     canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "",
     scripts: document.scripts.length,
-    hasHumanLink: [...document.querySelectorAll("a")].some((a) => a.textContent?.trim() === "Human View" && a.getAttribute("href") === "/"),
+    hasHumanLink: [...document.querySelectorAll("a")].some((a) => a.textContent?.trim() === "HUMAN" && new URL(a.getAttribute("href") || "", location.origin).pathname === "/"),
   }));
   check(
     `browser ${vp.name} footer AI View link navigates to /ai/ without JavaScript`,
     aiAfterClick.url === "/ai/" && aiAfterClick.title.includes("AI View") && aiAfterClick.canonical === `${PROD}/` && aiAfterClick.scripts === 0 && aiAfterClick.hasHumanLink,
     JSON.stringify(aiAfterClick)
   );
-  await page.locator('a', { hasText: /^Human View$/ }).first().click();
+  await page.locator('a', { hasText: /^HUMAN$/ }).first().click();
   await page.waitForLoadState("load");
   const back = await page.evaluate(() => ({
     url: location.pathname,

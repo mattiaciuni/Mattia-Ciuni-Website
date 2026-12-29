@@ -18,6 +18,38 @@
 /.well-known/agent-skills/index.json
   Content-Type: application/json
 
+/.well-known/openapi.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/openapi.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/knowledge-graph.jsonld
+  Content-Type: application/ld+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/dataset.json
+  Content-Type: application/ld+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/webfinger
+  Content-Type: application/jrd+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/projects.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/research.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/blog/*
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
 /deploy.json
   Cache-Control: no-store
 
@@ -28,8 +60,8 @@
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin
-  Link: </llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="service-doc"; type="text/markdown", </feed.xml>; rel="alternate"; type="application/rss+xml", </sitemap.xml>; rel="alternate"; type="application/xml"
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloud.umami.is https://www.clarity.ms https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.clarity.ms https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://cloud.umami.is https://*.clarity.ms https://*.google-analytics.com https://*.analytics.google.com https://huggingface.co https://*.hf.co https://*.huggingface.co https://cdn.jsdelivr.net; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </llms-full.txt>; rel="describedby"; type="text/plain", </index.md>; rel="service-doc"; type="text/markdown", </.well-known/openapi.json>; rel="service-desc"; type="application/json", </.well-known/knowledge-graph.jsonld>; rel="describedby"; type="application/ld+json", </feed.xml>; rel="alternate"; type="application/rss+xml", </sitemap.xml>; rel="alternate"; type="application/xml"
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cloud.umami.is https://www.clarity.ms https://scripts.clarity.ms https://clarity.ms https://*.clarity.ms https://c.bing.com https://www.googletagmanager.com; script-src-elem 'self' 'unsafe-inline' https://cloud.umami.is https://www.clarity.ms https://scripts.clarity.ms https://clarity.ms https://*.clarity.ms https://c.bing.com https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://clarity.ms https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com; font-src 'self'; connect-src 'self' https://gateway.umami.is https://clarity.ms https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://huggingface.co https://*.hf.co https://*.huggingface.co https://cdn.jsdelivr.net; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
 
 # Public knowledge infrastructure (read-only, anonymous)
 /knowledge/*

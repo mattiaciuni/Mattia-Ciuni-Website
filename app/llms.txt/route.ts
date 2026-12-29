@@ -29,6 +29,11 @@ export async function GET() {
 - [AI index](${base}/ai/index.json): structured index of every public page with Human View, AI View and markdown links.
 - [Full content](${base}/llms-full.txt): all published articles, notes and feedback in compact markdown.
 - Markdown cards: append .md to any public page path, or send Accept: text/markdown to the page URL.
+- Markdown aliases: /projects.md, /research.md, /blog/index.md, /blog/{slug}.md.
+- Plain text: /ai/plain/{key}.txt. Structured JSON: /ai/data/{key}.json. JSON-LD: /ai/data/{key}.jsonld.
+- Content negotiation: text/html, text/markdown, text/plain, application/json, application/ld+json with quality values, wildcards and fallback; Vary: Accept; representation-specific ETags and conditional requests.
+- Discovery: /.well-known/openapi.json, /.well-known/knowledge-graph.jsonld, /.well-known/dataset.json, /.well-known/webfinger, /.well-known/api-catalog, /.well-known/ai-catalog.json, /.well-known/agent-skills/index.json.
+- Protocols: no server-side MCP or A2A agent is published on this origin. Browser WebMCP tools are at /webmcp.js. Use HTTP content negotiation and the static representations above.
 
 ## About Mattia Ciuni
 - [Mattia Ciuni](${base}/): ${BRAND.role}, an Intelligence Network exploring the Human Intelligence Economy.

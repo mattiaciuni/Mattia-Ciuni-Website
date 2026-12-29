@@ -18,7 +18,7 @@
  * tokens (bytes/4 over the full response) from extracted content tokens
  * (visible text/4). They are not a provider tokenizer and providers differ.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { posts } from "../lib/posts";
@@ -40,8 +40,41 @@ if (!existsSync(OUT)) {
   console.log("ai-view: out/ missing (build not run) - skipped");
   process.exit(0);
 }
-rmSync(AI, { recursive: true, force: true });
+// Keep machine data generated earlier in postbuild (gen-machine): only the
+// AI HTML pages and their indexes are rebuilt here.
+if (existsSync(AI)) {
+  for (const entry of readdirSync(AI)) {
+    if (entry === "data" || entry === "plain") continue;
+    rmSync(join(AI, entry), { recursive: true, force: true });
+  }
+}
 mkdirSync(AI, { recursive: true });
+
+// Reuse the exact self-hosted Pixelify Sans WOFF2 from the Next export so AI
+// pages make zero external requests while keeping the pixelated identity. If
+// the build has not emitted the font, the CSS stack falls back to monospace.
+function selfHostPixelify(): string | null {
+  const cssDir = join(OUT, "_next", "static", "css");
+  const mediaDir = join(OUT, "_next", "static", "media");
+  if (!existsSync(cssDir) || !existsSync(mediaDir)) return null;
+  for (const file of readdirSync(cssDir)) {
+    if (!file.endsWith(".css")) continue;
+    const css = readFileSync(join(cssDir, file), "utf8");
+    for (const block of css.match(/@font-face\s*\{[^}]*\}/gi) || []) {
+      if (!/pixelify/i.test(block)) continue;
+      const url = block.match(/url\(["']?([^"')]+\.woff2)["']?\)/i)?.[1];
+      if (!url) continue;
+      const source = join(mediaDir, url.split("/").pop() || "");
+      if (!existsSync(source)) continue;
+      const dir = join(OUT, "fonts");
+      mkdirSync(dir, { recursive: true });
+      copyFileSync(source, join(dir, "pixelify-sans-ai.woff2"));
+      return "/fonts/pixelify-sans-ai.woff2";
+    }
+  }
+  return null;
+}
+const PIXEL_FONT = selfHostPixelify();
 
 type Block = { type: string; text?: string; items?: string[]; code?: string; title?: string };
 
@@ -120,10 +153,22 @@ type PageSpec = {
 
 const pages: PageSpec[] = [];
 
-function aiShell(spec: { title: string; description: string; canonical: string; aiPath: string; markdownPath?: string; body: string }): string {
+function aiShell(spec: { title: string; description: string; canonical: string; aiPath: string; markdownPath?: string; dataKey?: string; body: string }): string {
   const canonical = `${BASE}${spec.canonical}`;
   const aiUrl = `${BASE}${spec.aiPath}`;
-  const markdown = spec.markdownPath ? `<link rel="alternate" type="text/markdown" href="${BASE}${spec.markdownPath}">` : "";
+  const humanReset = `${esc(canonical)}?view=human`;
+  const rawHref = spec.markdownPath ? `${BASE}${spec.markdownPath}` : `${BASE}/index.md`;
+  const key = spec.dataKey || (spec.canonical === "/" ? "index" : spec.canonical.replace(/^\/|\/$/g, ""));
+  const fontFace = PIXEL_FONT
+    ? `@font-face{font-family:"Pixelify Sans";src:url("${PIXEL_FONT}") format("woff2");font-weight:400 700;font-style:normal;font-display:optional}`
+    : "";
+  const alternates = [
+    `<link rel="alternate" type="text/html" href="${esc(aiUrl)}">`,
+    `<link rel="alternate" type="text/markdown" href="${esc(rawHref)}">`,
+    `<link rel="alternate" type="text/plain" href="${BASE}/ai/plain/${key}.txt">`,
+    `<link rel="alternate" type="application/json" href="${BASE}/ai/data/${key}.json">`,
+    `<link rel="alternate" type="application/ld+json" href="${BASE}/ai/data/${key}.jsonld">`,
+  ].join("\n");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -131,15 +176,20 @@ function aiShell(spec: { title: string; description: string; canonical: string; 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.title)} | AI View</title>
 <meta name="description" content="${esc(spec.description)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="${esc(canonical)}">
-<link rel="alternate" type="text/html" href="${esc(aiUrl)}">
-${markdown}
+${alternates}
+<style>
+${fontFace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:#111;font:16px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}a{color:#065fae;text-underline-offset:2px}.announcement{background:#111;color:#fff;padding:8px 16px;text-align:center;font:400 12px/1.4 "Pixelify Sans",ui-monospace,monospace;letter-spacing:.02em}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #dbe7f3;font-family:"Pixelify Sans",ui-monospace,monospace}.brand{font-weight:700;color:#111;text-decoration:none}.switch{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:"Pixelify Sans",ui-monospace,monospace;font-size:12px}.switch a,.switch strong{border:1px solid #b9d7ef;border-radius:999px;padding:4px 10px;text-decoration:none;line-height:1.2}.switch strong{background:#0877D8;color:#fff;border-color:#0877D8}.switch .sep{color:#6b7280}main{max-width:46rem;margin:0 auto;padding:28px 20px 44px}h1{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:0 0 12px}h2{font-family:"Pixelify Sans",ui-monospace,monospace;font-size:1.25rem;line-height:1.3;margin:2rem 0 .5rem}p,li{overflow-wrap:anywhere}pre{max-width:100%;overflow-x:auto;padding:12px;background:#f4f8fc;border:1px solid #dbe7f3;border-radius:6px;font-size:13px}blockquote{margin:1rem 0;padding-left:14px;border-left:3px solid #69B8ED}.meta,footer{color:#4b5563;font-size:13px}footer{max-width:46rem;margin:0 auto;padding:20px;border-top:1px solid #dbe7f3}nav.foot{margin-top:14px}@media(max-width:480px){main{padding:20px 14px 36px}.bar{padding:10px 12px}}
+</style>
 </head>
 <body>
-<header>
-<nav aria-label="View switch">
-<a href="${esc(spec.canonical)}">Human View</a> · <strong>AI View</strong> · <a href="/mcp/">MCP</a> · <a href="/ai/articles/">All articles</a> · <a href="/ai/index.json">index.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>
+<div class="announcement">${BRAND.name} is in development. ${BRAND.tagline}</div>
+<header class="bar">
+<a class="brand" href="${esc(aiUrl)}">${BRAND.founder}</a>
+<nav class="switch" aria-label="HUMAN / AI / RAW">
+<a href="${humanReset}" aria-label="HUMAN — Human View">HUMAN</a><span class="sep" aria-hidden="true">/</span><strong aria-current="page">AI</strong><span class="sep" aria-hidden="true">/</span><a href="${esc(rawHref)}" aria-label="RAW — Markdown">RAW</a>
 </nav>
 </header>
 <main>
@@ -147,7 +197,8 @@ ${spec.body}
 </main>
 <footer>
 <p>Founder: ${BRAND.founder}. Company: ${BRAND.name} (<a href="${BRAND.website}">${BRAND.domain}</a>). Personal site: <a href="${BASE}/">mattiaciuni.com</a>.</p>
-<p>This is the AI-readable representation of <a href="${esc(canonical)}">${esc(canonical)}</a>. Published date and canonical URL are the same as the Human View page.</p>
+<p>This is the AI-readable representation of <a href="${esc(canonical)}">${esc(canonical)}</a>. Canonical HTML URL and publication date are the same as the Human View page. Selector: HUMAN / AI / RAW.</p>
+<nav class="foot" aria-label="Machine discovery"><a href="/ai/">AI home</a> · <a href="/ai/articles/">All articles</a> · <a href="/ai/index.json">index.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/projects.md">projects.md</a> · <a href="/research.md">research.md</a> · <a href="/blog/index.md">blog/index.md</a></nav>
 </footer>
 </body>
 </html>
@@ -164,6 +215,7 @@ function addPage(spec: PageSpec) {
     canonical: spec.humanPath,
     aiPath: spec.aiPath,
     markdownPath: spec.markdownPath,
+    dataKey: spec.indexEntry && typeof spec.indexEntry.dataKey === "string" ? spec.indexEntry.dataKey : undefined,
     body: spec.body,
   }), "utf8");
 }
@@ -177,7 +229,7 @@ addPage({
 <p>Founder of ${BRAND.name}, an Intelligence Network in development exploring the Human Intelligence Economy. Company website: <a href="${BRAND.website}">${BRAND.website}</a>.</p>
 <p>${esc(identity.tagline)}</p>
 <h2>AI View</h2>
-<p>This is the dedicated machine-readable representation of mattiaciuni.com. It is pure semantic HTML with no CSS, JavaScript, analytics, images or icons. Every page links back to its Human View canonical URL.</p>
+<p>This is the machine-readable AI View of mattiaciuni.com: minimal semantic HTML, one small inline stylesheet, a self-hosted pixel font, zero JavaScript, zero tracking, zero images or icons and zero external requests. Every page links back to its Human View canonical URL.</p>
 <ul>
 <li><a href="/ai/about/">About</a></li>
 <li><a href="/ai/articles/">All published articles (${posts.length})</a></li>
@@ -191,7 +243,18 @@ addPage({
 <li><a href="/mcp/">MCP — public read-only Model Context Protocol server</a></li>
 <li><a href="/api/">REST API</a> · <a href="/openapi.json">OpenAPI</a> · <a href="/dataset/">Dataset</a> · <a href="/graph/">Knowledge graph</a></li>
 </ul>
-<p>Human View: <a href="/">${BASE}/</a>. Markdown cards for every public page use the same path with a .md extension. Content negotiation: send <code>Accept: text/markdown</code> to a public page URL.</p>`,
+<p>Human View: <a href="/">${BASE}/</a>. Selector: HUMAN / AI / RAW. Markdown cards for every public page use the same path with a .md extension. Content negotiation accepts <code>text/html</code>, <code>text/markdown</code>, <code>text/plain</code>, <code>application/json</code> and <code>application/ld+json</code> on a public page URL.</p>
+<h2>Discovery and protocol files</h2>
+<ul>
+<li><a href="/.well-known/openapi.json">OpenAPI 3.1</a> — public read-only representation endpoints</li>
+<li><a href="/.well-known/knowledge-graph.jsonld">Knowledge Graph JSON-LD</a></li>
+<li><a href="/.well-known/dataset.json">Public Dataset discovery</a></li>
+<li><a href="/.well-known/webfinger">WebFinger</a></li>
+<li><a href="/.well-known/api-catalog">API catalog (linkset)</a></li>
+<li><a href="/.well-known/ai-catalog.json">AI catalog (ARD)</a></li>
+<li><a href="/blog/index.md">blog/index.md</a> · <a href="/projects.md">projects.md</a> · <a href="/research.md">research.md</a></li>
+</ul>
+<p>No server-side MCP server or A2A agent is published on this origin; browser WebMCP tools are at <a href="/webmcp.js">/webmcp.js</a>.</p>`,
   indexEntry: { type: "home", title: BRAND.founder, description: identity.descriptor, humanUrl: `${BASE}/`, aiUrl: `${BASE}/ai/` },
 });
 
@@ -288,13 +351,13 @@ addPage({
   aiPath: "/ai/notes/",
   humanPath: "/notes/",
   title: "Notes",
-  description: "Shorter dated notes by Mattia Ciuni.",
+  description: "Long-form notes by Mattia Ciuni on AI, payments and the philosophy of building software. Written slowly, updated rarely.",
   markdownPath: "/notes.md",
   body: `<h1>Notes</h1>
 <ol>
 ${notes.map((n) => `<li><a href="/ai/notes/${n.slug}/">${esc(n.title)}</a> — <time datetime="${n.date}">${n.date}</time> — ${esc(n.description)}</li>`).join("\n")}
 </ol>`,
-  indexEntry: { type: "index", title: "Notes", description: "Shorter dated notes by Mattia Ciuni.", humanUrl: `${BASE}/notes/`, aiUrl: `${BASE}/ai/notes/`, markdownUrl: `${BASE}/notes.md` },
+  indexEntry: { type: "index", title: "Notes", description: "Long-form notes by Mattia Ciuni on AI, payments and the philosophy of building software.", humanUrl: `${BASE}/notes/`, aiUrl: `${BASE}/ai/notes/`, markdownUrl: `${BASE}/notes.md` },
 });
 
 for (const note of notes) {
@@ -346,7 +409,7 @@ addPage({
 const llmsFull: string[] = [];
 llmsFull.push(`# ${BRAND.founder} — ${BRAND.name}`);
 llmsFull.push(`> Founder: ${BRAND.founder}. Company: ${BRAND.name} (${BRAND.website}). Personal site: ${BASE}.`);
-llmsFull.push(`> Human View: ${BASE}/ AI View: ${BASE}/ai/ Structured index: ${BASE}/ai/index.json Short guide: ${BASE}/llms.txt`);
+llmsFull.push(`> Human View: ${BASE}/ AI View: ${BASE}/ai/ Raw Markdown index: ${BASE}/blog/index.md | ${BASE}/projects.md | ${BASE}/research.md Structured index: ${BASE}/ai/index.json Short guide: ${BASE}/llms.txt OpenAPI: ${BASE}/.well-known/openapi.json Knowledge graph: ${BASE}/.well-known/knowledge-graph.jsonld`);
 llmsFull.push(`> This file is the full public content in compact markdown, generated at build time from the same source as the Human View pages.`);
 llmsFull.push(`\n# Articles (${posts.length})`);
 for (const post of posts) {
@@ -444,7 +507,16 @@ const indexJson = {
     llmsFull: `${BASE}/llms-full.txt`,
     aiIndex: `${BASE}/ai/index.json`,
     markdownCards: `${BASE}/<path>.md`,
-    contentNegotiation: "Send Accept: text/markdown to any public page URL.",
+    markdownAliases: [`${BASE}/projects.md`, `${BASE}/research.md`, `${BASE}/blog/index.md`, `${BASE}/blog/<slug>.md`],
+    plainText: `${BASE}/ai/plain/<key>.txt`,
+    structuredJson: `${BASE}/ai/data/<key>.json`,
+    jsonLd: `${BASE}/ai/data/<key>.jsonld`,
+    openapi: `${BASE}/.well-known/openapi.json`,
+    knowledgeGraph: `${BASE}/.well-known/knowledge-graph.jsonld`,
+    dataset: `${BASE}/.well-known/dataset.json`,
+    webfinger: `${BASE}/.well-known/webfinger`,
+    contentNegotiation: "Send Accept: text/html, text/markdown, text/plain, application/json or application/ld+json to any public page URL. Quality values, wildcards and fallback are supported; Vary: Accept is set.",
+    protocols: { serverSideMcp: false, a2aAgent: false, webmcpScript: `${BASE}/webmcp.js`, openapi: `${BASE}/.well-known/openapi.json` },
   },
   counts: { articles: posts.length, notes: notes.length, feedback: feedback.length, aiPages: pages.length },
   tokenMetrics: metricsFile.tokenizer,

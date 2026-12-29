@@ -55,7 +55,7 @@ export default function WorkPage() {
       </header>
 
       <section aria-labelledby="work-page-title" className="mb-16 sm:mb-24">
-        <h1 id="work-page-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+        <h1 id="work-page-title" className="max-w-[620px] font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">
           Building intelligence. Staying human.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">

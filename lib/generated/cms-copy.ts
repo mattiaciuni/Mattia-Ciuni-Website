@@ -3,13 +3,4 @@ export const cmsCopyOverrides: Record<string, Record<string, unknown>> = {};
 export const cmsCareersUiOverrides: Record<string, Record<string, unknown>> = {};
 export const cmsUiOverrides: Record<string, Record<string, unknown>> = {};
 export const cmsSiteSettings: Record<string, unknown> = {};
-export const cmsPageIndex: Array<{ slug: string; title: string; locales: string[]; noindex: boolean }> = [
-  {
-    "slug": "press",
-    "title": "Press and talks",
-    "locales": [
-      "en"
-    ],
-    "noindex": false
-  }
-];
+export const cmsPageIndex: Array<{ slug: string; title: string; locales: string[]; noindex: boolean }> = [];

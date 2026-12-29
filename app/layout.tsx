@@ -28,15 +28,18 @@ const inter = Inter({
   display: "swap",
 });
 
-// Pixel display face used only by the Mind's micro-tooltip. Self-hosted by
-// next/font, latin subset only, two weights, never preloaded: it must not
-// compete with the editorial fonts above the fold.
+// Pixel display face used by the Brain UI and the top-right View switch.
+// Pixelify Sans is a variable font (wght 400-700): one optimized WOFF2 per
+// unicode range covers every weight the design uses. Self-hosted by next/font,
+// latin subset, preloaded so it is ready before first paint; next/font's metric
+// fallback keeps the swap free of layout shift. Never load it from Google
+// Fonts: an external @import blocked by CSP caused the earlier flicker.
 const silkscreen = Pixelify_Sans({
-  weight: ["400", "600"],
+  weight: "variable",
   subsets: ["latin"],
   variable: "--font-pixel",
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 // Il serif del sito, self-hosted come Inter.
@@ -162,7 +165,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Background generative dots paused site-wide (kept for later; disabled 2026-12-28). */}
         {/* <GenerativeDots /> */}
         <Script id="webmcp-tools" src="/webmcp.js" strategy="afterInteractive" />
-        <Script id="anyone-clock" src="/clock.js" strategy="afterInteractive" />
         <DeferredAnalytics />
         {/* Umami non è dietro il consenso: non conserva niente sul dispositivo. */}
         <UmamiAnalytics />

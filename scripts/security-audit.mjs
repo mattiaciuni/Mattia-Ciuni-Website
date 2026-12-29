@@ -19,7 +19,19 @@ for (const required of [
   if (!headers.includes(required)) fail(`missing security header: ${required}`);
 }
 if (!headers.includes("frame-ancestors 'none'")) fail("CSP must deny framing");
-if (!headers.includes("base-uri 'self'")) fail("CSP must constrain base URI");
+if (!headers.includes("base-uri 'none'")) fail("CSP must deny base URI");
+if (!headers.includes("object-src 'none'")) fail("CSP must deny plugins");
+if (!headers.includes("frame-src 'none'")) fail("CSP must deny frames");
+if (!headers.includes("script-src-attr 'none'")) fail("CSP must deny inline event handlers");
+if (!headers.includes("'wasm-unsafe-eval'")) fail("CSP must allow WebAssembly without full eval");
+if (headers.includes("'unsafe-eval'")) fail("CSP must not allow unsafe-eval");
+if (!/script-src-elem[^;]*https:\/\/scripts\.clarity\.ms/.test(headers)) fail("script-src-elem must allow the Clarity recorder host");
+if (!/connect-src[^;]*https:\/\/gateway\.umami\.is/.test(headers)) fail("connect-src must allow the Umami Cloud collector");
+if (!/connect-src[^;]*https:\/\/huggingface\.co/.test(headers) || !/connect-src[^;]*https:\/\/cdn\.jsdelivr\.net/.test(headers)) fail("connect-src must preserve Hugging Face and WASM runtime access");
+if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(read("app/globals.css"))) fail("globals.css must not import external Google Fonts");
+if (!/Pixelify_Sans/.test(read("app/layout.tsx"))) fail("Pixelify Sans must stay self-hosted through next/font");
+if (!/data-host-url="https:\/\/gateway\.umami\.is"/.test(read("components/UmamiAnalytics.tsx"))) fail("Umami tracker must pin the gateway collector");
+if (/default-src 'none'; style-src 'unsafe-inline'/.test(read("functions/media/[[path]].ts"))) fail("media CSP must not allow unnecessary inline styles");
 
 const sourceRoots = ["app", "components", "functions", "lib", "scripts", "public"];
 const files = [];

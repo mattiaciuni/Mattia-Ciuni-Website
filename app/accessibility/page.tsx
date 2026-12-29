@@ -35,6 +35,25 @@ const sections: LegalSection[] = [
       </ul>
     ),
   },
+  {
+    id: "machine-views",
+    title: "Machine-readable views",
+    content: (
+      <>
+        <p>
+          The AI View and the Markdown representation are smaller versions of the same pages, built for people and
+          machines that prefer plain text. They are semantic HTML or Markdown with no JavaScript, no animations and no
+          external font requests, so they work with scripts disabled and with assistive technology without a rendered
+          app.
+        </p>
+        <p>
+          The HUMAN / AI / RAW selector in the footer is a button and two links: it works with the keyboard, announces
+          the current view, and keeps your choice in local storage rather than a cookie. With JavaScript disabled the
+          links still open the AI View and the Markdown file directly.
+        </p>
+      </>
+    ),
+  },
 ];
 
 export default function Page() {
