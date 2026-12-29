@@ -46,7 +46,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
       </p>
 
       <section aria-labelledby="anyone-title" className="mb-16 sm:mb-24">
-        <h1 id="anyone-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+        <h1 id="anyone-title" className="max-w-[620px] font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">
           {copy.h1}
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">{copy.lead}</p>
@@ -55,7 +55,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
 
       {copy.sections.map((section, index) => (
         <section key={section.heading} aria-labelledby={`anyone-section-${index}`} className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
-          <h2 id={`anyone-section-${index}`} className="mb-4 font-serif text-2xl font-medium">{section.heading}</h2>
+          <h2 id={`anyone-section-${index}`} className="mb-4 font-serif text-2xl font-semibold">{section.heading}</h2>
           <div className="space-y-4 text-text-paragraph">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph} className="m-0">{paragraph}</p>
@@ -65,15 +65,15 @@ export function AnyonePage({ locale }: { locale: Locale }) {
       ))}
 
       <nav aria-label={copy.linksHeading} className="border-t border-gray-300">
-        <h2 className="pt-6 font-serif text-2xl font-medium">{copy.linksHeading}</h2>
+        <h2 className="pt-6 font-serif text-2xl font-semibold">{copy.linksHeading}</h2>
         {copy.links.map((link) => (
           <Link key={link.href} href={hrefFor(locale, link.href)} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-            <span className="font-serif text-lg">{link.label}</span>
+            <span className="font-semibold font-serif text-lg">{link.label}</span>
             <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
           </Link>
         ))}
         <a href={BRAND.website} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Official website — {BRAND.domain}</span>
+          <span className="font-semibold font-serif text-lg">Official website — {BRAND.domain}</span>
           <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
         </a>
       </nav>

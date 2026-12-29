@@ -36,7 +36,7 @@ export function CareersPage({ locale = "en", basePath = "/careers" }: { locale?:
             <div className="flex items-center gap-3"><HistoryBackButton fallbackHref={locale === "en" ? "/" : `/${locale}/`} fallbackLabel={text.back} /><Link href={locale === "en" ? "/" : `/${locale}/`} className="text-sm text-gray-1000 underline-offset-4 hover:underline">{text.home}</Link></div>
             <span className="text-sm text-gray-1000">{text.careers}</span>
           </div>
-          <h1 className="max-w-[620px] font-serif text-5xl font-medium leading-[.98] tracking-[-.03em] text-gray-1200 sm:text-6xl">{text.title}</h1>
+          <h1 className="max-w-[620px] font-serif text-5xl font-semibold leading-[.98] tracking-[-.03em] text-gray-1200 sm:text-6xl">{text.title}</h1>
           <div className="mt-7 max-w-[600px] space-y-4 text-lg text-text-paragraph">
             <p>{text.intro}</p>
             <p>{text.introSecond}</p>
@@ -45,20 +45,20 @@ export function CareersPage({ locale = "en", basePath = "/careers" }: { locale?:
 
         <section aria-labelledby="roles-heading">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="roles-heading" className="font-serif text-2xl font-medium">{text.roles}</h2>
+            <h2 id="roles-heading" className="font-serif text-2xl font-semibold">{text.roles}</h2>
             <span className="text-sm text-gray-1000">{openCount} {text.open} · {comingSoonCount} {text.comingSoon}</span>
           </div>
           <CareersRoleSearch jobs={jobs} basePath={basePath} locale={locale} showControls={showSearchControls} />
         </section>
 
         <section className="mt-16 border-t border-gray-300 pt-8 sm:mt-24" aria-labelledby="not-for-you-heading">
-          <h2 id="not-for-you-heading" className="font-serif text-2xl font-medium">{text.notForYou}</h2>
+          <h2 id="not-for-you-heading" className="font-serif text-2xl font-semibold">{text.notForYou}</h2>
           <ul className="mt-5 list-disc space-y-3 pl-5 text-text-paragraph">{text.notForYouItems.map((item) => <li key={item}>{item}</li>)}</ul>
           <p className="mt-5 text-text-paragraph">{text.stillReading}</p>
         </section>
 
         <section className="mt-16 border-t border-gray-300 pt-8 sm:mt-24" aria-labelledby="process-heading">
-          <h2 id="process-heading" className="font-serif text-2xl font-medium">{text.process}</h2>
+          <h2 id="process-heading" className="font-serif text-2xl font-semibold">{text.process}</h2>
           <p className="mt-4 max-w-[600px] text-text-paragraph">{text.processIntro}</p>
           <ol className="mt-5 list-decimal space-y-4 pl-5 text-text-paragraph">{text.processSteps.map((item) => <li key={item}>{item}</li>)}</ol>
           <p className="mt-5 text-text-paragraph">{text.processClosing}</p>
@@ -67,12 +67,12 @@ export function CareersPage({ locale = "en", basePath = "/careers" }: { locale?:
         <p className="mt-8 text-sm text-gray-1000">{text.testimonial} <Link href="/thoughts/welcoming-alex-mwaniki-founding-engineer-core/" className="underline underline-offset-4">{text.testimonialLink}</Link></p>
 
         <section className="mt-16 border-t border-gray-300 pt-8 sm:mt-24" aria-labelledby="how-we-work-heading">
-          <h2 id="how-we-work-heading" className="font-serif text-2xl font-medium">{text.howWeWork}</h2>
+          <h2 id="how-we-work-heading" className="font-serif text-2xl font-semibold">{text.howWeWork}</h2>
           <div className="mt-5 space-y-5 text-text-paragraph">{text.howWeWorkItems.map((item) => <p key={item}>{item}</p>)}</div>
         </section>
 
         <section className="mt-16 border-t border-gray-300 pt-8 sm:mt-24" aria-labelledby="newsletter-heading">
-          <h2 id="newsletter-heading" className="font-serif text-2xl font-medium">{text.stayClose}</h2>
+          <h2 id="newsletter-heading" className="font-serif text-2xl font-semibold">{text.stayClose}</h2>
           <p className="mt-4 max-w-[600px] text-text-paragraph">{text.sundayLog}</p>
           <Link href={newsletterPath} className="mt-5 inline-block text-sm text-gray-1000 underline underline-offset-4">{text.subscribe}</Link>
         </section>

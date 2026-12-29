@@ -90,7 +90,7 @@ function RenderBlock({ block }: { block: FeedbackBlock }) {
     return (
       <h2
         id={slugify(block.text)}
-        className="group mt-10 mb-3 flex scroll-mt-20 items-center gap-3 font-serif text-xl font-medium leading-snug text-gray-1200"
+        className="group mt-10 mb-3 flex scroll-mt-20 items-center gap-3 font-serif text-xl font-semibold leading-snug text-gray-1200"
       >
         <SectionCopyLink anchor={slugify(block.text)} label={block.text} />
         <span>{block.text}</span>
@@ -247,7 +247,7 @@ export default async function FeedbackPost({
             </div>
           </div>
 
-          <h1 className="mt-7 mb-6 scroll-mt-20 font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl">
+          <h1 className="mt-7 mb-6 scroll-mt-20 font-serif text-3xl font-semibold leading-tight text-gray-1200 sm:text-4xl">
             {post.title}
           </h1>
           <div className="flex flex-col">
@@ -259,7 +259,7 @@ export default async function FeedbackPost({
       </article>
 
       <section aria-labelledby="send-feedback" className="mt-16 border-t border-gray-300 pt-8">
-        <h2 id="send-feedback" className="mb-3 font-serif text-xl font-medium">
+        <h2 id="send-feedback" className="mb-3 font-serif text-xl font-semibold">
           {ui.sendFeedback}
         </h2>
         <p className="m-0 max-w-[600px] text-text-paragraph">{ui.feedbackPrompt}</p>

@@ -23,7 +23,7 @@ export function IntelligenceShell({
       </nav>
       {kicker && <p className="mb-3 font-pixel text-[10px] uppercase px-t-ink px-d-t-sky">{kicker}</p>}
       <header className="mb-10">
-        <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">{title}</h1>
+        <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">{title}</h1>
         <p className="mt-5 max-w-[580px] text-text-paragraph">{intro}</p>
       </header>
       <div className="space-y-12">{children}</div>
@@ -37,7 +37,7 @@ export function IntelligenceShell({
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-20">
-      <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl font-medium leading-tight text-gray-1200">
+      <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl font-semibold leading-tight text-gray-1200">
         <span>{title}</span>
         <span className="h-px min-w-8 flex-1 bg-gray-300" aria-hidden="true" />
       </h2>

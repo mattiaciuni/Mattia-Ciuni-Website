@@ -213,7 +213,7 @@ export default function Home() {
       </div>
 
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
-        <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
+        <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-semibold">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
           Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. <span className="font-serif font-semibold">Building intelligence. Staying human.</span>
         </p>
@@ -223,31 +223,31 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="principles" className="mb-16 sm:mb-24">
-        <h2 id="principles" className="mb-4 font-serif text-3xl font-medium">Principles</h2>
+        <h2 id="principles" className="mb-4 font-serif text-3xl font-semibold">Principles</h2>
         <ul className="m-0 list-disc space-y-5 pl-5">
           <li>
-            <p className="m-0 font-serif italic">Start with the part that can fail.</p>
+            <p className="m-0 font-serif font-semibold">Start with the part that can fail.</p>
             <p className="m-0 text-gray-1000">
               Demos are easy to ship. The money path is where products fail, so
               I start there.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">Check claims before publishing.</p>
+            <p className="m-0 font-serif font-semibold">Check claims before publishing.</p>
             <p className="m-0 text-gray-1000">
               If a claim cannot survive an audit, a test or a skeptical
               engineer, it does not go on this site.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">Keep the team small.</p>
+            <p className="m-0 font-serif font-semibold">Keep the team small.</p>
             <p className="m-0 text-gray-1000">
               I use AI tools to get more done with fewer people. Tests and
               written decisions keep the speed honest.
             </p>
           </li>
           <li>
-            <p className="m-0 font-serif italic">Publish the architecture first.</p>
+            <p className="m-0 font-serif font-semibold">Publish the architecture first.</p>
             <p className="m-0 text-gray-1000">
               I put the design up for review before I have a pitch. The parts
               that survive criticism are the parts I build.
@@ -259,7 +259,7 @@ export default function Home() {
       <NowSection />
 
       <section aria-labelledby="projects" className="mb-16 sm:mb-24">
-        <h2 id="projects" className="mb-2 font-serif text-3xl font-medium">Projects</h2>
+        <h2 id="projects" className="mb-2 font-serif text-3xl font-semibold">Projects</h2>
         <ul className="m-0 list-none divide-y divide-gray-300 p-0">
           <li>
             <Link
@@ -298,7 +298,7 @@ export default function Home() {
 
       <section aria-labelledby="thoughts" className="mb-16 sm:mb-24">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-4">
-          <h2 id="thoughts" className="font-serif text-3xl font-medium">Thoughts</h2>
+          <h2 id="thoughts" className="font-serif text-3xl font-semibold">Thoughts</h2>
           <Link href="/thoughts/" className="text-sm text-gray-1000 article-underline">All thoughts</Link>
         </div>
         <ul className="m-0 list-none divide-y divide-gray-300 p-0">
@@ -314,7 +314,7 @@ export default function Home() {
                 href={`/thoughts/${p.slug}/`}
                 className="group flex min-w-0 flex-col items-start gap-1.5 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
               >
-                <span className="min-w-0 font-serif font-[450]">{p.title}</span>
+                <span className="min-w-0 font-serif font-semibold">{p.title}</span>
                 <span className="flex items-center gap-2 text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
                   {p.category}
                   <ChevronRight className="h-4 w-4" />
@@ -327,7 +327,7 @@ export default function Home() {
 
       <section aria-labelledby="notes" className="mb-16 sm:mb-24">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="notes" className="font-serif text-3xl font-medium">Notes</h2>
+          <h2 id="notes" className="font-serif text-3xl font-semibold">Notes</h2>
           <Link href="/notes/" className="text-sm text-gray-1000 article-underline">All notes</Link>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
@@ -347,7 +347,7 @@ export default function Home() {
 
       <section aria-labelledby="feedback" className="mb-16 sm:mb-24">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="feedback" className="font-serif text-3xl font-medium">Feedback</h2>
+          <h2 id="feedback" className="font-serif text-3xl font-semibold">Feedback</h2>
           <Link href="/feedback/" className="text-sm text-gray-1000 article-underline">All feedback</Link>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
@@ -365,7 +365,7 @@ export default function Home() {
                 href={`/feedback/${f.slug}/`}
                 className="group flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 px-5 py-4 sm:px-6"
               >
-                <span className="font-serif font-[450] underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-gray-1200">
+                <span className="font-serif font-semibold underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-gray-1200">
                   {f.title}
                 </span>
                 <span className="flex items-center gap-2 text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
@@ -380,7 +380,7 @@ export default function Home() {
 
       <section aria-labelledby="field-notes" className="mb-16 sm:mb-24">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="field-notes" className="font-serif text-3xl font-medium">Field notes</h2>
+          <h2 id="field-notes" className="font-serif text-3xl font-semibold">Field notes</h2>
           <span className="text-sm text-gray-1000">in progress</span>
         </div>
         <p className="mb-6 max-w-[600px] text-text-paragraph">
@@ -388,12 +388,12 @@ export default function Home() {
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Link href="/voice-notes/" className="group border-t border-gray-300 pt-4">
-            <span className="font-serif text-3xl font-medium">Voice Notes</span>
+            <span className="font-serif text-3xl font-semibold">Voice Notes</span>
             <p className="mt-2 text-sm leading-relaxed text-gray-1000">Unedited thoughts, spoken before they become essays.</p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Listen <ChevronRight className="h-4 w-4" /></span>
           </Link>
           <Link href="/videos/" className="group border-t border-gray-300 pt-4">
-            <span className="font-serif text-3xl font-medium">Videos</span>
+            <span className="font-serif text-3xl font-semibold">Videos</span>
             <p className="mt-2 text-sm leading-relaxed text-gray-1000">A visual log of building, thinking and changing my mind.</p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm text-gray-1000">Watch <ChevronRight className="h-4 w-4" /></span>
           </Link>

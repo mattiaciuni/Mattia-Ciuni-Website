@@ -17,7 +17,7 @@ export function ConfirmedMessage() {
 
   return (
     <>
-      <h1 className="font-serif text-4xl">{confirmation.title}</h1>
+      <h1 className="font-semibold font-serif text-4xl">{confirmation.title}</h1>
       <p className="mt-6 max-w-[560px] text-[17px] leading-relaxed text-gray-1100">{confirmation.body}</p>
       <p className="mt-8 text-gray-1200">Mattia</p>
     </>

@@ -206,7 +206,7 @@ export default function Page() {
         <NewsletterSection variant="card" />
       </div>
 
-      <h2 className="mt-10 text-center font-serif text-base font-medium text-gray-1200">
+      <h2 className="mt-10 text-center font-serif text-base font-semibold text-gray-1200">
         On this site
       </h2>
       <div className="mt-4 flex flex-col gap-2">

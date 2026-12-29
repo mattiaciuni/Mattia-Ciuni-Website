@@ -33,7 +33,7 @@ export function NdaGate() {
         <p className="text-sm text-gray-1000">Opening your document…</p>
       ) : (
         <div>
-          <h1 className="font-serif text-3xl text-gray-1200">This link is not available.</h1>
+          <h1 className="font-semibold font-serif text-3xl text-gray-1200">This link is not available.</h1>
           <p className="mt-3 text-sm text-gray-1000">Ask the sender for a new NDA link.</p>
         </div>
       )}

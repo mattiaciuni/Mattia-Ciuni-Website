@@ -84,7 +84,7 @@ export function GraphExplorer() {
         {active && (
           <div className="min-w-0 space-y-4">
             <div>
-              <h3 className="font-serif text-2xl text-gray-1200">{active.name}</h3>
+              <h3 className="font-semibold font-serif text-2xl text-gray-1200">{active.name}</h3>
               <p className="font-pixel text-[10px] uppercase tracking-wide text-gray-1000">{active.type} · {active.id}</p>
               {active.description && <p className="mt-2 text-sm text-gray-1000">{active.description}</p>}
               {active.status && <p className="mt-1 text-xs text-gray-1000">Status: {active.status}</p>}

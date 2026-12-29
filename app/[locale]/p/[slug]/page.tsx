@@ -93,14 +93,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 function renderBlock(block: Block) {
   if (block.type === "h2") {
     return (
-      <h2 id={slugify(String(block.text))} className="mb-4 mt-12 flex scroll-mt-20 items-center gap-3 font-serif text-2xl font-medium leading-tight text-gray-1200">
+      <h2 id={slugify(String(block.text))} className="mb-4 mt-12 flex scroll-mt-20 items-center gap-3 font-serif text-2xl font-semibold leading-tight text-gray-1200">
         <span><InlineText text={String(block.text || "")} /></span>
         <span className="h-px min-w-8 flex-1 bg-gray-300" aria-hidden="true" />
       </h2>
     );
   }
   if (block.type === "h3") {
-    return <h3 className="mb-3 mt-8 font-serif text-xl font-medium leading-tight text-gray-1200"><InlineText text={String(block.text || "")} /></h3>;
+    return <h3 className="mb-3 mt-8 font-serif text-xl font-semibold leading-tight text-gray-1200"><InlineText text={String(block.text || "")} /></h3>;
   }
   if (block.type === "quote") {
     return <blockquote className="m-0 my-8 border-l-2 border-gray-400 pl-4 font-serif text-xl italic leading-snug text-gray-1100"><InlineText text={String(block.text || "")} /></blockquote>;
@@ -132,7 +132,7 @@ export default async function CmsPageRoute({ params }: { params: Promise<{ local
         <span aria-current="page">{String(page.title || "")}</span>
       </nav>
       <header className="mb-12">
-        <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">{String(page.title || "")}</h1>
+        <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">{String(page.title || "")}</h1>
         {page.description ? <p className="mt-5 max-w-[580px] text-text-paragraph">{String(page.description)}</p> : null}
         <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-gray-1000">
           {page.date ? <time dateTime={String(page.date)}>Published {String(page.date)}</time> : null}

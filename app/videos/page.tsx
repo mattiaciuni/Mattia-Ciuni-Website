@@ -106,7 +106,7 @@ export default function VideosPage() {
       </nav>
       <header className="mb-16 sm:mb-24">
         <p className="mb-3 text-sm text-gray-1000">Founder log</p>
-        <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">Videos</h1>
+        <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">Videos</h1>
         <p className="mt-5 max-w-[580px] text-text-paragraph">{pageDescription}</p>
       </header>
       {founderVideos.length ? (
@@ -114,7 +114,7 @@ export default function VideosPage() {
           {founderVideos.map((video) => (
             <article key={video.slug} id={video.slug}>
               <VideoPlayer src={video.videoSrc} poster={video.poster} title={video.title} />
-              <h2 className="mt-4 font-serif text-2xl">{video.title}</h2>
+              <h2 className="font-semibold mt-4 font-serif text-2xl">{video.title}</h2>
               <p className="mt-2 text-text-paragraph">{video.description}</p>
               <time dateTime={video.date} className="mt-2 block text-sm text-gray-1000">{video.date}</time>
             </article>

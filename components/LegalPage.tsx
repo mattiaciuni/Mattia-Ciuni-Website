@@ -25,7 +25,7 @@ export function LegalPage({ title, intro, sections }: LegalPageProps) {
       </nav>
 
       <header className="mb-12">
-        <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">{title}</h1>
+        <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">{title}</h1>
         <p className="mt-5 max-w-[580px] text-text-paragraph">{intro}</p>
         <p className="mt-4 text-sm text-gray-1000">Last updated December 29, 2026.</p>
       </header>
@@ -36,7 +36,7 @@ export function LegalPage({ title, intro, sections }: LegalPageProps) {
       <article className="space-y-12">
         {sections.map((section) => (
           <section key={section.id} id={section.id} className="scroll-mt-20">
-            <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl font-medium leading-tight text-gray-1200">
+            <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl font-semibold leading-tight text-gray-1200">
               <span>{section.title}</span>
               <span className="h-px min-w-8 flex-1 bg-gray-300" aria-hidden="true" />
             </h2>

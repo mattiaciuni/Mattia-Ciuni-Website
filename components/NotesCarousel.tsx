@@ -109,7 +109,7 @@ export function NotesCarousel({ notes }: { notes: Pick<Note, "slug" | "title" | 
                 />
               </div>
               <div className="mt-2 flex items-start justify-between gap-2">
-                <span className="font-serif text-base font-medium leading-snug transition-colors group-hover:text-gray-1000">
+                <span className="font-serif text-base font-semibold leading-snug transition-colors group-hover:text-gray-1000">
                   {note.title}
                 </span>
                 <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-1000" />

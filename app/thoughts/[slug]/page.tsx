@@ -83,7 +83,7 @@ function RenderBlock({ block, index }: { block: Block; index: number }) {
       <h2
         data-audio-block={index}
         id={anchor}
-        className="group mt-20 mb-5 flex min-w-0 items-center gap-3 scroll-mt-20 font-serif text-xl font-medium leading-snug text-gray-1200"
+        className="group mt-20 mb-5 flex min-w-0 items-center gap-3 scroll-mt-20 font-serif text-xl font-semibold leading-snug text-gray-1200"
       >
         <SectionCopyLink anchor={anchor} label={block.text} />
         <span className="min-w-0 break-words font-serif leading-tight">{block.text}</span>
@@ -279,7 +279,7 @@ export default async function BlogPost({
           <h1
             id={post.slug}
             data-audio-block="-1"
-            className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
+            className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-semibold leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
           >
             {post.title}
           </h1>
@@ -334,7 +334,7 @@ export default async function BlogPost({
             className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 py-3.5"
           >
             <span className="text-gray-1000">{ui.next}</span>
-            <span className="flex min-w-0 items-center gap-2 text-right font-serif font-[450]">
+            <span className="flex min-w-0 items-center gap-2 text-right font-serif font-semibold">
               {next.title}
               <ChevronRight className="h-4 w-4 shrink-0" />
             </span>

@@ -16,7 +16,7 @@ export default function Page() {
       className="mx-auto w-full min-w-0 max-w-[692px] px-6 pt-24 sm:pt-32"
     >
       <div className="mx-auto w-full max-w-[520px] text-center">
-        <h1 className="font-serif text-[28px] font-medium leading-[1.15] text-gray-1200">
+        <h1 className="font-serif text-[28px] font-semibold leading-[1.15] text-gray-1200">
           Newsletter
         </h1>
         <p className="mt-4 text-[15px] leading-[1.75] text-text-paragraph">

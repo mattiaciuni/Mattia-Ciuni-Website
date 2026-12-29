@@ -65,7 +65,7 @@ export default function BlogIndex() {
       </header>
 
       <div className="mb-16 sm:mb-24">
-        <h1 className="mb-5 scroll-mt-20 font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl">
+        <h1 className="mb-5 scroll-mt-20 font-serif text-3xl font-semibold leading-tight text-gray-1200 sm:text-4xl">
           Thoughts
         </h1>
         <p className="m-0 max-w-[600px] text-text-paragraph">
@@ -81,7 +81,7 @@ export default function BlogIndex() {
               href={`/thoughts/${p.slug}/`}
               className="group flex min-w-0 flex-col items-start gap-1.5 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
             >
-              <span className="min-w-0 break-words font-serif font-medium [overflow-wrap:anywhere]">{p.title}</span>
+              <span className="min-w-0 break-words font-serif font-semibold [overflow-wrap:anywhere]">{p.title}</span>
               <span className="flex min-w-0 max-w-full items-center gap-2 break-words text-sm text-gray-1000 sm:whitespace-nowrap sm:text-base">
                 {p.category} · {p.date}
                 <ChevronRight className="h-4 w-4" />

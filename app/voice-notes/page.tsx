@@ -37,14 +37,14 @@ export default function VoiceNotesPage() {
         <span aria-current="page">Voice Notes</span>
       </nav>
       <header className="mb-16 sm:mb-24">
-        <h1 className="font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">Voice Notes</h1>
+        <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">Voice Notes</h1>
         <p className="mt-5 max-w-[580px] text-text-paragraph">Unedited spoken notes from Mattia Ciuni, published as they are recorded.</p>
       </header>
       {voiceNotes.length ? (
         <ol className="m-0 list-none divide-y divide-gray-300 p-0">
           {voiceNotes.map((note) => (
             <li key={note.slug} className="py-5">
-              <h2 className="font-serif text-2xl">{note.title}</h2>
+              <h2 className="font-semibold font-serif text-2xl">{note.title}</h2>
               <p className="mt-2 text-text-paragraph">{note.description}</p>
               <div className="mt-4">
                 <AudioPlayer src={note.audioSrc} title={note.title} />

@@ -205,7 +205,7 @@ export function FeedbackModalButton({
           >
             <div className="flex items-start justify-between gap-4">
               <div className="text-left">
-                <h2 id="feedback-dialog-title" className="m-0 font-serif text-2xl leading-tight text-gray-1200">{text.title}</h2>
+                <h2 id="feedback-dialog-title" className="font-semibold m-0 font-serif text-2xl leading-tight text-gray-1200">{text.title}</h2>
                 <p id="feedback-dialog-description" className="mt-1 text-sm leading-relaxed text-gray-1000">
                   {text.description}
                 </p>
@@ -224,7 +224,7 @@ export function FeedbackModalButton({
                     {state === "success" ? (
               <output aria-live="polite" className="mt-6 block rounded-2xl bg-gray-100 px-5 py-5">
                 <span className="block font-sans text-sm font-semibold text-gray-1200">{text.successTitle}</span>
-                <span className="mt-2 block font-serif text-lg leading-relaxed text-gray-1200">{text.success}</span>
+                <span className="font-semibold mt-2 block font-serif text-lg leading-relaxed text-gray-1200">{text.success}</span>
                 <button
                   type="button"
                   onClick={close}

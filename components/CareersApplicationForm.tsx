@@ -104,7 +104,7 @@ export function CareersApplicationForm({ jobSlug, questions = [] }: { jobSlug: s
       setState("success"); setMessage(text.verify); track("form_success", { form_id: "careers_application", job_slug: jobSlug, source: applicationSourceHint() || "direct" });
     } catch { setState("error"); setMessage(text.timeout); }
   }
-  if (state === "success") return <output className="block border-y border-gray-300 py-8"><h2 className="font-serif text-3xl">{text.almost}</h2><p className="mt-3 text-text-paragraph">{message}</p><p className="mt-3 text-sm text-gray-1000">{text.expires}</p></output>;
+  if (state === "success") return <output className="block border-y border-gray-300 py-8"><h2 className="font-semibold font-serif text-3xl">{text.almost}</h2><p className="mt-3 text-text-paragraph">{message}</p><p className="mt-3 text-sm text-gray-1000">{text.expires}</p></output>;
 
   const input = (name: keyof Values, label: string, props: Record<string, string | number | boolean> = {}) => <label className="block"><span className="mb-2 block text-[13px] font-medium text-gray-1100">{label}</span><input {...props} name={name} value={typeof values[name] === "string" ? values[name] : ""} onChange={(event) => update(name, event.target.value)} aria-invalid={errors[name] ? true : undefined} className={fieldClass} />{errors[name] ? <span className="mt-2 block text-sm text-red-700">{errors[name]}</span> : null}</label>;
   const content = [

@@ -103,7 +103,7 @@ export default function DiscoveryAnnotation({ language, show, onDismiss }: Disco
         </span>
         <h2
           id="mind-discovery-title"
-          className="font-serif text-[26px] leading-tight tracking-[-0.01em] text-[rgb(var(--tc-gray-1200))]"
+          className="font-semibold font-serif text-[26px] leading-tight tracking-[-0.01em] text-[rgb(var(--tc-gray-1200))]"
           style={{ fontFamily: "var(--font-instrument-serif, 'Instrument Serif', Georgia, serif)" }}
         >
           {copy.headline}

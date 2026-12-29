@@ -42,7 +42,7 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto max-w-[692px] px-6 pb-10">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-gray-300 pt-8 text-gray-1000">
-        <span className="whitespace-nowrap">© 2026 Mattia Ciuni, Founder &amp; CEO of <a href={BRAND.website} className="article-underline">Anyone</a>. Building intelligence. Staying human.</span>
+        <span className="whitespace-nowrap">© 2026 Mattia Ciuni, Founder &amp; CEO of <a href={BRAND.website} className="article-underline">Anyone</a>. <span className="font-serif font-semibold">Building intelligence. Staying human.</span></span>
       </div>
       {/*
         I due canali che non stavano in nessun'altra pagina: i video su YouTube

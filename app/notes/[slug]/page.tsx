@@ -72,7 +72,7 @@ function RenderBlock({ block }: { block: NoteBlock }) {
     return (
       <h2
         id={slugify(block.text)}
-        className="group mt-10 mb-3 flex scroll-mt-20 items-center gap-3 font-serif text-xl font-medium leading-snug text-gray-1200"
+        className="group mt-10 mb-3 flex scroll-mt-20 items-center gap-3 font-serif text-xl font-semibold leading-snug text-gray-1200"
       >
         <SectionCopyLink anchor={slugify(block.text)} label={block.text} />
         <span>{block.text}</span>
@@ -188,7 +188,7 @@ export default async function Note({
         <div data-article-content className="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
           <CoverImage src={`/notes/${note.slug}/cover-800.webp`} />
           <h1
-            className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-medium leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
+            className="mb-5 min-w-0 scroll-mt-20 break-words font-serif text-3xl font-semibold leading-tight text-gray-1200 sm:text-4xl [overflow-wrap:anywhere]"
           >
             {note.title}
           </h1>

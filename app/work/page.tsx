@@ -65,7 +65,7 @@ export default function WorkPage() {
 
       <section id="work-anyone" aria-labelledby="work-anyone-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="work-anyone-title" className="font-serif text-3xl font-medium">Anyone</h2>
+          <h2 id="work-anyone-title" className="font-serif text-3xl font-semibold">Anyone</h2>
           <span className="text-sm text-gray-1000">Intelligence Network · {identity.status}</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
@@ -79,7 +79,7 @@ export default function WorkPage() {
 
       <section id="archive" aria-labelledby="archive-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="archive-title" className="font-serif text-3xl font-medium">Previous work</h2>
+          <h2 id="archive-title" className="font-serif text-3xl font-semibold">Previous work</h2>
           <span className="text-sm text-gray-1000">Public archive</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
@@ -92,14 +92,14 @@ export default function WorkPage() {
 
       <section id="evidence" aria-labelledby="evidence-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="evidence-title" className="font-serif text-3xl font-medium">Evidence and limits</h2>
+          <h2 id="evidence-title" className="font-serif text-3xl font-semibold">Evidence and limits</h2>
           <span className="text-sm text-gray-1000">Dated artifacts</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
           Two dated artifacts from the site repository. They document engineering and benchmark work, not adoption or commercial results.
         </p>
         <article className="mt-6 border-b border-gray-300 pb-6">
-          <h3 className="font-serif text-xl font-medium">Engineering pass on this site</h3>
+          <h3 className="font-serif text-xl font-semibold">Engineering pass on this site</h3>
           <p className="mt-1 text-sm text-gray-1000">27 December 2026 · measured on the static export</p>
           <dl className="mt-4 space-y-2 text-sm text-text-paragraph">
             <div>
@@ -120,7 +120,7 @@ export default function WorkPage() {
           </dl>
         </article>
         <article className="mt-6">
-          <h3 className="font-serif text-xl font-medium">Personal Mind local benchmark</h3>
+          <h3 className="font-serif text-xl font-semibold">Personal Mind local benchmark</h3>
           <p className="mt-1 text-sm text-gray-1000">27 December 2026 · self-run test</p>
           <dl className="mt-4 space-y-2 text-sm text-text-paragraph">
             <div>
@@ -145,15 +145,15 @@ export default function WorkPage() {
 
       <nav aria-label="Explore the work" className="border-t border-gray-300">
         <Link href="/about/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">About Mattia Ciuni</span>
+          <span className="font-semibold font-serif text-lg">About Mattia Ciuni</span>
           <span className="text-sm text-gray-1000">Founder &amp; CEO of Anyone →</span>
         </Link>
         <Link href="/thoughts/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Thoughts</span>
+          <span className="font-semibold font-serif text-lg">Thoughts</span>
           <span className="text-sm text-gray-1000">The arguments and decisions →</span>
         </Link>
         <Link href="/notes/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Notes</span>
+          <span className="font-semibold font-serif text-lg">Notes</span>
           <span className="text-sm text-gray-1000">The slower context →</span>
         </Link>
       </nav>

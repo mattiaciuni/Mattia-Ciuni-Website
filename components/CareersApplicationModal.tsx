@@ -47,7 +47,7 @@ export function CareersApplicationModal({ job, basePath }: { job: CareerJob; bas
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="mx-auto min-w-0 w-full max-w-[680px]">
           <header className="pb-8 pt-10 sm:pt-14">
-            <h1 className="max-w-[620px] font-serif text-4xl font-medium leading-[1.02] tracking-[-.025em] text-gray-1200 sm:text-6xl">{text.applyTitle}</h1>
+            <h1 className="max-w-[620px] font-serif text-4xl font-semibold leading-[1.02] tracking-[-.025em] text-gray-1200 sm:text-6xl">{text.applyTitle}</h1>
             <p className="mt-5 max-w-[580px] text-base leading-relaxed text-text-paragraph sm:text-lg">{text.applyIntro}</p>
           </header>
           <div className="border-t border-gray-300 pt-8 sm:pt-10">

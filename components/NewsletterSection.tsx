@@ -224,7 +224,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
       <div className="mx-auto max-w-[560px]">
         {displayState === "success" ? (
           <output className="mt-2 block text-center" aria-live="polite">
-            <span className="block font-serif text-3xl leading-tight text-gray-1200 sm:text-4xl">
+            <span className="font-semibold block font-serif text-3xl leading-tight text-gray-1200 sm:text-4xl">
               {copy.success.split(".")[0]}.
             </span>
             <span className="mx-auto mt-5 block max-w-[34rem] font-sans text-lg leading-relaxed text-gray-1000 sm:text-xl">
@@ -233,7 +233,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
           </output>
         ) : displayState === "duplicate" ? (
           <output className="mt-7 block" aria-live="polite">
-            <span className="block font-serif text-lg leading-relaxed text-gray-1200 sm:text-xl">{copy.duplicate}</span>
+            <span className="font-semibold block font-serif text-lg leading-relaxed text-gray-1200 sm:text-xl">{copy.duplicate}</span>
             <button type="button" onClick={useAnotherEmail} className="mt-3 font-pixel text-[10px] px-t-ink underline px-u-sky-40 underline-offset-4 px-h-t-deep px-d-t-sky">
               {copy.useAnother}
             </button>
@@ -241,7 +241,7 @@ export function NewsletterSection({ variant = "section", locale = "en", showHead
         ) : (
           <>
             {showHeading ? (
-              <h2 id="newsletter-title" className="max-w-[30rem] text-balance font-serif text-xl leading-[1.18] text-gray-1200 sm:text-3xl sm:leading-tight">
+              <h2 id="newsletter-title" className="font-semibold max-w-[30rem] text-balance font-serif text-xl leading-[1.18] text-gray-1200 sm:text-3xl sm:leading-tight">
                 {copy.heading}
               </h2>
             ) : null}

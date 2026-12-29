@@ -70,7 +70,7 @@ export default function AboutPage() {
       </header>
 
       <section aria-labelledby="about-title" className="mb-16 sm:mb-24">
-        <h1 id="about-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+        <h1 id="about-title" className="max-w-[620px] font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">
           Mattia Ciuni is the founder of Anyone.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">
@@ -81,7 +81,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="work-title" className="mb-16 sm:mb-24">
-        <h2 id="work-title" className="mb-4 font-serif text-2xl font-medium">What Mattia Ciuni does</h2>
+        <h2 id="work-title" className="mb-4 font-serif text-2xl font-semibold">What Mattia Ciuni does</h2>
         <div className="space-y-4 text-text-paragraph">
           <p>
             Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network in development. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
@@ -101,23 +101,23 @@ export default function AboutPage() {
 
       <nav aria-label="Explore Mattia Ciuni's work" className="border-t border-gray-300">
         <Link href={site.currentProjectPath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Anyone</span>
+          <span className="font-semibold font-serif text-lg">Anyone</span>
           <span className="text-sm text-gray-1000">An Intelligence Network in development →</span>
         </Link>
         <Link href="/work/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Work</span>
+          <span className="font-semibold font-serif text-lg">Work</span>
           <span className="text-sm text-gray-1000">Current focus and previous work →</span>
         </Link>
         <Link href={site.archivePath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Public archive</span>
+          <span className="font-semibold font-serif text-lg">Public archive</span>
           <span className="text-sm text-gray-1000">Previous work in the public archive →</span>
         </Link>
         <Link href="/thoughts/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Thoughts</span>
+          <span className="font-semibold font-serif text-lg">Thoughts</span>
           <span className="text-sm text-gray-1000">Essays on intelligence networks and building in public →</span>
         </Link>
         <Link href="/notes/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">Notes</span>
+          <span className="font-semibold font-serif text-lg">Notes</span>
           <span className="text-sm text-gray-1000">Longer pieces on AI and software →</span>
         </Link>
       </nav>

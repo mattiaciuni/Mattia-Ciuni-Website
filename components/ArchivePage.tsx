@@ -21,7 +21,7 @@ export function ArchivePage({ locale }: { locale: Locale }) {
       </header>
 
       <section aria-labelledby="archive-title" className="mb-16 sm:mb-24">
-        <h1 id="archive-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
+        <h1 id="archive-title" className="max-w-[620px] font-serif text-4xl font-semibold leading-tight text-gray-1200 sm:text-5xl">
           {copy.h1}
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">{copy.lead}</p>
@@ -30,7 +30,7 @@ export function ArchivePage({ locale }: { locale: Locale }) {
       {copy.entries.map((entry) => (
         <section key={entry.id} id={entry.id} aria-labelledby={`${entry.id}-title`} className="mb-14 border-t border-gray-300 pt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id={`${entry.id}-title`} className="font-serif text-3xl font-medium">{entry.name}</h2>
+            <h2 id={`${entry.id}-title`} className="font-serif text-3xl font-semibold">{entry.name}</h2>
             <span className="text-sm text-gray-1000">{entry.badge}</span>
           </div>
           <p className="mt-5 max-w-[600px] text-text-paragraph">{entry.body}</p>
@@ -59,7 +59,7 @@ export function ArchivePage({ locale }: { locale: Locale }) {
       <nav aria-label="Archive links" className="mt-10 border-t border-gray-300">
         {copy.links.map((link) => (
           <Link key={link.href} href={hrefFor(locale, link.href)} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-            <span className="font-serif text-lg">{link.label}</span>
+            <span className="font-semibold font-serif text-lg">{link.label}</span>
             <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
           </Link>
         ))}

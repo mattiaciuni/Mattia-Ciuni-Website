@@ -69,7 +69,7 @@ export default function FeedbackIndex() {
 
       {/* Hero: la pagina parla di chi contribuisce prima che dei post. */}
       <section className="mb-16 sm:mb-20">
-        <h1 className="max-w-[560px] text-balance font-serif text-3xl font-medium leading-[1.15] text-gray-1200 sm:text-4xl">
+        <h1 className="max-w-[560px] text-balance font-serif text-3xl font-semibold leading-[1.15] text-gray-1200 sm:text-4xl">
           A public record of what readers noticed, and what changed because of it.
         </h1>
         <p className="mt-5 max-w-[560px] text-text-paragraph">
@@ -87,7 +87,7 @@ export default function FeedbackIndex() {
           con l'autore in testa e il bordo che si stringe all'hover. */}
       <section aria-label="Published feedback exchanges">
         <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-xl font-medium">Published exchanges</h2>
+          <h2 className="font-serif text-xl font-semibold">Published exchanges</h2>
           <span className="text-sm text-gray-1000">{feedback.length} published</span>
         </div>
         {/* La card non è più un unico `<a>`: conteneva il link al GitHub

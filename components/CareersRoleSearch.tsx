@@ -149,7 +149,7 @@ export function CareersRoleSearch({
               className="group block border-b border-gray-300 py-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="font-serif text-2xl font-medium text-gray-1200 group-hover:underline">{job.title}</h2>
+                <h2 className="font-serif text-2xl font-semibold text-gray-1200 group-hover:underline">{job.title}</h2>
                 <span className="text-sm text-gray-1000">{job.status === "open" ? text.open : text.comingSoon}</span>
               </div>
               <p className="mt-2 text-sm text-gray-1000">{job.department} · {job.location} · {job.type}</p>
@@ -225,7 +225,7 @@ export function CareersRoleSearch({
                       onClick={() => { track("role_select", { job_slug: job.slug, source: "search" }); close(); }}
                       className={`block rounded-2xl px-4 py-3 transition-colors ${index === safeActiveIndex ? "bg-gray-100" : "hover:bg-gray-100"}`}
                     >
-                      <span className="block font-serif text-lg">{job.title}</span>
+                      <span className="font-semibold block font-serif text-lg">{job.title}</span>
                       <span className="mt-1 block text-xs text-gray-1000">{job.department} · {job.type}</span>
                     </Link>
                   </li>
