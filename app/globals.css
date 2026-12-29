@@ -736,3 +736,13 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
     opacity: 0.55;
   }
 }
+
+/* Composer action and status crossfade: opacity only, so nothing shifts. */
+@keyframes mind-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

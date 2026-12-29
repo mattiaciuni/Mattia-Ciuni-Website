@@ -5,8 +5,7 @@ import { clearChatMessages, loadChatMessages, saveChatMessages, type ChatMessage
 import { processDocument } from "@/lib/document-processor";
 import BrainEntity, { setBrainScrollInput, type BrainState } from "@/components/BrainEntity";
 import MindCursor, { type UnderlineRect } from "@/components/MindCursor";
-import MindTooltip, { MindDiscoveryLabel, readTooltipDismissed } from "@/components/MindTooltip";
-import { hasNeuralVoice, loadTTS, speak as speakLocal, stopSpeaking as stopLocalSpeech } from "@/lib/local-tts";
+import { speak as speakLocal, stopSpeaking as stopLocalSpeech } from "@/lib/local-tts";
 import MindComposer, { type ComposerStatus } from "@/components/MindComposer";
 import MindBubbles, { type BubbleMessage } from "@/components/MindBubbles";
 import { EnergyVAD } from "@/lib/local-vad";
@@ -95,31 +94,24 @@ const nextId = () => `m${Date.now().toString(36)}-${++idCounter}`;
 export function SiteRagChat() {
   const [path, setPath] = useState(() => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/$/, "") || "/"));
   const [expanded, setExpanded] = useState(() => readExpanded());
-  const [autoModel, setAutoModel] = useState(true);
-  useEffect(() => {
+  const [autoModel, setAutoModel] = useState(() => {
+    if (typeof window === "undefined") return true;
     try {
-      setAutoModel(localStorage.getItem("mind-auto-model") !== "0");
+      return localStorage.getItem("mind-auto-model") !== "0";
     } catch {
-      /* ignore */
+      return true;
     }
-  }, []);
+  });
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [discovery, setDiscovery] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (!readTooltipDismissed()) setDiscovery(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
   const [textMode, setTextMode] = useState(false);
   // The voice engine is recorded for honest labelling, never shown as a control.
   const voiceEngineRef = useRef<"neural" | "system">("neural");
-  const [preparing, setPreparing] = useState(true);
 
   const [value, setValue] = useState("");
   const [messages, setMessages] = useState<BubbleMessage[]>([]);
   const [status, setStatus] = useState<ComposerStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [amplitude, setAmplitude] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -152,6 +144,7 @@ export function SiteRagChat() {
   const chunksRef = useRef<Blob[]>([]);
   const callActiveRef = useRef(false);
   const listeningRef = useRef(false);
+  const startingRef = useRef(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef(0);
   const recordStartRef = useRef(0);
@@ -244,9 +237,9 @@ export function SiteRagChat() {
   }, []);
 
   const brainState: BrainState =
-    status === "listening" || status === "transcribing"
+    status === "connecting" || status === "listening" || status === "transcribing"
       ? "listening"
-      : status === "thinking" || status === "generating"
+      : status === "thinking"
         ? "thinking"
         : status === "speaking"
           ? "speaking"
@@ -337,6 +330,7 @@ export function SiteRagChat() {
     audioCtxRef.current = null;
     cancelAnimationFrame(rafRef.current);
     listeningRef.current = false;
+    startingRef.current = false;
     setAmplitude(0);
   }, []);
 
@@ -347,12 +341,19 @@ export function SiteRagChat() {
     setSpokenSentence("");
     setSpeakingId(null);
     setAmplitude(0);
-    setStatus((current) => (current === "speaking" ? "idle" : current));
+    if (callActiveRef.current) {
+      // In a hands-free call an interruption hands the turn back to the visitor.
+      void beginListening();
+    } else {
+      setStatus("idle");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const speak = useCallback(
     (text: string, messageId?: string) => {
       if (typeof window === "undefined") return;
+      setErrorMessage("");
       setSpeakingId(messageId ?? null);
       setStatus("speaking");
       const language = /[àèéìòù]/.test(text) ? "it" : "en";
@@ -370,8 +371,8 @@ export function SiteRagChat() {
           setSpokenSentence("");
           setSpeakingId(null);
           setAmplitude(0);
-          setStatus("idle");
           if (callActiveRef.current) void beginListening();
+          else setStatus("idle");
         });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -385,6 +386,7 @@ export function SiteRagChat() {
       const text = rawText.trim();
       if (!text && !attachmentText) return;
       const turn = ++turnRef.current;
+      const shouldSpeak = () => callActiveRef.current || Boolean((window as unknown as { __mindVoice?: boolean }).__mindVoice);
 
       setMessages((current) => {
         const next: BubbleMessage[] = [...current, { id: nextId(), role: "user", text: text || "(document)" }];
@@ -392,6 +394,7 @@ export function SiteRagChat() {
         return next;
       });
       setValue("");
+      setErrorMessage("");
       setStatus("thinking");
       abortRef.current = new AbortController();
 
@@ -402,14 +405,16 @@ export function SiteRagChat() {
       // 1. Deterministic answers: no retrieval, no model, no latency.
       const fixed = deterministicAnswer(routeResult, context);
       if (fixed) {
-        setStatus("idle");
         if (fixed.text) {
           setMessages((current) => {
             const next: BubbleMessage[] = [...current, { id: nextId(), role: "assistant", text: fixed.text }];
             persist(next);
             return next;
           });
-          if (callActiveRef.current) speak(fixed.text);
+          if (shouldSpeak()) speak(fixed.text);
+          else setStatus("idle");
+        } else {
+          setStatus("idle");
         }
         return;
       }
@@ -418,13 +423,13 @@ export function SiteRagChat() {
       const tool = runTools(routeResult.question || routeResult.resolvedQuery, routeResult.language);
       if (tool) {
         const answer = tool.ok ? tool.text : tool.error ?? tool.text;
-        setStatus("idle");
         setMessages((current) => {
           const next: BubbleMessage[] = [...current, { id: nextId(), role: "assistant", text: answer }];
           persist(next);
           return next;
         });
-        if (callActiveRef.current) speak(answer);
+        if (shouldSpeak()) speak(answer);
+        else setStatus("idle");
         return;
       }
 
@@ -466,7 +471,6 @@ export function SiteRagChat() {
       let finalText = "";
       let origin = "grounded-extractive";
       if (modelReadyRef.current && isLLMLoaded()) {
-        setStatus("generating");
         streamElRef.current = "";
         const bubbleId = nextId();
         setMessages((current) => [...current, { id: bubbleId, role: "assistant", text: "", sources, streaming: true }]);
@@ -505,7 +509,6 @@ export function SiteRagChat() {
       }
 
       if (turnRef.current !== turn) return;
-      setStatus("idle");
       setMessages((current) => {
         const streamingBubble = current.find((message) => message.streaming);
         const next = streamingBubble
@@ -515,9 +518,8 @@ export function SiteRagChat() {
         return next;
       });
 
-      if (callActiveRef.current || (window as unknown as { __mindVoice?: boolean }).__mindVoice) {
-        speak(finalText);
-      }
+      if (shouldSpeak()) speak(finalText);
+      else setStatus("idle");
       void origin;
     },
     [ensureKnowledge, path, persist, speak],
@@ -534,32 +536,63 @@ export function SiteRagChat() {
     return loadSTT();
   }
 
+  function leaveVoice() {
+    turnRef.current += 1;
+    setCallActive(false);
+    callActiveRef.current = false;
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
+  }
+
+  function voiceError(message: string) {
+    leaveVoice();
+    releaseMic();
+    setHumanTranscript("");
+    setHumanFinal(false);
+    setSpokenSentence("");
+    setErrorMessage(message);
+    setStatus("error");
+  }
+
   async function beginListening() {
-    if (listeningRef.current) return;
+    if (listeningRef.current || startingRef.current) return;
+    startingRef.current = true;
+    const turn = ++turnRef.current;
+    setErrorMessage("");
+    setStatus("connecting");
+    setHumanTranscript("");
+    setHumanFinal(false);
+    setSpokenSentence("");
+
     if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("idle");
+      startingRef.current = false;
+      voiceError("Voice input isn't available in this browser.");
       return;
     }
+
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
-    } catch {
-      setStatus("idle");
-      setCallActive(false);
-      callActiveRef.current = false;
+    } catch (error) {
+      startingRef.current = false;
+      const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
+      voiceError(denied ? "Microphone access is blocked." : "Microphone unavailable.");
       return;
     }
-    const turn = ++turnRef.current;
+
+    // The visitor stopped or left while the browser was asking for the mic.
+    if (turnRef.current !== turn) {
+      stream.getTracks().forEach((track) => track.stop());
+      startingRef.current = false;
+      return;
+    }
+
+    startingRef.current = false;
     streamRef.current = stream;
     listeningRef.current = true;
     chunksRef.current = [];
     recordStartRef.current = Date.now();
-    setStatus("listening");
-    setHumanTranscript("");
-    setHumanFinal(false);
-    setSpokenSentence("");
 
     const vad = new EnergyVAD(0.02, undefined, {
       onLevel: (level) => setAmplitude(level),
@@ -571,6 +604,10 @@ export function SiteRagChat() {
     });
     vadRef.current = vad;
     await vad.start(stream).catch(() => undefined);
+    if (turnRef.current !== turn) {
+      releaseMic();
+      return;
+    }
 
     const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
     recorder.ondataavailable = (event) => {
@@ -588,16 +625,15 @@ export function SiteRagChat() {
       if (turnRef.current !== turn) return;
       if (seconds < 0.35 || blob.size < 1200) {
         // Nothing was said: never submit empty audio.
+        releaseMic();
         if (callActiveRef.current) {
           void beginListening();
         } else {
           setStatus("idle");
-          releaseMic();
         }
         return;
       }
       setStatus("transcribing");
-      await ensureSpeech().catch(() => false);
       setHumanFinal(true);
       const note = (kind: string, detail: string) => {
         console.debug(`[mind] ${kind}`, detail);
@@ -606,18 +642,28 @@ export function SiteRagChat() {
         (window as unknown as { __mindTranscripts?: string[] }).__mindTranscripts = log.slice(-12);
       };
       let transcript = "";
+      let sttFailed = false;
       try {
-        if (!isSTTLoaded()) throw new Error("stt_unavailable");
+        const ready = await ensureSpeech().catch(() => false);
+        if (!ready || !isSTTLoaded()) throw new Error("stt_unavailable");
         transcript = await transcribeAudio(blob);
       } catch (error) {
+        sttFailed = true;
         note("stt-error", error instanceof Error ? error.message : String(error));
       }
       if (turnRef.current !== turn) return;
       if (transcript.trim()) note("transcript", `${document.documentElement.lang.slice(0, 2)}\t${Math.round(seconds * 1000)}ms\t${transcript.trim()}`);
+      if (sttFailed) {
+        voiceError("Couldn't transcribe your voice. Try again.");
+        return;
+      }
       if (!transcript.trim()) {
-        setStatus("idle");
-        if (callActiveRef.current) void beginListening();
-        else releaseMic();
+        releaseMic();
+        if (callActiveRef.current) {
+          void beginListening();
+        } else {
+          setStatus("idle");
+        }
         return;
       }
       setHumanTranscript(transcript.trim());
@@ -627,25 +673,29 @@ export function SiteRagChat() {
     };
     recorderRef.current = recorder;
     recorder.start();
+    setStatus("listening");
   }
-
 
   function startVoiceQuestion() {
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setTextMode(false);
     setCallActive(false);
     callActiveRef.current = false;
+    setErrorMessage("");
     void beginListening();
   }
 
   function startCall() {
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
+    setTextMode(false);
     setCallActive(true);
     callActiveRef.current = true;
+    setErrorMessage("");
     void beginListening();
   }
 
   function endCall() {
-    turnRef.current += 1;
+    leaveVoice();
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
       try {
         recorderRef.current.stop();
@@ -653,33 +703,48 @@ export function SiteRagChat() {
         /* already stopped */
       }
     }
-    setCallActive(false);
-    callActiveRef.current = false;
-    (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
     stopSpeaking();
     releaseMic();
     setStatus("idle");
+    setErrorMessage("");
     setHumanTranscript("");
     setHumanFinal(false);
+    setSpokenSentence("");
+  }
+
+  function switchToText() {
+    if (callActiveRef.current || status !== "idle") endCall();
+    setTextMode(true);
   }
 
   function stopCurrent() {
     abortRef.current?.abort();
     turnRef.current++;
-    if (status === "listening" || status === "transcribing") {
+    if (status === "connecting" || status === "listening" || status === "transcribing") {
+      leaveVoice();
       releaseMic();
-      setStatus("interrupted");
-      window.setTimeout(() => setStatus("idle"), 600);
+      setHumanTranscript("");
+      setHumanFinal(false);
+      setStatus("idle");
       return;
     }
     if (status === "speaking") {
       stopSpeaking();
       return;
     }
+    if (status === "thinking") {
+      setHumanFinal(false);
+      if (callActiveRef.current) void beginListening();
+      else setStatus("idle");
+      return;
+    }
     setStatus("idle");
   }
 
-  useEffect(() => () => releaseMic(), [releaseMic]);
+  useEffect(() => () => {
+    turnRef.current += 1;
+    releaseMic();
+  }, [releaseMic]);
 
   /* ------------------------------------------------------------ attachments */
 
@@ -712,7 +777,6 @@ export function SiteRagChat() {
   const activate = useCallback(() => {
     setExpanded(true);
     setTextMode(false);
-    setDiscovery(false);
     try {
       sessionStorage.setItem("mind-expanded", "true");
     } catch {
@@ -725,6 +789,9 @@ export function SiteRagChat() {
     }
     void ensureKnowledge();
     // Voice is the product: this deliberate click starts the call.
+    setErrorMessage("");
+    setHumanTranscript("");
+    setHumanFinal(false);
     (window as unknown as { __mindVoice?: boolean }).__mindVoice = true;
     setCallActive(true);
     callActiveRef.current = true;
@@ -767,8 +834,17 @@ export function SiteRagChat() {
 
   const collapse = useCallback(() => {
     abortRef.current?.abort();
-    if (callActiveRef.current) endCall();
-    if (status === "speaking") stopSpeaking();
+    turnRef.current += 1;
+    setCallActive(false);
+    callActiveRef.current = false;
+    (window as unknown as { __mindVoice?: boolean }).__mindVoice = false;
+    stopSpeaking();
+    releaseMic();
+    setStatus("idle");
+    setErrorMessage("");
+    setHumanTranscript("");
+    setHumanFinal(false);
+    setSpokenSentence("");
     clearGuidance();
     setExpanded(false);
     try {
@@ -776,7 +852,7 @@ export function SiteRagChat() {
     } catch {
       /* ignore */
     }
-  }, [clearGuidance, status, stopSpeaking]);
+  }, [clearGuidance, releaseMic, stopSpeaking]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -919,6 +995,7 @@ export function SiteRagChat() {
             onChange={setValue}
             onSubmit={submitText}
             status={status}
+            errorMessage={errorMessage}
             humanTranscript={humanTranscript}
             humanFinal={humanFinal}
             spokenSentence={spokenSentence}
@@ -927,7 +1004,7 @@ export function SiteRagChat() {
             attachments={attachments.map((item) => ({ id: item.id, name: item.name, size: item.size, state: item.state, error: item.error }))}
             onAttach={(files) => void handleFiles(files)}
             onRemoveAttachment={(id) => setAttachments((current) => current.filter((item) => item.id !== id))}
-            onType={() => setTextMode(true)}
+            onType={switchToText}
             onEnd={collapse}
             onStartVoice={startVoiceQuestion}
             onStartCall={startCall}
