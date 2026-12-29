@@ -7,7 +7,7 @@ export default function MilanClock({ className = "" }: { className?: string }) {
   const [t, setT] = useState<{ fmt: string; iso: string } | null>(null);
 
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
+    const fmt = new Intl.DateTimeFormat("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
