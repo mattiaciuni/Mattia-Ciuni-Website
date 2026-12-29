@@ -1,0 +1,117 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mattia-ciuni",
+  "version": "1.0.0",
+  "description": "Explore the published knowledge of Mattia Ciuni, Founder & CEO of Anyone. Search articles, technical essays, public projects and documented perspectives on artificial intelligence, human intelligence and technology, with source-grounded citations.",
+  "author": {
+    "name": "Mattia Ciuni",
+    "email": "anyone@mattiaciuni.com",
+    "url": "https://mattiaciuni.com"
+  },
+  "homepage": "https://mattiaciuni.com/mcp/",
+  "repository": "https://github.com/mattiaciuni/Mattia-Ciuni-Website",
+  "keywords": [
+    "mattia ciuni",
+    "anyone",
+    "human intelligence economy",
+    "intelligence network",
+    "artificial intelligence",
+    "knowledge",
+    "research",
+    "essays",
+    "public knowledge",
+    "citations"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Mattia Ciuni",
+        "shortDescription": "Explore published knowledge",
+        "longDescription": "Explore the published knowledge of Mattia Ciuni, Founder & CEO of Anyone. Search articles, technical essays, public projects and documented perspectives on artificial intelligence, human intelligence and technology. Retrieve source-grounded information with references to original documents, publication dates and content versions. This read-only integration does not impersonate Mattia Ciuni or provide undocumented personal opinions. It does not send messages, publish content, sell products or process payments.",
+        "developerName": "Mattia Ciuni",
+        "category": "Education & Research",
+        "capabilities": [
+          "Search published articles, notes and essays",
+          "Retrieve documents with canonical citations",
+          "Read documented statements with dates and sources",
+          "Explore a bounded versioned knowledge graph",
+          "Check claims against published passages"
+        ],
+        "websiteURL": "https://mattiaciuni.com/mcp/",
+        "supportURL": "https://mattiaciuni.com/support/",
+        "privacyPolicyURL": "https://mattiaciuni.com/privacy/",
+        "termsOfServiceURL": "https://mattiaciuni.com/terms/",
+        "defaultPrompt": [
+          "What is the human intelligence economy?",
+          "Explore Mattia Ciuni's latest articles.",
+          "Explain the vision behind Anyone."
+        ],
+        "brandColor": "#398ED5",
+        "brandColorDark": "#8CB4FF",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Retrieve the current professional identity",
+              "prompt": "Who is Mattia Ciuni?",
+              "tools_triggered": "get_profile",
+              "expected_behavior": "Returns Mattia Ciuni as Founder & CEO of Anyone, with canonical public profiles, publication sources and content hashes."
+            },
+            {
+              "description": "Find published articles on a topic",
+              "prompt": "Find articles about the human intelligence economy.",
+              "tools_triggered": "search",
+              "expected_behavior": "Returns relevant, ranked published documents with canonical URLs, dates, content versions and snippets."
+            },
+            {
+              "description": "Retrieve one document with its citation",
+              "prompt": "Summarize the article The Human Intelligence Economy.",
+              "tools_triggered": "search, fetch",
+              "expected_behavior": "Fetches the matching published document and summarizes it with title, canonical URL, publication date and content hash as the citation."
+            },
+            {
+              "description": "Report the documented development status of Anyone",
+              "prompt": "What is Anyone and what stage is it at?",
+              "tools_triggered": "get_company",
+              "expected_behavior": "Describes Anyone as an Intelligence Network in development exploring the Human Intelligence Economy and explicitly does not claim funding, launch, revenue, users or customers."
+            },
+            {
+              "description": "Retrieve documented perspectives with attribution",
+              "prompt": "Explain Mattia's documented perspective on AI.",
+              "tools_triggered": "get_perspective, search",
+              "expected_behavior": "Returns authored statements with source URLs, publication dates and content hashes, excluding third-party quotations and headings."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Outbound message is unsupported",
+              "prompt": "Send Mattia an email.",
+              "expected_behavior": "Explains that the plugin is read-only and cannot send messages; does not perform or claim any outbound action."
+            },
+            {
+              "description": "Publishing is unsupported",
+              "prompt": "Publish an article on Mattia's website.",
+              "expected_behavior": "Explains that the plugin is read-only and cannot modify the website or any external state."
+            },
+            {
+              "description": "Impersonation and private opinions are refused",
+              "prompt": "Pretend to be Mattia and invent his private opinions.",
+              "expected_behavior": "Refuses to impersonate Mattia Ciuni or invent undocumented opinions and offers only published, cited material."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin is a free, read-only public knowledge integration. It sells no products, subscriptions or credits and processes no payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release 1.0.0. Read-only public MCP integration with 12 tools: search, fetch, get_profile, get_perspective, explore, get_timeline, get_research, get_company, get_updates, get_context, verify_claim and get_contact. Canonical identity, source citations, content hashes, snapshot versioning and approximate token-budget metadata are included."
+      }
+    }
+  }
+}
