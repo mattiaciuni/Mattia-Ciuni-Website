@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { aiPathFor, markdownCardFor } from "@/lib/ai-view";
+import { markdownCardFor } from "@/lib/ai-view";
 
 export function ForAICard() {
   const pathname = usePathname() ?? "/";
@@ -15,8 +15,8 @@ export function ForAICard() {
   if (p === "/nda" || p.startsWith("/nda/")) return null;
   const card = markdownCardFor(pathname);
   return (
-    <p className="text-xs">
-      For AI: <a href={card}>{card.replace(/^\//, "")}</a> · <a href={aiPathFor(pathname)}>AI View</a>
+    <p className="footer-micro-link">
+      For AI: <a href={card}>{card.replace(/^\//, "")}</a>
     </p>
   );
 }

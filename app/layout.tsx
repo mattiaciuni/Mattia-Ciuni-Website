@@ -156,7 +156,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <link rel="alternate" type="application/rss+xml" title="Mattia Ciuni — Thoughts (Audio Edition)" href="/podcast.xml" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans text-base leading-relaxed text-gray-1200">
         {/* Background generative dots paused site-wide (kept for later; disabled 2026-12-28). */}

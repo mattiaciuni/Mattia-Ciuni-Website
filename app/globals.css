@@ -10,6 +10,25 @@
   font-feature-settings: 'liga' 0;
 }
 
+/* Footer micro links: one treatment for every small footer link so the
+   AI surfaces and site navigation share the same pixel-blue language. */
+.footer-micro-link {
+  font-family: var(--font-pixel), 'Pixelify Sans', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #0877D8;
+  transition: opacity 0.15s ease;
+}
+.footer-micro-link:hover {
+  opacity: 0.65;
+  text-decoration: none;
+}
+.dark .footer-micro-link {
+  color: #69B8ED;
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Tema: light di default, dark via classe su <html> (`.dark`).        */
 /* ------------------------------------------------------------------ */
@@ -295,6 +314,20 @@ body:has(#admin-feedback-page)::-webkit-scrollbar,
 #admin-feedback-page *::-webkit-scrollbar {
   width: 0;
   height: 0;
+}
+
+/* Article links: pixel blue across every article (thoughts, notes, feedback,
+   CMS pages). One global rule, so new links inherit the identity automatically. */
+[data-article-content] a {
+  font-family: var(--font-pixel), 'Pixelify Sans', ui-monospace, monospace;
+  font-size: 1em;
+  line-height: inherit;
+  color: #0877D8;
+  text-decoration-color: rgba(105, 184, 237, 0.55);
+}
+.dark [data-article-content] a {
+  color: #69B8ED;
+  text-decoration-color: rgba(105, 184, 237, 0.5);
 }
 
 /* Long editorial copy must wrap inside narrow mobile columns, including

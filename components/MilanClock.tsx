@@ -26,7 +26,7 @@ export default function MilanClock({ className = "" }: { className?: string }) {
   return (
     <span className={`flex items-center gap-1.5 ${className}`}>
       <GlobeIcon size={14} className="inline-flex shrink-0" />
-      San Francisco, CA
+      San Francisco time
       <ClockIcon size={14} className="inline-flex shrink-0" />
       <time dateTime={t?.iso ?? ""}>{t?.fmt ?? "–:–:–"}</time>
     </span>

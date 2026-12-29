@@ -127,7 +127,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
   const current = localeMeta[currentLocale];
 
   return (
-    <div ref={rootRef} className="relative w-full max-w-[158px]">
+    <div ref={rootRef} className="relative inline-flex max-w-[180px]">
       <button
         ref={triggerRef}
         type="button"
@@ -136,14 +136,14 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
         aria-expanded={open}
         popoverTarget={menuId}
         popoverTargetAction="toggle"
-        className="flex min-h-9 w-full items-center justify-between gap-2 rounded-full border border-gray-300 bg-transparent px-3 text-left text-sm text-gray-1200 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-1200"
+        className="inline-flex items-center justify-between gap-1.5 rounded-full border border-[#69B8ED]/25 px-2 py-1 text-left font-pixel text-[10px] leading-none text-[#0877D8] transition-colors hover:border-[#69B8ED]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:text-[#69B8ED]"
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-1.5">
           {flag(currentLocale)}
-          <span className="min-w-0 flex-1 truncate">{current.native}</span>
-          <span className="shrink-0 text-xs text-gray-1000">{currentLocale.toUpperCase()}</span>
+          <span className="min-w-0 truncate">{current.native}</span>
+          <span className="shrink-0 text-[#0877D8]/60 dark:text-[#69B8ED]/60">{currentLocale.toUpperCase()}</span>
         </span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="m4 6 4 4 4-4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
         </svg>
       </button>

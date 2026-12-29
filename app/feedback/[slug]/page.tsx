@@ -190,7 +190,7 @@ export default async function FeedbackPost({
               {ui.home}
             </Link>
           </li>
-          <li aria-hidden="true">·</li>
+          <li aria-hidden="true">|</li>
           <li>
             <Link
               href={`${prefix}/feedback/`}
@@ -199,7 +199,7 @@ export default async function FeedbackPost({
               {ui.feedback}
             </Link>
           </li>
-          <li aria-hidden="true">·</li>
+          <li aria-hidden="true">|</li>
           <li aria-current="page" className="truncate text-gray-1200">
             {post.title}
           </li>

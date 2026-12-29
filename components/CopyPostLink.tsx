@@ -35,7 +35,7 @@ export default function CopyPostLink({ locale = "en" }: { locale?: Locale }) {
       title={copied ? text.copied : text.copyLink}
       aria-label={copied ? text.copied : text.copyLink}
       aria-live="polite"
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-300 text-gray-1200 transition-colors hover:bg-gray-400"
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E6F5FF] text-[#0877D8] transition-colors hover:bg-[#D7ECFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B8ED] dark:bg-[#69B8ED]/15 dark:text-[#69B8ED]"
     >
       {copied ? <Check className="h-4 w-4" /> : <CopyIcon size={16} />}
     </button>

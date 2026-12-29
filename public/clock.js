@@ -22,7 +22,7 @@
       const time = this._fmt.format(d);
       this.textContent = "";
       const globe = document.createElement("span");
-      globe.textContent = "San Francisco, CA";
+      globe.textContent = "San Francisco time";
       const sep = document.createElement("span");
       sep.textContent = " ";
       const t = document.createElement("time");
