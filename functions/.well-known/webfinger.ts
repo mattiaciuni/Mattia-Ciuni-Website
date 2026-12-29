@@ -10,6 +10,7 @@ const SUBJECT = "acct:mattia@mattiaciuni.com";
 const BASE = "https://mattiaciuni.com";
 const ALLOWED_RESOURCES = new Set([
   SUBJECT,
+  "acct:anyone@mattiaciuni.com",
   "acct:mattia@www.mattiaciuni.com",
   BASE + "/",
   BASE + "/about/",

@@ -160,6 +160,9 @@ function isNegotiablePage(pathname: string): boolean {
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/") || pathname.startsWith("/.well-known/")) return false;
   if (pathname.startsWith("/media/") || pathname.startsWith("/cdn-cgi/") || pathname.startsWith("/rag/")) return false;
   const normalized = pathname.replace(/\/+$/, "").toLowerCase();
+  // Function endpoints (MCP JSON-RPC, A2A, SPARQL) answer on the extensionless
+  // path; negotiation must not shadow them with a document representation.
+  if (normalized === "/mcp" || normalized === "/a2a" || normalized === "/sparql") return false;
   if (normalized === "/admin" || normalized.startsWith("/admin/")) return false;
   if (normalized === "/nda" || normalized.startsWith("/nda/")) return false;
   if (pathname.endsWith("/")) return true;
@@ -351,54 +354,81 @@ function mergeVary(current: string | null, add: string): string {
 
 async function handleWebFinger(request: Request, url: URL): Promise<Response> {
   const base = PRODUCTION_ORIGIN;
+  const method = request.method.toUpperCase();
+  const jrdHeaders = {
+    "Content-Type": "application/jrd+json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    Vary: "Accept",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (method === "OPTIONS") return new Response(null, { status: 204, headers: jrdHeaders });
+  if (method !== "GET" && method !== "HEAD") {
+    return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+      status: 405,
+      headers: { ...jrdHeaders, "Content-Type": "application/json; charset=utf-8", Allow: "GET, HEAD, OPTIONS" },
+    });
+  }
   const resource = (url.searchParams.get("resource") || "").trim();
+  if (!resource) {
+    return new Response(JSON.stringify({ error: "invalid_request", error_description: "resource query parameter is required" }), {
+      status: 400,
+      headers: { ...jrdHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  const mattia = "acct:mattia@mattiaciuni.com";
+  const anyone = "acct:anyone@mattiaciuni.com";
   const allowed = new Set([
     `${base}/`,
     base,
-    "acct:anyone@mattiaciuni.com",
-    "acct:anyone@mattiaciuni.com".replace("anyone", "anyone"),
+    mattia,
+    anyone,
     `${base}/about/`,
+    "https://www.mattiaciuni.com/",
+    "https://www.mattiaciuni.com/about/",
   ]);
-  if (resource && !allowed.has(resource)) {
-    const headers = new Headers({
-      "Content-Type": "application/jrd+json; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
-      "Access-Control-Allow-Origin": "*",
-      Vary: "Accept",
-      "X-Content-Type-Options": "nosniff",
+  if (!allowed.has(resource)) {
+    if (method === "HEAD") return new Response(null, { status: 404, headers: jrdHeaders });
+    return new Response(JSON.stringify({ error: "unknown_resource", resource }), {
+      status: 404,
+      headers: { ...jrdHeaders, "Cache-Control": "no-store" },
     });
-    if (request.method === "HEAD") return new Response(null, { status: 404, headers });
-    return new Response(JSON.stringify({ error: "unknown_resource", resource }), { status: 404, headers });
   }
-  const subject = resource === "acct:anyone@mattiaciuni.com" || resource === base ? resource : `${base}/`;
+  const subject = resource === anyone ? anyone : resource === mattia ? mattia : `${base}/`;
+  const relFilters = url.searchParams.getAll("rel").filter(Boolean);
+  const allLinks = [
+    { rel: "canonical", type: "text/html", href: `${base}/` },
+    { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: `${base}/about/` },
+    { rel: "describedby", type: "application/ld+json", href: `${base}/identity.jsonld` },
+    { rel: "https://mattiaciuni.com/rel/mcp", type: "application/json", href: `${base}/mcp` },
+    { rel: "https://mattiaciuni.com/rel/agent-card", type: "application/json", href: `${base}/.well-known/agent-card.json` },
+    { rel: "https://mattiaciuni.com/rel/openapi", type: "application/json", href: `${base}/openapi.json` },
+    { rel: "https://mattiaciuni.com/rel/knowledge-graph", type: "application/ld+json", href: `${base}/graph.jsonld` },
+    { rel: "https://mattiaciuni.com/rel/dataset", type: "application/json", href: `${base}/dataset/manifest.json` },
+    { rel: "https://mattiaciuni.com/rel/sparql", type: "application/sparql-query", href: `${base}/sparql` },
+    { rel: "alternate", type: "text/markdown", href: `${base}/index.md` },
+    { rel: "alternate", type: "application/json", href: `${base}/ai/index.json` },
+    { rel: "service-desc", type: "application/vnd.oai.openapi+json;version=3.1", href: `${base}/.well-known/openapi.json` },
+    { rel: "http://webfinger.net/rel/avatar", type: "image/svg+xml", href: `${base}/icon.svg` },
+  ];
+  const links = relFilters.length ? allLinks.filter((link) => relFilters.includes(link.rel)) : allLinks;
   const jrd = {
     subject,
     aliases: [`${base}/`, `${base}/about/`],
     properties: {
       "http://schema.org/name": "Mattia Ciuni",
       "http://schema.org/url": `${base}/`,
+      "https://mattiaciuni.com/property/role": "Founder & CEO of Anyone",
+      "https://mattiaciuni.com/property/knowledge-snapshot": `${base}/knowledge/manifest.json`,
     },
-    links: [
-      { rel: "canonical", type: "text/html", href: `${base}/` },
-      { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: `${base}/about/` },
-      { rel: "describedby", type: "text/plain", href: `${base}/llms.txt` },
-      { rel: "describedby", type: "application/ld+json", href: `${base}/.well-known/knowledge-graph.jsonld` },
-      { rel: "alternate", type: "text/markdown", href: `${base}/index.md` },
-      { rel: "alternate", type: "application/json", href: `${base}/ai/index.json` },
-      { rel: "service-desc", type: "application/vnd.oai.openapi+json;version=3.1", href: `${base}/.well-known/openapi.json` },
-      { rel: "http://webfinger.net/rel/avatar", type: "image/svg+xml", href: `${base}/icon.svg` },
-    ],
+    links,
   };
   const body = JSON.stringify(jrd, null, 2) + "\n";
   const etag = `"${await sha256Short("webfinger:" + body)}-webfinger"`;
   const headers = new Headers({
-    "Content-Type": "application/jrd+json; charset=utf-8",
+    ...jrdHeaders,
     "Cache-Control": "public, max-age=3600, s-maxage=3600",
-    "Access-Control-Allow-Origin": "*",
-    Vary: "Accept",
     ETag: etag,
     "Content-Length": String(new TextEncoder().encode(body).length),
-    "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, follow",
   });
   if (ifNoneMatchMatches(request.headers.get("If-None-Match"), etag)) {
@@ -407,7 +437,7 @@ async function handleWebFinger(request: Request, url: URL): Promise<Response> {
     notModified.delete("Content-Length");
     return new Response(null, { status: 304, headers: notModified });
   }
-  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  if (method === "HEAD") return new Response(null, { status: 200, headers });
   return new Response(body, { status: 200, headers });
 }
 
@@ -503,6 +533,7 @@ export const onRequest = async (context: Context): Promise<Response> => {
   if (url.pathname === "/.well-known/webfinger" || url.pathname === "/.well-known/webfinger/") {
     return handleWebFinger(request, url);
   }
+
 
   // Do not negotiate for direct representation asset URLs or private paths.
   if (!isPrivate && !isNda && isNegotiablePage(url.pathname)) {

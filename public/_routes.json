@@ -80,7 +80,8 @@
     "/mcp",
     "/intelligence",
     "/graph",
-    "/dataset"
+    "/dataset",
+    "/api/telegram"
   ],
   "exclude": []
 }

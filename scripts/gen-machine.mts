@@ -791,21 +791,4 @@ writeWellKnown(".well-known/openapi.json", openapiText);
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "openapi.json"), openapiText, "utf8");
 
-// ---- WebFinger static default + middleware handles query resources --------
-const webfinger = {
-  subject: `${BASE}/`,
-  aliases: [`${BASE}/`, `${BASE}/about/`],
-  properties: { "http://schema.org/name": BRAND.founder, "http://schema.org/url": `${BASE}/` },
-  links: [
-    { rel: "canonical", type: "text/html", href: `${BASE}/` },
-    { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: `${BASE}/about/` },
-    { rel: "describedby", type: "text/plain", href: `${BASE}/llms.txt` },
-    { rel: "alternate", type: "text/markdown", href: `${BASE}/index.md` },
-    { rel: "alternate", type: "application/json", href: `${BASE}/ai/index.json` },
-    { rel: "service-desc", type: "application/vnd.oai.openapi+json;version=3.1", href: `${BASE}/.well-known/openapi.json` },
-    { rel: "describedby", type: "application/ld+json", href: `${BASE}/.well-known/knowledge-graph.jsonld` },
-  ],
-};
-writeWellKnown(".well-known/webfinger", JSON.stringify(webfinger, null, 2) + "\n");
-
 console.log(`machine: ${records.length} pages -> Markdown, plain text, JSON, JSON-LD, knowledge graph (${pageNodes.length} nodes), datasets, OpenAPI, WebFinger`);
