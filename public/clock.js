@@ -8,7 +8,7 @@
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
-        timeZone: "Europe/Rome",
+        timeZone: "America/Los_Angeles",
         timeZoneName: "short",
       });
       this._render();
@@ -22,7 +22,7 @@
       const time = this._fmt.format(d);
       this.textContent = "";
       const globe = document.createElement("span");
-      globe.textContent = "Milan, Italy";
+      globe.textContent = "San Francisco, CA";
       const sep = document.createElement("span");
       sep.textContent = " ";
       const t = document.createElement("time");

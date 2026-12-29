@@ -11,7 +11,7 @@ export default function MilanClock({ className = "" }: { className?: string }) {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      timeZone: "Europe/Rome",
+      timeZone: "America/Los_Angeles",
       timeZoneName: "short",
     });
     const tick = () => {
@@ -26,7 +26,7 @@ export default function MilanClock({ className = "" }: { className?: string }) {
   return (
     <span className={`flex items-center gap-1.5 ${className}`}>
       <GlobeIcon size={14} className="inline-flex shrink-0" />
-      Milan, Italy
+      San Francisco, CA
       <ClockIcon size={14} className="inline-flex shrink-0" />
       <time dateTime={t?.iso ?? ""}>{t?.fmt ?? "–:–:–"}</time>
     </span>
