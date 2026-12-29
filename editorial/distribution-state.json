@@ -1,0 +1,211 @@
+{
+  "telegram": {
+    "notified": {
+      "why-human-knowledge-deserves-economic-value": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-case-for-universal-access-to-intelligence": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-connection-is-not-the-same-as-understanding": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-infrastructure-humanity-is-missing": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-limits-of-search-as-a-knowledge-interface": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "a-network-without-a-conventional-feed": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-human-intelligence-economy": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "after-the-age-of-artificial-intelligence": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-comes-next-for-the-internet": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-an-intelligence-network-actually-means": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "beyond-the-attention-economy": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "building-intelligence-staying-human": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "conviction-vs-certainty": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-to-measure-before-product-launch": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "when-ai-should-admit-it-does-not-know": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "how-verified-outcomes-could-shape-pricing": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-comes-after-the-creator-economy": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-human-work-remains-valuable-with-ai": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-mandate-has-to-be-written-before-the-agent-runs": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "only-23-percent-of-merchants-can-tell-an-agent-from-a-human": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-happens-when-software-can-act-for-you": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-autonomous-purchasing-needs-a-control-layer": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-agentic-economy-will-start-with-small-decisions": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "revocation-how-to-stop-an-agent-mid-flight": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "ai-agents-need-more-authority-not-more-intelligence": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-moment-ai-agents-stop-being-assistants": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "designing-an-agent-policy-engine": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-difference-between-an-ai-assistant-and-an-autonomous-agent": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-agent-payments-need-an-append-only-audit-trail": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "least-privilege-for-ai-agents": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-an-agent-authorization-record-should-contain": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-credit-card-is-the-wrong-interface-for-ai-agents": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "deterministic-authorization-for-ai-agents": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-it-means-to-give-an-ai-agent-a-budget": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "an-ai-agent-should-never-have-your-credit-card": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "what-should-an-ai-agent-be-allowed-to-do": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "the-authorization-layer-for-autonomous-agents": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "no-llm-in-the-authorization-path": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "who-is-responsible-when-an-ai-agent-buys-the-wrong-thing": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-im-building-knowcomputer": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-ai-agents-need-permission-systems": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "why-ai-agents-keep-stopping-at-checkout": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "welcoming-raj-koli-founding-engineer-agent-experience": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "welcoming-alex-mwaniki-founding-engineer-core": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "finding-ghassen-the-co-founder-question-answered-in-three-weeks": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "money-layer-for-ai-agents": {
+        "message_id": null,
+        "sent_at": "baseline"
+      },
+      "artifact-based-hiring": {
+        "message_id": null,
+        "sent_at": "baseline"
+      }
+    },
+    "offset": 0,
+    "last_poll": null,
+    "paused": false
+  },
+  "linkedin": {
+    "posted": {
+      "why-human-knowledge-deserves-economic-value": {
+        "id": null,
+        "mode": "draft",
+        "posted_at": "2026-12-29T17:59:29.685Z"
+      },
+      "the-case-for-universal-access-to-intelligence": {
+        "id": null,
+        "mode": "draft",
+        "posted_at": "2026-12-29T17:59:29.688Z"
+      }
+    }
+  }
+}

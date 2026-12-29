@@ -1,0 +1,68 @@
+# Distribution: private Telegram publication notifications, Telegram command
+# polling and LinkedIn drafts/posts (max 2 per day, Europe/Rome).
+#
+# The website itself is still built and deployed by Cloudflare Pages from main.
+# This workflow never touches the site. Without the optional secrets the
+# scripts run in dry-run and report that instead of pretending to send.
+name: Distribute publications
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run without sending anything"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: distribute-publications
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Telegram notifications and command polling
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ALLOWED_CHAT_IDS: ${{ secrets.TELEGRAM_ALLOWED_CHAT_IDS }}
+        run: npx tsx scripts/notify-publications.mts --poll ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: LinkedIn distribution (max two per day)
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+        run: npx tsx scripts/distribute-linkedin.mts ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Persist idempotency state and drafts
+        run: |
+          if [ -n "$(git status --porcelain editorial/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add editorial/
+            git commit -m "Update distribution state"
+            git push
+          else
+            echo "No distribution state changes."
+          fi
