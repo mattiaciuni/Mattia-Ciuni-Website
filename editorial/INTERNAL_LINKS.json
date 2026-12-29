@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-29",
+  "wave": "001",
+  "verified_internal_links": {
+    "TM-017": [
+      "/thoughts/why-human-knowledge-deserves-economic-value/",
+      "/thoughts/the-case-for-universal-access-to-intelligence/",
+      "/thoughts/the-limits-of-search-as-a-knowledge-interface/#the-interface-should-keep-answers-and-evidence-separate",
+      "/notes/the-agentic-economy-is-a-trust-problem/"
+    ],
+    "TM-102": [
+      "/thoughts/the-right-to-stop-monetizing-your-identity/#withdrawal-and-erasure-are-not-interchangeable",
+      "/notes/the-agentic-economy-is-a-trust-problem/",
+      "/work/anyone/"
+    ],
+    "TM-126": [
+      "/thoughts/beyond-the-attention-economy/#design-choices-depend-on-who-pays-for-an-interaction",
+      "/notes/the-agentic-economy-is-a-trust-problem/"
+    ],
+    "TM-301": [
+      "/thoughts/expert-discovery-without-knowing-a-name/#availability-and-consent-are-independent-dimensions",
+      "/notes/what-interviews-teach-me-about-people-and-my-own-company/",
+      "/work/anyone/"
+    ],
+    "TM-406": [
+      "/thoughts/how-to-compare-conflicting-sources/",
+      "/thoughts/what-makes-an-answer-useful/#evidence-has-to-support-the-actual-claim",
+      "/notes/on-boring-systems/",
+      "/work/anyone/"
+    ]
+  },
+  "pending_edges_from_supplied_graph": "kept private; activate only when target routes are live"
+}

@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-29",
+  "wave": "001",
+  "articles": [
+    {
+      "id": "TM-017",
+      "slug": "the-problem-with-treating-knowledge-as-content",
+      "scheduled_date": "2027-01-10",
+      "scheduled_time": "15:00",
+      "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    },
+    {
+      "id": "TM-102",
+      "slug": "who-owns-a-digital-intelligence",
+      "scheduled_date": "2027-01-10",
+      "scheduled_time": "18:00",
+      "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    },
+    {
+      "id": "TM-126",
+      "slug": "why-sponsored-intelligence-must-be-visible",
+      "scheduled_date": "2027-01-11",
+      "scheduled_time": "09:00",
+      "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    },
+    {
+      "id": "TM-301",
+      "slug": "the-hidden-cost-of-finding-an-internal-expert",
+      "scheduled_date": "2027-01-11",
+      "scheduled_time": "12:00",
+      "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    },
+    {
+      "id": "TM-406",
+      "slug": "how-to-define-a-grounded-retrieval-test-fixture",
+      "scheduled_date": "2027-01-11",
+      "scheduled_time": "15:00",
+      "review": "editorial/reviews/wave-001.md",
+      "score": 90
+    }
+  ]
+}

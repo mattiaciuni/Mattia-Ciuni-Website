@@ -1,15 +1,15 @@
 {
-  "state_version": 9,
+  "state_version": 10,
   "candidate_count": 600,
   "editorial_inventory_count": 750,
   "cornerstone_candidates": 12,
-  "status": "editorial_infrastructure_recovered",
+  "status": "anyone_rebrand_verified_wave_001_complete",
   "current_phase": "P3_editorial_execution",
   "confirmed_target_repo": "mattiaciuni/Mattia-Ciuni-Website",
   "branch": "anyone/editorial-excellence",
   "full_drafts_in_kit": 1,
   "founder_approved": 12,
-  "scheduled": 46,
+  "scheduled": 51,
   "published": 47,
   "social_published": 0,
   "editorial_execution": {
@@ -23,7 +23,7 @@
     "timezone": "Europe/Rome",
     "approved_articles": 0,
     "new_full_drafts_published": 0,
-    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-anyone. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all.",
+    "notes": "Anyone rebrand verified. Wave 001 (5 backlog articles) written, reviewed and imported into the scheduled queue: 47 published, 51 scheduled. Backlog: 5 of 636 written, 631 remaining. Next candidates start at TM-263 (production order 3).",
     "schedule_policy": {
       "timezone": "Europe/Rome",
       "max_per_day": 4,
@@ -51,7 +51,7 @@
       ],
       "paused": false,
       "future_start": "2026-12-30",
-      "future_end": "2027-01-10",
+      "future_end": "2027-01-11",
       "note": "4 articles per day at 09:00, 12:00, 15:00 and 18:00 Europe/Rome; 46 scheduled pieces; published pieces preserved. Phase 0 Anyone rebrand completed and verified; scheduled publishing resumed."
     },
     "calendar": [
@@ -422,9 +422,64 @@
         "id": "TM-041",
         "slug": "problem-first-discovery",
         "intent_family": "understand and design a discovery interface that begins with the user's problem"
+      },
+      {
+        "date": "2027-01-10",
+        "time": "15:00",
+        "format": "strategic",
+        "id": "TM-017",
+        "slug": "the-problem-with-treating-knowledge-as-content",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-10",
+        "time": "18:00",
+        "format": "founding",
+        "id": "TM-102",
+        "slug": "who-owns-a-digital-intelligence",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "09:00",
+        "format": "strategic",
+        "id": "TM-126",
+        "slug": "why-sponsored-intelligence-must-be-visible",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "12:00",
+        "format": "technical",
+        "id": "TM-301",
+        "slug": "the-hidden-cost-of-finding-an-internal-expert",
+        "status": "scheduled"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "15:00",
+        "format": "strategic",
+        "id": "TM-406",
+        "slug": "how-to-define-a-grounded-retrieval-test-fixture",
+        "status": "scheduled"
       }
-    ]
+    ],
+    "backlog": {
+      "target_articles": 700,
+      "inherited_written": 64,
+      "backlog_to_write": 636,
+      "backlog_written": 5,
+      "backlog_remaining": 631,
+      "written_batch_wave_001": [
+        "TM-017",
+        "TM-102",
+        "TM-126",
+        "TM-301",
+        "TM-406"
+      ],
+      "review_record": "editorial/reviews/wave-001.md"
+    }
   },
-  "next_action": "Phase 0 Anyone rebrand completed and verified. Scheduled publishing resumed via workflow cron: 4/day at 09:00/12:00/15:00/18:00 Europe/Rome for 46 scheduled pieces (2026-12-30 to 2027-01-10).",
-  "resume_command": "cd zero-ai-slop-worktree && npx tsc --noEmit && npm run build && node scripts/verify.js"
+  "next_action": "Wave 001 imported and verified (tsc, next build, 171 verify checks pass). Continue backlog from production_order 3 (TM-263). Draft in .tmp-buff/anyone_wave_002, run node scripts/editorial-queue.mjs, generate visuals with --scheduled --only, then build and verify.",
+  "resume_command": "node scripts/editorial-queue.mjs <next-wave-dir> && npx tsx scripts/generate-visuals.mts --scheduled --only <slug> && npm run build && node scripts/verify.js"
 }
