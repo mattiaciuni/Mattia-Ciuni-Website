@@ -1,5 +1,5 @@
 /*
- * ToMinds Living Mind — offline shell service worker.
+ * Anyone Living Mind — offline shell service worker.
  *
  * Scope: same-origin pages and static assets only.
  *
@@ -86,7 +86,7 @@ async function cachedPage(pathname) {
   const cache = await caches.open(PAGES);
   const direct = await cache.match(pathname);
   if (direct) return direct;
-  // Trailing-slash normalisation: /work/tominds and /work/tominds/ are one page.
+  // Trailing-slash normalisation: /work/anyone/ and /work/anyone/ are one page.
   const variant = await cache.match(pathname.endsWith("/") ? pathname.slice(0, -1) : `${pathname}/`);
   if (variant) return variant;
   // No root fallback: showing the home page under another URL would lie about

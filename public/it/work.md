@@ -1,6 +1,6 @@
 # Lavoro | Mattia Ciuni
 
-> Mattia Ciuni è il Founder e CEO di ToMinds. I lavori precedenti sono nell'archivio pubblico.
+> Mattia Ciuni è il Founder e CEO di Anyone. I lavori precedenti sono nell'archivio pubblico.
 
 - URL: https://mattiaciuni.com/it/work
 - Type: Page

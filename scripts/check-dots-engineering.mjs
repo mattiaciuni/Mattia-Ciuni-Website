@@ -138,7 +138,7 @@ async function canvasHash(page) {
   const content = await page.evaluate(() => ({
     h1: document.querySelector("h1")?.textContent?.trim(),
     links: document.querySelectorAll("a").length,
-    text: document.body.innerText.includes("Founder & CEO of ToMinds"),
+    text: document.body.innerText.includes("Founder & CEO of Anyone"),
     canvas: !!document.querySelector("[data-generative-dots] canvas"),
   }));
   report.noJs = content;

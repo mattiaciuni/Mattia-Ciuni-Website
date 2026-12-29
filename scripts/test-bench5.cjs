@@ -10,8 +10,8 @@ const { chromium } = require("playwright");
     await acceptBtn.click();
     await page.waitForTimeout(1000);
   }
-  // Click ToMinds to expand widget
-  await page.locator("text=ToMinds").last().click({ force: true });
+  // Click Anyone to expand widget
+  await page.locator("text=Anyone").last().click({ force: true });
   await page.waitForTimeout(2000);
   const input = page.locator("input[placeholder*='Ask Mattia']").first();
   await input.fill("Who is Mattia Ciuni?");

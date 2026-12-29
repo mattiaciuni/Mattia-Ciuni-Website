@@ -48,7 +48,7 @@ export function buildPodcastFeed(locale = "en"): string {
     ? "Mattia Ciuni — Thoughts (Audio Edition)"
     : `Mattia Ciuni — Thoughts (Audio Edition, ${LOCALE_LABEL[language]})`;
   const channelDescription =
-    "Full-length spoken editions of Mattia Ciuni's published articles on ToMinds, AI agents, authorization and building in public. " +
+    "Full-length spoken editions of Mattia Ciuni's published articles on Anyone, AI agents, authorization and building in public. " +
     "AI-generated narration of the author's complete text, read by a local neural voice. Written articles remain the primary edition.";
   const feedHref = `${base}${podcastFeedPath(language)}`;
 
@@ -59,7 +59,7 @@ export function buildPodcastFeed(locale = "en"): string {
     return `    <item>
       <title>${escapeXml(episode.title)}</title>
       <link>${escapeXml(articleUrl)}</link>
-      <guid isPermaLink="false">urn:tominds:editorial-audio:${escapeXml(episode.slug)}</guid>
+      <guid isPermaLink="false">urn:anyone:editorial-audio:${escapeXml(episode.slug)}</guid>
       <pubDate>${rfc2822(episode.date)}</pubDate>
       <description>${escapeXml(`${episode.description} ${episode.disclosure}`)}</description>
       <enclosure url="${escapeXml(enclosure)}" length="${episode.bytes}" type="audio/mpeg"/>
@@ -86,7 +86,7 @@ export function buildPodcastFeed(locale = "en"): string {
     <description>${escapeXml(channelDescription)}</description>
     <language>${language}</language>
     <copyright>Mattia Ciuni</copyright>
-    <generator>ToMinds Editorial Audio</generator>
+    <generator>Anyone Editorial Audio</generator>
     <lastBuildDate>${rfc2822(audioEpisodes[0]?.updated ?? audioEpisodes[0]?.date ?? "2026-01-01")}</lastBuildDate>
     <itunes:author>Mattia Ciuni</itunes:author>
     <itunes:summary>${escapeXml(channelDescription)}</itunes:summary>

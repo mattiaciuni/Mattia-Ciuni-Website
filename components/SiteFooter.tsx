@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ForAICard } from "@/components/ForAICard";
 import ViewSwitch from "@/components/ViewSwitch";
+import { BRAND } from "@/lib/brand";
 import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon } from "@/components/ui/static-icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -45,7 +46,7 @@ export function SiteFooter() {
         <a href="/feed.xml" className="flex items-center gap-1.5">
           {text.feed} <ArrowUpRightIcon size={15} className="inline-flex shrink-0" />
         </a>
-        <span>© 2026 Mattia Ciuni, Founder &amp; CEO of ToMinds. Building intelligence. Staying human.</span>
+        <span>© 2026 Mattia Ciuni, Founder &amp; CEO of <a href={BRAND.website} className="article-underline">Anyone</a>. Building intelligence. Staying human.</span>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <ViewSwitch />
           <ForAICard />

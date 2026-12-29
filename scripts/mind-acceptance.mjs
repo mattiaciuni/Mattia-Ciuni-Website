@@ -176,7 +176,7 @@ const browser = await chromium.launch({
   record("chat · identity answer is grounded", /Mattia|Ciuni/i.test(identity) && identity.length > 40 && identity.length < 800, identity.slice(0, 80));
 
   const followUp = await ask(page, "E di cosa si occupa?");
-  record("chat · follow-up keeps context", /ToMinds|intelligence|econom/i.test(followUp) && !/non ho trovato|couldn't find/i.test(followUp), followUp.slice(0, 80));
+  record("chat · follow-up keeps context", /Anyone|intelligence|econom/i.test(followUp) && !/non ho trovato|couldn't find/i.test(followUp), followUp.slice(0, 80));
 
   const abstain = await ask(page, "What is the capital of Mongolia?");
   record("chat · abstains when the site cannot answer", !/Ulaanbaatar/i.test(abstain), abstain.slice(0, 80));

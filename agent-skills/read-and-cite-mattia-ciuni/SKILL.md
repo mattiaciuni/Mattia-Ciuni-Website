@@ -6,7 +6,7 @@ answers `200`: nothing here points at an endpoint the site does not have.
 
 ## What the site is
 
-A personal site by Mattia Ciuni, who is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. ToMinds is in development: the site describes the direction and does not claim launched features, pricing or a legal entity. Earlier work includes Celeste Browser, Know Computer and Payle, preserved in the public archive at `{{SITE}}/work/archive/`. The current project is described at `{{SITE}}/work/tominds/`.
+A personal site by Mattia Ciuni, who is the Founder & CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Anyone is in development: the site describes the direction and does not claim launched features, pricing or a legal entity. Earlier work includes Celeste Browser, Know Computer and Payle, preserved in the public archive at `{{SITE}}/work/archive/`. The current project is described at `{{SITE}}/work/anyone/`.
 Four collections:
 
 - **Thoughts** — long essays: `{{SITE}}/thoughts/`

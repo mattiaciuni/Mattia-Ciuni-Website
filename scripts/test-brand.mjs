@@ -31,7 +31,10 @@ const PASS = (name) => console.log(`PASS ${name}`);
  * Costruisce un repository git temporaneo con i file dati e ci gira dentro il
  * guard vero. `git add` basta: `git ls-files` legge l'indice, non serve un commit.
  */
-function run(files, { track = true } = {}) {
+function run(inputFiles, { track = true } = {}) {
+  const files = inputFiles["lib/site.ts"] !== undefined && inputFiles["lib/brand.ts"] === undefined
+    ? { "lib/brand.ts": BRAND_OK, ...inputFiles }
+    : inputFiles;
   const dir = mkdtempSync(join(tmpdir(), "brand-guard-"));
   try {
     // core.autocrlf=false tiene muto il warning di fine riga che altrimenti
@@ -56,11 +59,22 @@ function run(files, { track = true } = {}) {
   }
 }
 
-const SITE_OK =
-  'export const site = {\n' +
-  '  role: "Founder & CEO of ToMinds",\n' +
-  '  currentProjectPath: "/work/tominds/",\n' +
+const BRAND_OK =
+  'export const BRAND = {\n' +
+  '  name: "Anyone",\n' +
+  '  domain: "anyoneis.com",\n' +
+  '  website: "https://anyoneis.com",\n' +
+  '  workPath: "/work/anyone/",\n' +
   '  archivePath: "/work/archive/",\n' +
+  '} as const;\n';
+
+const SITE_OK =
+  'import { BRAND } from "./brand";\n' +
+  'export const site = {\n' +
+  '  role: "Founder & CEO of Anyone",\n' +
+  '  currentProject: BRAND.name,\n' +
+  '  currentProjectPath: BRAND.workPath,\n' +
+  '  archivePath: BRAND.archivePath,\n' +
   '  historicalCompany: { name: "Know Computer", url: "https://knowcomputer.com" },\n' +
   '  url: "https://mattiaciuni.com",\n' +
   '};\n';
@@ -69,11 +83,11 @@ const SITE_OK =
 {
   const { code, stdout, stderr } = run({
     "lib/site.ts": SITE_OK,
-    "app/page.tsx": "const x = <p>Founder &amp; CEO of <a href=\"/work/tominds/\">ToMinds</a></p>;\n",
+    "app/page.tsx": "const x = <p>Founder &amp; CEO of <a href=\"/work/anyone/\">Anyone</a></p>;\n",
   });
   assert.equal(code, 0, `un repository pulito deve passare\n${stderr}${stdout}`);
-  assert.match(stdout, /PASS brand: no stale identity claim or wrong brand host in 2 tracked text files/);
-  assert.match(stdout, /every brand host is mattiaciuni\.com, declared in lib\/site\.ts/);
+  assert.match(stdout, /PASS brand: no stale identity claim or wrong brand host in 3 tracked text files/);
+  assert.match(stdout, /every brand host is anyoneis\.com, declared in lib\/brand\.ts/);
   PASS("a clean repo passes and reports what it scanned");
 }
 
@@ -99,6 +113,8 @@ for (const [label, needle] of [
   ["older stale keyword", "Mattia Ciuni Noesia"],
   ["older contact address", "m@withnoesia.com"],
   ["older brand role claim", "CEO of Payle"],
+  ["old ToMinds role claim", "Founder & CEO of ToMinds"],
+  ["old ToMinds brand mention", "ToMinds is an Intelligence Network"],
   ["retired To Minds spacing", "Building To Minds"],
   ["retired ToMinds building", "Building ToMinds"],
   ["retired founder building role", "Founder building ToMinds"],
@@ -131,6 +147,11 @@ for (const [label, needle] of [
     assert.equal(code, 0, `${label}: la storia deve passare\n${stderr}`);
   }
   PASS("historical mentions of Know Computer, Payle, Ceilya and Noesia (prose, links, addresses, titles) pass");
+
+  const oldBrandInArticle = run({ "lib/site.ts": SITE_OK, "lib/posts.ts": 'const body = "Anyone was formerly called ToMinds";\n' });
+  assert.equal(oldBrandInArticle.code, 1, "un articolo non puo' restare sul vecchio brand");
+  assert.match(oldBrandInArticle.stderr, /lib\/posts\.ts:1 still mentions the retired brand/);
+  PASS("the retired ToMinds name fails even inside preserved article content");
 }
 
 // 4. La riga riportata e' quella giusta, non solo "un file".
@@ -213,7 +234,7 @@ for (const [label, needle] of [
 //    nominarlo, il check e' semplicemente sbagliato: fallisce invece di passare
 //    in silenzio controllando la stringa sbagliata.
 {
-  const { code, stderr } = run({ "lib/site.ts": 'export const role = "Something else";\n' });
+  const { code, stderr } = run({ "lib/brand.ts": BRAND_OK.replace('name: "Anyone"', 'name: "Other"') });
   assert.equal(code, 1, "una configurazione di brand non allineata deve fallire");
   assert.match(stderr, /the brand guard is stale/);
   PASS("a stale current-brand declaration fails instead of passing quietly");
@@ -243,12 +264,12 @@ for (const [label, needle] of [
 //     formati che non portano da nessuna parte e che nessun altro check nota.
 {
   const bad = [
-    ["unverified ToMinds domain", "https://tominds.co", /names the host "tominds\.co" but the current brand host is "mattiaciuni\.com"/],
-    ["ToMinds domain with www", "https://www.tominds.co", /names the host "www\.tominds\.co"/],
-    ["ToMinds wrong tld", "https://tominds.com", /names the host "tominds\.com"/],
-    ["ToMinds suffix trap", "https://tominds.co.evil.com", /names the host "tominds\.co\.evil\.com"/],
-    ["ToMinds plain http", "http://tominds.co", /instead of https/],
-    ["ToMinds credentials", "https://user:pw@tominds.co", /credentials/],
+    ["Anyone domain with www", "https://www.anyoneis.com", /names the host "www\.anyoneis\.com" but the current brand host is "anyoneis\.com"/],
+    ["Anyone wrong tld", "https://anyoneis.io", /names the host "anyoneis\.io"/],
+    ["Anyone suffix trap", "https://anyoneis.com.evil.com", /names the host "anyoneis\.com\.evil\.com"/],
+    ["Anyone plain http", "http://anyoneis.com", /instead of https/],
+    ["Anyone credentials", "https://user:pw@anyoneis.com", /credentials/],
+    ["retired ToMinds host", "https://tominds.co", /retired brand "tominds"/i],
     ["historical host with www", "https://www.knowcomputer.com", /names the host "www\.knowcomputer\.com"/],
     ["historical host wrong tld", "https://knowcomputer.io", /names the host "knowcomputer\.io"/],
     ["historical host suffix trap", "https://knowcomputer.com.evil.com", /names the host "knowcomputer\.com\.evil\.com"/],
@@ -277,9 +298,10 @@ for (const [label, needle] of [
     ["bare historical host in a caption", 'const caption = "knowcomputer.com";'],
     ["bare older historical host in a caption", 'const caption = "withnoesia.com";'],
     ["current site host", 'const u = "https://mattiaciuni.com/agent";'],
-    ["ToMinds in prose without a host", 'const role = "Founder & CEO of ToMinds";'],
+    ["Anyone in prose without a host", 'const role = "Founder & CEO of Anyone";'],
+    ["canonical brand website", 'const u = "https://anyoneis.com";'],
     ["a file name", 'const s = "gen-cards.mjs";'],
-    ["ToMinds route path", 'const p = "/work/tominds/";'],
+    ["Anyone route path", 'const p = "/work/anyone/";'],
   ];
   for (const [label, line] of good) {
     const { code, stderr } = run({ "lib/site.ts": SITE_OK, "app/page.tsx": `${line}\n` });
@@ -301,20 +323,20 @@ for (const [label, needle] of [
   PASS("an insecure historicalCompany url fails");
 
   const missing = run({
-    "lib/site.ts": 'export const role = "Founder & CEO of ToMinds";\nexport const currentProjectPath = "/work/tominds/";\nexport const archivePath = "/work/archive/";\n',
+    "lib/site.ts": SITE_OK.replace(/  historicalCompany:.*\n/, ""),
   });
   assert.equal(missing.code, 1, "l'assenza di historicalCompany.url deve fallire, non passare in silenzio");
   assert.match(missing.stderr, /declares no historicalCompany\.url/);
   PASS("a missing historicalCompany url fails instead of passing quietly");
 
-  const missingPath = run({ "lib/site.ts": SITE_OK.replace('  archivePath: "/work/archive/",\n', "") });
+  const missingPath = run({ "lib/brand.ts": BRAND_OK.replace('  archivePath: "/work/archive/",\n', "") });
   assert.equal(missingPath.code, 1, "l'assenza di archivePath deve fallire");
-  assert.match(missingPath.stderr, /declares no archivePath/);
+  assert.match(missingPath.stderr, /no longer declares archivePath/);
   PASS("a missing project path fails instead of passing quietly");
 
-  const externalPath = run({ "lib/site.ts": SITE_OK.replace("/work/tominds/", "https://tominds.co/") });
-  assert.equal(externalPath.code, 1, "un currentProjectPath esterno deve fallire");
-  assert.match(externalPath.stderr, /currentProjectPath: .* is not an internal path/);
+  const externalPath = run({ "lib/brand.ts": BRAND_OK.replace("/work/anyone/", "https://anyoneis.com/work/") });
+  assert.equal(externalPath.code, 1, "un workPath esterno deve fallire");
+  assert.match(externalPath.stderr, /workPath: .* is not an internal path/);
   PASS("an external currentProjectPath fails");
 }
 
@@ -331,7 +353,7 @@ for (const [label, needle] of [
   assert.match(legacyUrl.stderr, /site\.json companyUrl: no longer used/);
   PASS("a legacy companyUrl override fails the build");
 
-  const right = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ role: "Founder & CEO of ToMinds", currentProjectPath: "/work/tominds/" }) });
+  const right = run({ "lib/site.ts": SITE_OK, "content/cms/settings/site.json": JSON.stringify({ role: "Founder & CEO of Anyone", currentProjectPath: "/work/anyone/" }) });
   assert.equal(right.code, 0, "un override allineato al default deve passare\n" + right.stderr);
   PASS("a panel override that agrees with the default passes");
 

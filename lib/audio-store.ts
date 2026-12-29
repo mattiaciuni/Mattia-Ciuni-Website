@@ -3,11 +3,11 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { audioEpisodes, getAudioEpisode, type AudioEpisode } from "./audio";
 
-const PREFS_KEY = "tominds-audio-prefs-v1";
-const HISTORY_KEY = "tominds-audio-history-v1";
-const SAVED_KEY = "tominds-audio-saved-v1";
-const QUEUE_KEY = "tominds-audio-queue-v1";
-const OFFLINE_CACHE = "tominds-editorial-audio-v1";
+const PREFS_KEY = "anyone-audio-prefs-v1";
+const HISTORY_KEY = "anyone-audio-history-v1";
+const SAVED_KEY = "anyone-audio-saved-v1";
+const QUEUE_KEY = "anyone-audio-queue-v1";
+const OFFLINE_CACHE = "anyone-editorial-audio-v1";
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 export type AudioHistoryEntry = {
@@ -228,7 +228,7 @@ function pauseOtherMedia() {
 
 function announceFocus(playing: boolean) {
   try {
-    window.dispatchEvent(new CustomEvent("tominds:audio-focus", { detail: { owner: "editorial-audio", playing } }));
+    window.dispatchEvent(new CustomEvent("anyone:audio-focus", { detail: { owner: "editorial-audio", playing } }));
   } catch {
     /* no-op */
   }
@@ -827,7 +827,7 @@ function ensureClient() {
   if (watchdog === null) {
     watchdog = window.setInterval(() => {
       if (!state.playing) return;
-      // Audio focus with ToMinds Personal Mind: if the browser starts speaking
+      // Audio focus with Anyone Personal Mind: if the browser starts speaking
       // (Mind's SpeechSynthesis), hold the article narration until it finishes.
       if (!usingFallback) {
         try {

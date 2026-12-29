@@ -4,8 +4,8 @@ const { chromium } = require("playwright");
   const page = await browser.newPage();
   await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForTimeout(5000);
-  // Click ToMinds text to expand
-  await page.locator("text=ToMinds").last().click();
+  // Click Anyone text to expand
+  await page.locator("text=Anyone").last().click();
   await page.waitForTimeout(2000);
   const input = page.locator("input[placeholder*='Ask Mattia']").first();
   await input.fill("Who is Mattia Ciuni?");

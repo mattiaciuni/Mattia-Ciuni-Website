@@ -9,6 +9,7 @@ import { ChevronRight } from "@/components/icons";
 import { SpotifyIcon, YoutubeIcon, CrunchbaseIcon, GithubIcon, InstagramIcon, LinkedinIcon, TwitterIcon } from "@/components/ui/static-icons";
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
+import { BRAND } from "@/lib/brand";
 import { languageAlternates } from "@/lib/seo";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
@@ -23,14 +24,14 @@ export const metadata: Metadata = {
 const base = site.url.replace(/\/$/, "");
 
 // The home page describes one person. No Organization node is emitted for
-// Know Computer (it is earlier work, not a current affiliation) and none for
-// ToMinds (its legal entity and public domain are unverified).
+// Know Computer (it is earlier work, not a current affiliation). Anyone is
+// the current company and its official website is declared in lib/brand.ts.
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": `${base}/#mattia-ciuni`,
   name: identity.person,
-  alternateName: ["Mattia Ciuni, founder of ToMinds"],
+  alternateName: ["Mattia Ciuni, founder of Anyone"],
   jobTitle: identity.role,
   worksFor: { "@id": `${base}/#organization` },
   url: site.url,
@@ -60,10 +61,10 @@ const organizationJsonLd = {
   "@type": "Organization",
   "@id": `${base}/#organization`,
   name: identity.currentProject,
-  alternateName: "ToMinds — Intelligence Network",
+  alternateName: `${BRAND.name} — Intelligence Network`,
   description: identity.descriptor,
   slogan: identity.tagline,
-  url: `${base}${identity.currentProjectPath}`,
+  url: BRAND.website,
   founder: { "@id": `${base}/#mattia-ciuni` },
   knowsAbout: [
     "Intelligence Networks",
@@ -127,7 +128,7 @@ export default function Home() {
       </header>
 
       <div className="mb-16 space-y-6 text-text-paragraph sm:mb-24">
-        <tominds-clock className="text-gray-1000" />
+        <anyone-clock className="text-gray-1000" />
 
         <p className="m-0">
           {identity.intro}
@@ -213,10 +214,10 @@ export default function Home() {
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
         <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-medium">Who is Mattia Ciuni?</h2>
         <p className="m-0 text-text-paragraph">
-          Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. Building intelligence. Staying human.
+          Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. Building intelligence. Staying human.
         </p>
         <p className="mt-4 m-0 text-text-paragraph">
-          He leads ToMinds on the thesis that the next economic revolution should make human intelligence more valuable. ToMinds is in development: this site describes its vision and does not present it as product evidence.
+          He leads Anyone on the thesis that the next economic revolution should make human intelligence more valuable. Anyone is in development: this site describes its vision and does not present it as product evidence.
         </p>
       </section>
 
@@ -264,7 +265,7 @@ export default function Home() {
               href={site.currentProjectPath}
               className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
             >
-              <span className="font-medium">ToMinds</span>
+              <span className="font-medium">Anyone</span>
               <span className="text-gray-1000">Current work: an Intelligence Network in development.</span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
             </Link>

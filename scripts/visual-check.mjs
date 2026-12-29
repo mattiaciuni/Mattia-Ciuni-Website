@@ -1,4 +1,4 @@
-// Local browser visual check: desktop/mobile, light/dark, article, ToMinds, archive.
+// Local browser visual check: desktop/mobile, light/dark, article, Anyone, archive.
 // Usage: node scripts/visual-check.mjs [baseUrl]
 import { chromium } from "playwright";
 import { mkdirSync, existsSync } from "node:fs";
@@ -71,7 +71,7 @@ await shot("home-mobile-light", "/", { width: 390, height: 844 });
 await shot("article-desktop-light", "/thoughts/why-im-building-knowcomputer/", { fullPage: false });
 await shot("article-mobile-light", "/thoughts/why-im-building-knowcomputer/", { width: 390, height: 844 });
 await shot("article-reduced", "/thoughts/why-im-building-knowcomputer/", { reducedMotion: true });
-await shot("tominds-desktop-light", "/work/tominds/");
+await shot("anyone-desktop-light", "/work/anyone/");
 await shot("archive-desktop-light", "/work/archive/");
 await shot("thoughts-index-light", "/thoughts/");
 await shot("about-desktop-dark", "/about/", { dark: true });

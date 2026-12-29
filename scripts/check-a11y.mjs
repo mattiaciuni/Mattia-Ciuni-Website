@@ -9,7 +9,7 @@ const pages = [
   "/",
   "/about/",
   "/work/",
-  "/work/tominds/",
+  "/work/anyone/",
   "/work/archive/",
   "/thoughts/",
   "/thoughts/why-im-building-knowcomputer/",

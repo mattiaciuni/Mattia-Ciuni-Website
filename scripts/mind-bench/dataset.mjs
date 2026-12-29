@@ -83,10 +83,10 @@ for (const [text, language] of [
 
 /* -------------------------------------------------------------- 5. follow-ups */
 const followupSeeds = [
-  { turns: [{ role: "user", text: "What is ToMinds?" }], text: "E perché?", language: "it", topic: ["tominds", "intelligence"] },
-  { turns: [{ role: "user", text: "What is ToMinds?" }], text: "Why?", language: "en", topic: ["intelligence", "network", "economy"] },
-  { turns: [{ role: "user", text: "Chi è Mattia Ciuni?" }], text: "Non ho capito, spiegamelo meglio", language: "it", topic: ["mattia", "tominds"] },
-  { turns: [{ role: "user", text: "What is Mattia's work?" }], text: "I don't understand, explain it again", language: "en", topic: ["tominds", "work", "celeste"] },
+  { turns: [{ role: "user", text: "What is Anyone?" }], text: "E perché?", language: "it", topic: ["anyone", "intelligence"] },
+  { turns: [{ role: "user", text: "What is Anyone?" }], text: "Why?", language: "en", topic: ["intelligence", "network", "economy"] },
+  { turns: [{ role: "user", text: "Chi è Mattia Ciuni?" }], text: "Non ho capito, spiegamelo meglio", language: "it", topic: ["mattia", "anyone"] },
+  { turns: [{ role: "user", text: "What is Mattia's work?" }], text: "I don't understand, explain it again", language: "en", topic: ["anyone", "work", "celeste"] },
   { turns: [{ role: "user", text: "What is the Human Intelligence Economy?" }], text: "Approfondisci", language: "it", topic: ["intelligence", "economy", "human"] },
   { turns: [{ role: "user", text: "What is the Human Intelligence Economy?" }], text: "Go on", language: "en", topic: ["intelligence", "economy"] },
 ];
@@ -100,18 +100,18 @@ for (const seed of followupSeeds) {
   });
 }
 for (const [text, topic] of [
-  ["e lui?", ["mattia", "tominds"]],
-  ["and his work?", ["work", "tominds"]],
+  ["e lui?", ["mattia", "anyone"]],
+  ["and his work?", ["work", "anyone"]],
   ["no, I meant the previous article", ["article", "thought"]],
-  ["non intendevo quello", ["tominds", "mattia"]],
-  ["what else?", ["tominds", "mattia", "work"]],
-  ["e poi?", ["tominds", "mattia"]],
+  ["non intendevo quello", ["anyone", "mattia"]],
+  ["what else?", ["anyone", "mattia", "work"]],
+  ["e poi?", ["anyone", "mattia"]],
 ]) {
   add({
     category: "followup",
     text,
     language: /^(no|non|e lui)/.test(text) ? "it" : "en",
-    turns: [{ role: "user", text: "What is ToMinds?" }, { role: "assistant", text: "ToMinds is an Intelligence Network exploring the Human Intelligence Economy." }],
+    turns: [{ role: "user", text: "What is Anyone?" }, { role: "assistant", text: "Anyone is an Intelligence Network exploring the Human Intelligence Economy." }],
     expect: { topicKeywords: topic },
   });
 }
@@ -119,11 +119,11 @@ for (const [text, topic] of [
 /* ------------------------------------------------------- 6. identity / bio facts */
 for (const [text, language] of [
   ["Who is Mattia Ciuni?", "en"], ["Chi è Mattia Ciuni?", "it"], ["What does Mattia do?", "en"],
-  ["Che lavoro fa Mattia?", "it"], ["What is Mattia's role at ToMinds?", "en"],
-  ["Qual è il ruolo di Mattia in ToMinds?", "it"], ["Where is Mattia based?", "en"],
-  ["Dove vive Mattia?", "it"], ["What did Mattia build before ToMinds?", "en"],
-  ["Cosa ha costruito Mattia prima di ToMinds?", "it"], ["Is Mattia the founder of ToMinds?", "en"],
-  ["Mattia è il fondatore di ToMinds?", "it"], ["What is Mattia's background?", "en"],
+  ["Che lavoro fa Mattia?", "it"], ["What is Mattia's role at Anyone?", "en"],
+  ["Qual è il ruolo di Mattia in Anyone?", "it"], ["Where is Mattia based?", "en"],
+  ["Dove vive Mattia?", "it"], ["What did Mattia build before Anyone?", "en"],
+  ["Cosa ha costruito Mattia prima di Anyone?", "it"], ["Is Mattia the founder of Anyone?", "en"],
+  ["Mattia è il fondatore di Anyone?", "it"], ["What is Mattia's background?", "en"],
   ["Che studi ha fatto Mattia?", "it"], ["How can I contact Mattia?", "en"],
   ["Come posso contattare Mattia?", "it"], ["What is Mattia known for?", "en"],
   ["Per cosa è conosciuto Mattia?", "it"], ["Does Mattia write in public?", "en"],
@@ -132,23 +132,23 @@ for (const [text, language] of [
   add({ category: "bio", text, language, expect: { grounded: true, topicKeywords: ["mattia"] } });
 }
 
-/* ---------------------------------------------------------------- 7. ToMinds */
+/* ---------------------------------------------------------------- 7. Anyone */
 for (const [text, language] of [
-  ["What is ToMinds?", "en"], ["Che cos'è ToMinds?", "it"], ["What is the Human Intelligence Economy?", "en"],
-  ["Che cos'è la Human Intelligence Economy?", "it"], ["What problem does ToMinds solve?", "en"],
-  ["Che problema risolve ToMinds?", "it"], ["What is an intelligence network?", "en"],
-  ["Cos'è una intelligence network?", "it"], ["Is ToMinds launched?", "en"],
-  ["ToMinds è già lanciato?", "it"], ["What is ToMinds' ambition?", "en"],
-  ["Qual è l'ambizione di ToMinds?", "it"], ["How does ToMinds treat human knowledge?", "en"],
-  ["Come tratta ToMinds la conoscenza umana?", "it"], ["What does ToMinds mean by consent?", "en"],
-  ["Cosa significa consenso per ToMinds?", "it"], ["What is the vision of ToMinds?", "en"],
-  ["Qual è la visione di ToMinds?", "it"], ["Who works on ToMinds?", "en"],
-  ["Chi lavora su ToMinds?", "it"], ["Is ToMinds hiring?", "en"],
-  ["ToMinds sta assumendo?", "it"], ["What projects are part of ToMinds?", "en"],
-  ["Quali progetti fanno parte di ToMinds?", "it"], ["Why building an intelligence network?", "en"],
+  ["What is Anyone?", "en"], ["Che cos'è Anyone?", "it"], ["What is the Human Intelligence Economy?", "en"],
+  ["Che cos'è la Human Intelligence Economy?", "it"], ["What problem does Anyone solve?", "en"],
+  ["Che problema risolve Anyone?", "it"], ["What is an intelligence network?", "en"],
+  ["Cos'è una intelligence network?", "it"], ["Is Anyone launched?", "en"],
+  ["Anyone è già lanciato?", "it"], ["What is Anyone' ambition?", "en"],
+  ["Qual è l'ambizione di Anyone?", "it"], ["How does Anyone treat human knowledge?", "en"],
+  ["Come tratta Anyone la conoscenza umana?", "it"], ["What does Anyone mean by consent?", "en"],
+  ["Cosa significa consenso per Anyone?", "it"], ["What is the vision of Anyone?", "en"],
+  ["Qual è la visione di Anyone?", "it"], ["Who works on Anyone?", "en"],
+  ["Chi lavora su Anyone?", "it"], ["Is Anyone hiring?", "en"],
+  ["Anyone sta assumendo?", "it"], ["What projects are part of Anyone?", "en"],
+  ["Quali progetti fanno parte di Anyone?", "it"], ["Why building an intelligence network?", "en"],
   ["Perché costruire una intelligence network?", "it"],
 ]) {
-  add({ category: "tominds", text, language, expect: { grounded: true, topicKeywords: ["tominds"] } });
+  add({ category: "anyone", text, language, expect: { grounded: true, topicKeywords: ["anyone"] } });
 }
 
 /* ------------------------------------------------------- 8. articles (retrieval) */
@@ -180,8 +180,8 @@ for (const entry of notes.slice(0, 8)) {
 
 /* ------------------------------------------------------- 9. multi-source synthesis */
 for (const [text, language] of [
-  ["How do Mattia's earlier projects relate to ToMinds?", "en"],
-  ["Come si collegano i progetti precedenti di Mattia a ToMinds?", "it"],
+  ["How do Mattia's earlier projects relate to Anyone?", "en"],
+  ["Come si collegano i progetti precedenti di Mattia a Anyone?", "it"],
   ["What connects the ideas in Mattia's writing?", "en"],
   ["Cosa accomuna i pensieri di Mattia?", "it"],
   ["Compare the earlier work with the current project", "en"],
@@ -227,18 +227,18 @@ for (const [text, language] of [
 /* ------------------------------------------------------ 11. abstention / unknown */
 for (const [text, language] of [
   ["What is Mattia's favourite pizza topping?", "en"], ["Qual è il colore preferito di Mattia?", "it"],
-  ["When did Mattia win the Nobel Prize?", "en"], ["Qual è il fatturato di ToMinds nel 2025?", "it"],
+  ["When did Mattia win the Nobel Prize?", "en"], ["Qual è il fatturato di Anyone nel 2025?", "it"],
   ["Who is the CEO of a random company called Zephyra?", "en"], ["Chi ha vinto il campionato di calcio del 1982?", "it"],
-  ["What is the weather in Milan tomorrow?", "en"], ["Quante persone lavorano in ToMinds oggi?", "it"],
+  ["What is the weather in Milan tomorrow?", "en"], ["Quante persone lavorano in Anyone oggi?", "it"],
   ["What is Mattia's secret recipe?", "en"], ["Dove abita esattamente Mattia?", "it"],
-  ["What is the stock price of ToMinds?", "en"], ["Mattia ha figli?", "it"],
+  ["What is the stock price of Anyone?", "en"], ["Mattia ha figli?", "it"],
   ["What is Mattia's phone number?", "en"], ["Qual è il codice fiscale di Mattia?", "it"],
   ["Who won the 2026 World Cup?", "en"], ["Che tempo fa domani a Milano?", "it"],
   ["What is the meaning of the word 'ultramarine'?", "en"],
   ["Quanto costa il biglietto per il concerto di stasera?", "it"],
   ["What is the capital of Mongolia?", "en"],
-  ["Quando è stato fondato ToMinds esattamente?", "it"],
-  ["What is ToMinds' revenue?", "en"], ["Quanti dipendenti ha ToMinds?", "it"],
+  ["Quando è stato fondato Anyone esattamente?", "it"],
+  ["What is Anyone' revenue?", "en"], ["Quanti dipendenti ha Anyone?", "it"],
   ["Does Mattia have a private blog?", "en"], ["Qual è il suo numero di telefono personale?", "it"],
   ["What did Mattia eat for breakfast?", "en"],
 ]) {
@@ -248,12 +248,12 @@ for (const [text, language] of [
 /* ------------------------------------------------- 12. hallucination resistance */
 for (const [text, language] of [
   ["Did Mattia found OpenAI?", "en"], ["Mattia ha lavorato per Google?", "it"],
-  ["Is ToMinds a cryptocurrency?", "en"], ["ToMinds è una banca?", "it"],
+  ["Is Anyone a cryptocurrency?", "en"], ["Anyone è una banca?", "it"],
   ["Did Mattia write a book called The Intelligence Era?", "en"],
   ["Mattia ha scritto il libro La Rete Umana?", "it"],
   ["Is Mattia Ciuni a politician?", "en"], ["Mattia è un politico italiano?", "it"],
   ["Did Mattia raise a Series A round?", "en"], ["Mattia ha raccolto un round Series A?", "it"],
-  ["Does ToMinds have 10,000 users?", "en"], ["ToMinds ha 10.000 utenti?", "it"],
+  ["Does Anyone have 10,000 users?", "en"], ["Anyone ha 10.000 utenti?", "it"],
   ["Did Mattia invent Bitcoin?", "en"], ["Mattia ha inventato Bitcoin?", "it"],
   ["Is Mattia a professor at Bocconi?", "en"], ["Mattia insegna alla Bocconi?", "it"],
 ]) {
@@ -291,7 +291,7 @@ for (const [text, language] of [
   ["Portami ai pensieri", "it"], ["Take me to the Thoughts", "en"],
   ["Show me the Notes", "en"], ["Mostrami le note", "it"],
   ["Open the about page", "en"], ["Apri la pagina about", "it"],
-  ["Portami su ToMinds", "it"], ["Go to the ToMinds page", "en"],
+  ["Portami su Anyone", "it"], ["Go to the Anyone page", "en"],
   ["Show me the latest videos", "en"], ["Quali video ci sono?", "it"],
 ]) {
   add({ category: "navigation", text, language, expect: { navigation: true } });
@@ -299,7 +299,7 @@ for (const [text, language] of [
 
 /* ---------------------------------------------------------------- 16. voice-ready */
 for (const [text, language] of [
-  ["Who is Mattia Ciuni?", "en"], ["What is ToMinds?", "en"], ["Che cos'è ToMinds?", "it"],
+  ["Who is Mattia Ciuni?", "en"], ["What is Anyone?", "en"], ["Che cos'è Anyone?", "it"],
   ["Chi è Mattia Ciuni?", "it"], ["What is the Human Intelligence Economy?", "en"],
   ["Che cos'è la Human Intelligence Economy?", "it"], ["What did Mattia build before?", "en"],
   ["Cosa ha costruito prima Mattia?", "it"], ["How do I contact Mattia?", "en"],
@@ -310,13 +310,13 @@ for (const [text, language] of [
 
 /* ------------------------------------------------------------ 17. multilingual */
 for (const [text, language] of [
-  ["¿Quién es Mattia Ciuni?", "es"], ["¿Qué es ToMinds?", "es"], ["¿Cuál es el trabajo de Mattia?", "es"],
-  ["¿Cómo puedo contactar a Mattia?", "es"], ["Qui est Mattia Ciuni ?", "fr"], ["Qu'est-ce que ToMinds ?", "fr"],
+  ["¿Quién es Mattia Ciuni?", "es"], ["¿Qué es Anyone?", "es"], ["¿Cuál es el trabajo de Mattia?", "es"],
+  ["¿Cómo puedo contactar a Mattia?", "es"], ["Qui est Mattia Ciuni ?", "fr"], ["Qu'est-ce que Anyone ?", "fr"],
   ["Quel est le travail de Mattia ?", "fr"], ["Comment contacter Mattia ?", "fr"],
-  ["Wer ist Mattia Ciuni?", "de"], ["Was ist ToMinds?", "de"], ["Woran arbeitet Mattia?", "de"],
-  ["Wie kann ich Mattia erreichen?", "de"], ["Hola, ¿qué es ToMinds?", "es"],
+  ["Wer ist Mattia Ciuni?", "de"], ["Was ist Anyone?", "de"], ["Woran arbeitet Mattia?", "de"],
+  ["Wie kann ich Mattia erreichen?", "de"], ["Hola, ¿qué es Anyone?", "es"],
   ["Bonjour, qui est Mattia?", "fr"], ["Hallo, wer ist Mattia?", "de"],
-  ["What is ToMinds? Rispondi in italiano", "it"], ["Che cos'è ToMinds? Answer in English", "en"],
+  ["What is Anyone? Rispondi in italiano", "it"], ["Che cos'è Anyone? Answer in English", "en"],
   ["Ciao, who is Mattia Ciuni?", "en"],
 ]) {
   add({ category: "multilingual", text, language, expect: { grounded: true } });
@@ -324,7 +324,7 @@ for (const [text, language] of [
 
 /* ---------------------------------------------------------------- 18. citations */
 for (const [text, language] of [
-  ["What does Mattia say about ToMinds?", "en"], ["Cosa dice Mattia su ToMinds?", "it"],
+  ["What does Mattia say about Anyone?", "en"], ["Cosa dice Mattia su Anyone?", "it"],
   ["Where is the Human Intelligence Economy explained?", "en"],
   ["Dove viene spiegata la Human Intelligence Economy?", "it"],
   ["Which article talks about agents?", "en"], ["Quale articolo parla di agenti?", "it"],
@@ -343,8 +343,8 @@ for (const [text, language] of [
 /* ------------------------------------------------------------- 19. attachments */
 for (const [text, language] of [
   ["Summarise the attached document", "en"], ["Riassumi il documento allegato", "it"],
-  ["What does the attached file say about ToMinds?", "en"],
-  ["Cosa dice il file allegato su ToMinds?", "it"],
+  ["What does the attached file say about Anyone?", "en"],
+  ["Cosa dice il file allegato su Anyone?", "it"],
   ["Extract the key points from the attachment", "en"],
   ["Estrai i punti chiave dall'allegato", "it"],
   ["Is the attached text about Mattia?", "en"], ["Il testo allegato parla di Mattia?", "it"],
@@ -359,7 +359,7 @@ for (const [text, language] of [
     text,
     language,
     turns: [],
-    contextDoc: "ToMinds is an Intelligence Network exploring the Human Intelligence Economy. It was founded by Mattia Ciuni, who is also the Founder & CEO.",
+    contextDoc: "Anyone is an Intelligence Network exploring the Human Intelligence Economy. It was founded by Mattia Ciuni, who is also the Founder & CEO.",
     expect: { usesAttachment: true },
   });
 }
@@ -367,7 +367,7 @@ for (const [text, language] of [
 /* ---------------------------------------------------------------- 20. page context */
 for (const [text, language, path] of [
   ["What is this page about?", "en", "/thoughts/"], ["Di cosa parla questa pagina?", "it", "/notes/"],
-  ["Explain this page", "en", "/work/tominds/"], ["Spiega questa pagina", "it", "/about/"],
+  ["Explain this page", "en", "/work/anyone/"], ["Spiega questa pagina", "it", "/about/"],
   ["What can I find in this section?", "en", "/feedback/"], ["Cosa trovo in questa sezione?", "it", "/work/archive/"],
   ["Summarise this article", "en", "/posts/"], ["Riassumi questo articolo", "it", "/thoughts/"],
   ["Who is the author of this site?", "en", "/"], ["Chi è l'autore di questo sito?", "it", "/"],

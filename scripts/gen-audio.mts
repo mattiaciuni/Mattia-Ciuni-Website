@@ -108,7 +108,7 @@ function speakable(text: string): string {
     .replace(/\bvs\.?(?=\s)/gi, "versus")
     .replace(/\betc\./gi, "et cetera")
     .replace(/\bCiuni\b/g, "Chooni")
-    .replace(/\bToMinds\b/g, "Too Minds")
+    .replace(/\bAnyone\b/g, "Too Minds")
     .replace(/\bAPIs\b/g, "A P I s")
     .replace(/\bAPI\b/g, "A P I")
     .replace(/[“”]/g, '"')
@@ -224,7 +224,7 @@ function missingVoiceMessage() {
 }
 
 async function synthesizePost(post: (typeof posts)[number], sentences: JobSentence[], hash: string): Promise<Episode> {
-  const work = join(tmpdir(), `tominds-audio-${post.slug}-${process.pid}`);
+  const work = join(tmpdir(), `anyone-audio-${post.slug}-${process.pid}`);
   mkdirSync(work, { recursive: true });
   const wav = join(work, "speech.wav");
   const timings = join(work, "timings.json");
@@ -256,7 +256,7 @@ async function synthesizePost(post: (typeof posts)[number], sentences: JobSenten
       "-write_xing", "1", "-id3v2_version", "3",
       "-metadata", `title=${post.title}`,
       "-metadata", "artist=Mattia Ciuni",
-      "-metadata", "album=ToMinds Editorial Audio",
+      "-metadata", "album=Anyone Editorial Audio",
       "-metadata", `comment=${VOICE.disclosure}`,
       absFile,
     ],

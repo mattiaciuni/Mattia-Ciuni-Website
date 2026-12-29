@@ -76,7 +76,7 @@ for (const path of ["/podcast.xml", "/podcast/en.xml", "/podcast/it.xml", "/podc
   check(`feed ${path}: 200 rss`, res.status === 200 && (res.headers.get("content-type") || "").includes("rss") && xml.startsWith("<?xml"));
   check(`feed ${path}: required channel fields`, xml.includes("<title>") && xml.includes("<language>") && xml.includes("<itunes:image") && xml.includes("<itunes:author>Mattia Ciuni</itunes:author>"));
   check(`feed ${path}: all episodes as items`, (xml.match(/<item>/g) || []).length === episodes.length, String((xml.match(/<item>/g) || []).length));
-  check(`feed ${path}: enclosures + durations + artwork + stable guids`, xml.includes(`<enclosure url="`) && xml.includes(`type="audio/mpeg"`) && xml.includes("<itunes:duration>") && xml.includes("/og.png") && xml.includes("urn:tominds:editorial-audio:"));
+  check(`feed ${path}: enclosures + durations + artwork + stable guids`, xml.includes(`<enclosure url="`) && xml.includes(`type="audio/mpeg"`) && xml.includes("<itunes:duration>") && xml.includes("/og.png") && xml.includes("urn:anyone:editorial-audio:"));
   check(`feed ${path}: canonical article links`, xml.includes("/thoughts/") && xml.includes("<guid isPermaLink=\"false\">"));
   check(`feed ${path}: AI disclosure in descriptions`, /AI-generated narration/i.test(xml));
 }

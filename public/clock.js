@@ -1,6 +1,6 @@
 (function () {
-  if (customElements.get("tominds-clock")) return;
-  class TomindsClock extends HTMLElement {
+  if (customElements.get("anyone-clock")) return;
+  class AnyoneClock extends HTMLElement {
     connectedCallback() {
       this.setAttribute("role", "status");
       this.setAttribute("aria-live", "polite");
@@ -33,5 +33,5 @@
       this.appendChild(t);
     }
   }
-  customElements.define("tominds-clock", TomindsClock);
+  customElements.define("anyone-clock", AnyoneClock);
 })();

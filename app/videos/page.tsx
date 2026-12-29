@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   keywords: [
     "Mattia Ciuni videos",
     "founder videos",
-    "Founder & CEO of ToMinds",
+    "Founder & CEO of Anyone",
     "AI agents",
     "startup founder",
   ],

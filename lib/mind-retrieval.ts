@@ -41,7 +41,7 @@ export type EmbeddingsData = {
   embeddings: number[][];
 };
 
-const ENTITY_TOKENS = new Set(["mattia", "ciuni", "tominds"]);
+const ENTITY_TOKENS = new Set(["mattia", "ciuni", "anyone"]);
 
 const STOP_WORDS = new Set([
   // English
@@ -70,8 +70,8 @@ const EXPANSIONS: Record<string, string[]> = {
   lavora: ["work", "projects"],
   progetti: ["projects", "work"],
   progetto: ["project", "work"],
-  azienda: ["company", "tominds"],
-  aziende: ["companies", "tominds"],
+  azienda: ["company", "anyone"],
+  aziende: ["companies", "anyone"],
   intelligenza: ["intelligence", "ai"],
   rete: ["network"],
   denaro: ["money", "payments"],
@@ -95,11 +95,11 @@ const EXPANSIONS: Record<string, string[]> = {
   writings: ["thoughts", "notes"],
   background: ["about", "biography"],
   contact: ["email", "contact"],
-  money: ["payments", "tominds"],
+  money: ["payments", "anyone"],
   payments: ["money", "payle"],
-  agents: ["agent", "tominds"],
+  agents: ["agent", "anyone"],
   career: ["work", "archive"],
-  ai: ["intelligence", "tominds"],
+  ai: ["intelligence", "anyone"],
   voice: ["voice-notes", "podcast"],
   podcast: ["voice-notes", "spotify"],
   video: ["videos", "youtube"],
@@ -301,7 +301,7 @@ function metadataBoost(entry: MindEntry, options: RetrievalOptions, query: strin
       break;
     }
   }
-  // Entity questions ("who is Mattia Ciuni", "what is ToMinds") belong to the
+  // Entity questions ("who is Mattia Ciuni", "what is Anyone") belong to the
   // pages about that entity, not to whichever essay mentions the word most.
   const entityTokens = tokens.filter((token) => ENTITY_TOKENS.has(token));
   if (entityTokens.length) {
@@ -313,7 +313,7 @@ function metadataBoost(entry: MindEntry, options: RetrievalOptions, query: strin
     }
     // The canonical pages carry the biography and the product definition.
     const canonical = (entry.id ?? entry.url).replace(/^(de|fr|es|it|en)\//, "").replace(/\/$/, "");
-    if (["about", "work", "work/tominds", "", "index", "home"].includes(canonical)) {
+    if (["about", "work", "work/anyone", "", "index", "home"].includes(canonical)) {
       boost += 0.3;
       reasons.push({ term: "canonical", weight: 0.3 });
     }

@@ -3,12 +3,13 @@ import Link from "next/link";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
+import { BRAND } from "@/lib/brand";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 
-const pageTitle = "About — Founder of ToMinds";
+const pageTitle = "About — Founder of Anyone";
 const description =
-  "Mattia Ciuni is the founder of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
+  "Mattia Ciuni is the founder of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
 const card = socialImages("/og.png", pageTitle);
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ const profileJsonLd = {
     name: identity.person,
     url: site.url,
     jobTitle: identity.role,
-    worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: identity.currentProject, url: `${base}${identity.currentProjectPath}` },
+    worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: BRAND.name, url: BRAND.website },
     description: site.description,
     sameAs: Object.values(site.social),
     knowsAbout: [
@@ -70,22 +71,23 @@ export default function AboutPage() {
 
       <section aria-labelledby="about-title" className="mb-16 sm:mb-24">
         <h1 id="about-title" className="max-w-[620px] font-serif text-4xl font-medium leading-tight text-gray-1200 sm:text-5xl">
-          Mattia Ciuni is the founder of ToMinds.
+          Mattia Ciuni is the founder of Anyone.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">
-          ToMinds is an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.
+          Anyone is an Intelligence Network exploring the Human Intelligence Economy. The ambition is to make human knowledge, experience and capability more accessible, and to create sustainable economic opportunities for the people behind it.
         </p>
         <p className="mt-5 font-serif text-xl italic text-gray-1100">{identity.tagline}</p>
+        <p className="mt-5 max-w-[600px] text-text-paragraph">Official website: <a href={BRAND.website} className="article-underline">{BRAND.domain}</a>.</p>
       </section>
 
       <section aria-labelledby="work-title" className="mb-16 sm:mb-24">
         <h2 id="work-title" className="mb-4 font-serif text-2xl font-medium">What Mattia Ciuni does</h2>
         <div className="space-y-4 text-text-paragraph">
           <p>
-            Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network in development. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
+            Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network in development. Its long-term vision connects human knowledge, experience and perspectives, and explores a new economy of work in which people participate in the value created through their knowledge.
           </p>
           <p>
-            The core thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable. ToMinds communicates this as a vision and does not present unimplemented features as established facts.
+            The core thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable. Anyone communicates this as a vision and does not present unimplemented features as established facts.
           </p>
           <p>
             Mattia writes about intelligence networks, the Human Intelligence Economy, founders, technology and building in public.
@@ -99,7 +101,7 @@ export default function AboutPage() {
 
       <nav aria-label="Explore Mattia Ciuni's work" className="border-t border-gray-300">
         <Link href={site.currentProjectPath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-serif text-lg">ToMinds</span>
+          <span className="font-serif text-lg">Anyone</span>
           <span className="text-sm text-gray-1000">An Intelligence Network in development →</span>
         </Link>
         <Link href="/work/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">

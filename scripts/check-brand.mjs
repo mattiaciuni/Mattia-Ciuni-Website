@@ -50,10 +50,8 @@ const root = process.cwd();
 // "CEO at Noesia"). Bare mentions of the old names are history and pass:
 // "Before Know, I built ... Payle, Ceilya and Noesia" is the truth, not a miss.
 const retired = [
-  // definitive ToMinds brand spelling (27 December 2026)
+  // retired spaced spelling; the bare name ToMinds is rejected by retiredBrand below
   "To Minds",
-  "Building ToMinds",
-  "Founder building ToMinds",
   // current-role claims for Know Computer (retired as a current identity on 27
   // December 2026; it remains earlier work in the public archive)
   "CEO at Know Computer",
@@ -101,9 +99,10 @@ const retired = [
 // The brand the site answers to right now. Verified against lib/site.ts below:
 // after the next rename, whoever updates `retired` and forgets this gets a hard
 // failure instead of a guard that confidently checks the wrong string.
-const current = { name: "ToMinds", domain: "mattiaciuni.com" };
+const current = { name: "Anyone", domain: "anyoneis.com" };
 const historicalHost = "knowcomputer.com";
 const siteConfig = "lib/site.ts";
+const brandConfig = "lib/brand.ts";
 // The panel can republish site settings, and `withSiteSettings` prefers a
 // non-empty panel value over the code default. So role and project path have
 // two places they can be declared, and nothing aligns them on its own: a stale
@@ -122,9 +121,7 @@ const hostRules = [
   // Know Computer keeps its exact historical host for preserved links and the
   // retained contact address; it is no longer a current brand host.
   { token: "knowcomputer", host: "knowcomputer.com", era: "historical" },
-  // No ToMinds domain is verified yet. Any host carrying the token is blocked
-  // until control of a domain is verified and this rule is updated on purpose.
-  { token: "tominds", host: "mattiaciuni.com", era: "current" },
+  // Anyone's official website (current brand host).
   { token: "anyoneis", host: "anyoneis.com", era: "current" },
   { token: "noesia", host: "withnoesia.com", era: "historical" },
 ];
@@ -182,6 +179,23 @@ const isHistoricalContent = (file) =>
   // Archived benchmark transcripts record what a model answered on a fixed
   // date, like archived search snapshots; host rules still apply.
   file.startsWith("mind-bench/baseline/");
+
+// Internal records that document the rename itself, plus the redirect map that
+// must keep the old URLs as sources. None of these are public brand surfaces.
+// ToMinds is refused everywhere else, including preserved article files.
+const legacyRecords = (file) =>
+  file === "public/_redirects" ||
+  file === "MIND_BENCHMARK_RESULTS.json" ||
+  file === "TECHNOLOGY_MATRIX.md" ||
+  file === "ENGINEERING_EXCELLENCE.md" ||
+  file === "COMPLIANCE_MASTER.md" ||
+  file === "CONTENT_RIGHTS_INVENTORY.md" ||
+  file === "DESIGN.md" ||
+  file === "docs/SEO-LIVE-AUDIT.md" ||
+  file === "docs/identity-migration.md" ||
+  file.startsWith("docs/audits/") ||
+  file.startsWith("TOMINDS_") ||
+  file.startsWith(".claude/");
 
 // The card sources are held to a stricter rule than the rest of the repo: no
 // retired brand name at all, not even historical. Everywhere else a bare
@@ -328,16 +342,20 @@ for (const file of trackedFiles()) {
   // though the masked text is shorter than the original.
   const masked = mask(text, file);
 
+  // Retired brand name: refused in every source file that reaches a public
+  // representation, including preserved articles, notes, feedback and seeds.
+  if (!legacyRecords(file)) {
+    for (const match of masked.matchAll(/ToMinds/gi)) {
+      failures.add(`${file}:${lineOf(masked, match.index)} still mentions the retired brand "${match[0]}" - use Anyone`);
+    }
+  }
+
   if (!isHistoricalContent(file)) {
     for (const phrase of retired) {
       const pattern = new RegExp(escapeRegExp(phrase), "gi");
       for (const match of masked.matchAll(pattern)) {
         failures.add(`${file}:${lineOf(masked, match.index)} still claims the stale identity "${phrase}"`);
       }
-    }
-    // Case-sensitive spelling guard: ToMinds is one word, capital T and M.
-    for (const match of masked.matchAll(/\bTominds\b|(?<![/\w.@-])tominds(?![\w/-])/g)) {
-      failures.add(`${file}:${lineOf(masked, match.index)} spells the brand "${match[0]}" - write "ToMinds"`);
     }
   }
 
@@ -387,9 +405,41 @@ for (const file of trackedFiles()) {
   }
 }
 
-// The guard is only as good as its idea of the current brand. If lib/site.ts
-// stops naming it, either the rename missed the site config or this file was
-// not updated, and both must fail the build rather than pass silently.
+// The guard is only as good as its idea of the current brand. lib/brand.ts is
+// the single declaration of the brand (name, domain, website, paths). If it
+// stops naming it, this guard is stale and fails instead of passing quietly.
+let brandSource = null;
+let brandRead = true;
+try {
+  brandSource = readText(brandConfig);
+} catch (error) {
+  brandRead = false;
+  failures.add(`${brandConfig}: could not be read (${error.message})`);
+}
+if (brandRead && brandSource === null) {
+  failures.add(`${brandConfig}: unreadable as text, cannot confirm the current brand`);
+} else if (brandRead) {
+  const declared = [
+    ["name", current.name],
+    ["domain", current.domain],
+    ["website", "https://" + current.domain],
+    ["workPath", "/work/anyone/"],
+    ["archivePath", "/work/archive/"],
+  ];
+  for (const [field, value] of declared) {
+    const pattern = new RegExp(`${field}:\\s*"${escapeRegExp(value)}"`);
+    if (!pattern.test(brandSource)) {
+      failures.add(`${brandConfig}: no longer declares ${field} "${value}" - the brand guard is stale`);
+    }
+  }
+  for (const field of ["workPath", "archivePath"]) {
+    const declaredPath = brandSource.match(new RegExp(`${field}:\\s*"([^"]+)"`));
+    if (declaredPath && !/^\/[a-z0-9\-/]+\/$/.test(declaredPath[1])) {
+      failures.add(`${brandConfig} ${field}: "${declaredPath[1]}" is not an internal path ending in /`);
+    }
+  }
+}
+
 let siteSource = null;
 let siteRead = true;
 try {
@@ -401,28 +451,14 @@ try {
 if (siteRead && siteSource === null) {
   failures.add(`${siteConfig}: unreadable as text, cannot confirm the current brand`);
 } else if (siteRead) {
-  for (const [field, value] of Object.entries(current)) {
-    if (!siteSource.includes(value)) {
-      failures.add(`${siteConfig}: no longer contains the current ${field} "${value}" - the brand guard is stale`);
-    }
+  if (!/from "\.\/brand"/.test(siteSource) || !siteSource.includes("BRAND.")) {
+    failures.add(`${siteConfig}: must read the canonical BRAND from ${brandConfig}`);
   }
-  // The declarations themselves, not just their presence. A migration that
-  // updates the prose but leaves the historical link or the project paths stale
-  // would otherwise pass: the phrase sweep catches role claims, and these
-  // checks catch wrong link targets.
   const historical = siteSource.match(/historicalCompany\s*:\s*\{[^{}]*url:\s*"([^"]+)"/);
   if (!historical) {
     failures.add(`${siteConfig}: declares no historicalCompany.url, so archived links have no source of truth`);
   } else {
     checkHistoricalDeclaration(`${siteConfig} historicalCompany url`, historical[1]);
-  }
-  for (const field of ["currentProjectPath", "archivePath"]) {
-    const declared = siteSource.match(new RegExp(`${field}\\s*[:=]\\s*"([^"]+)"`));
-    if (!declared) {
-      failures.add(`${siteConfig}: declares no ${field}`);
-    } else if (!/^\/[a-z0-9\-/]+\/$/.test(declared[1])) {
-      failures.add(`${siteConfig} ${field}: "${declared[1]}" is not an internal path ending in /`);
-    }
   }
 }
 
@@ -439,12 +475,12 @@ if (existsSync(join(root, panelSettings))) {
   if (settings && typeof settings === "object") {
     const legacy = typeof settings.companyUrl === "string" ? settings.companyUrl.trim() : "";
     if (legacy) {
-      failures.add(`${panelSettings} companyUrl: no longer used; ToMinds has no verified company URL`);
+      failures.add(`${panelSettings} companyUrl: no longer used; the brand website is declared in ${brandConfig}`);
     }
     const roleOverride = typeof settings.role === "string" ? settings.role.trim() : "";
     if (roleOverride) {
-      if (!/ToMinds/i.test(roleOverride)) {
-        failures.add(`${panelSettings} role: "${roleOverride}" must name ToMinds`);
+      if (!/Anyone/i.test(roleOverride)) {
+        failures.add(`${panelSettings} role: "${roleOverride}" must name Anyone`);
       }
       for (const phrase of retired) {
         if (new RegExp(escapeRegExp(phrase), "i").test(roleOverride)) {
@@ -453,8 +489,8 @@ if (existsSync(join(root, panelSettings))) {
       }
     }
     const projectOverride = typeof settings.currentProjectPath === "string" ? settings.currentProjectPath.trim() : "";
-    if (projectOverride && projectOverride !== "/work/tominds/") {
-      failures.add(`${panelSettings} currentProjectPath: "${projectOverride}" must be /work/tominds/`);
+    if (projectOverride && projectOverride !== "/work/anyone/") {
+      failures.add(`${panelSettings} currentProjectPath: "${projectOverride}" must be /work/anyone/`);
     }
   }
 }
@@ -470,5 +506,5 @@ if (failures.size) {
 console.log(
   `PASS brand: no stale identity claim or wrong brand host in ${scanned} tracked text files ` +
     `(${skipped} binary skipped, ${derivedSkipped} derived skipped, ${owners.size} owner file(s) exempt); ` +
-    `every brand host is ${host}, declared in ${siteConfig}`,
+    `every brand host is ${host}, declared in ${brandConfig}`,
 );

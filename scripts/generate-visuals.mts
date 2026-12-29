@@ -103,7 +103,7 @@ function makeSpecs(): CardSpec[] {
   };
 
   // Index cards.
-  pushOg("public/og.png", "Founder & CEO of\nToMinds", "collective", "home:ToMinds", "Discover the thesis ↗");
+  pushOg("public/og.png", "Founder & CEO of\nAnyone", "collective", "home:Anyone", "Discover the thesis ↗");
   pushOg("public/thoughts/og.png", "Thoughts", "emergence", "index:thoughts", "Read the essays ↗");
   pushOg("public/notes/og.png", "Notes", "convergence", "index:notes", "Read the notes ↗");
 

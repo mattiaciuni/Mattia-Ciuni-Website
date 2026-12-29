@@ -1,4 +1,4 @@
-const DB_NAME = "tominds-mind";
+const DB_NAME = "anyone-mind";
 const DB_VERSION = 1;
 const STORES = ["conversations", "personalization", "attachments", "model-cache"];
 

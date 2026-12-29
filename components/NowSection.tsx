@@ -25,7 +25,7 @@ export default function NowSection() {
         <Link href={site.currentProjectPath} className="article-underline">
           {site.currentProject}
         </Link>{" "}
-        is an Intelligence Network in development. The ToMinds page explains
+        is an Intelligence Network in development. The Anyone page explains
         the thesis and what it does not claim yet.
       </p>
       <p className="m-0 text-sm text-gray-1000">

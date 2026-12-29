@@ -5,7 +5,7 @@ import { languageAlternates } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Newsletter",
   description:
-    "One email a week: what I shipped, what broke, what I decided and why. Founder & CEO of ToMinds. Building in public.",
+    "One email a week: what I shipped, what broke, what I decided and why. Founder & CEO of Anyone. Building in public.",
   alternates: { canonical: "/newsletter/", languages: languageAlternates("/newsletter/") },
 };
 

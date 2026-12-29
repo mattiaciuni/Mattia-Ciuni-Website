@@ -32,12 +32,12 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          This is a personal site published by Mattia Ciuni, Founder & CEO of ToMinds. For anything on this page,
+          This is a personal site published by Mattia Ciuni, Founder & CEO of Anyone. For anything on this page,
           the person responsible for your data is Mattia Ciuni, reachable at{" "}
           <a href={`mailto:${site.email}`} className="article-underline">
             {site.email}
           </a>
-          . The site is a personal publishing project: it is not a ToMinds or Know Computer product page and it does not offer user
+          . The site is a personal publishing project: it is not a Anyone or Know Computer product page and it does not offer user
           accounts.
         </p>
         <p>

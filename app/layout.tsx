@@ -69,7 +69,7 @@ const homeCard = socialImages("/og.png", identity.homeTitle);
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    // Il titolo della home: "Mattia Ciuni — Founder & CEO of ToMinds" è la formulazione
+    // Il titolo della home: "Mattia Ciuni — Founder & CEO of Anyone" è la formulazione
     // della carica proposta e messa in scena da `scripts/verify.js`.
     default: identity.homeTitle,
     // Un solo divisore, sempre il trattino: mai puntini o punti di sospensione.
@@ -81,9 +81,9 @@ export const metadata: Metadata = {
     "Mattia Ciuni",
     "who is Mattia Ciuni",
     "what does Mattia Ciuni do",
-    "Mattia Ciuni ToMinds",
-    "ToMinds",
-    "ToMinds Intelligence Network",
+    "Mattia Ciuni Anyone",
+    "Anyone",
+    "Anyone Intelligence Network",
     "Human Intelligence Economy",
     "Intelligence Network",
     "Know Computer",
@@ -162,7 +162,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Background generative dots paused site-wide (kept for later; disabled 2026-12-28). */}
         {/* <GenerativeDots /> */}
         <Script id="webmcp-tools" src="/webmcp.js" strategy="afterInteractive" />
-        <Script id="tominds-clock" src="/clock.js" strategy="afterInteractive" />
+        <Script id="anyone-clock" src="/clock.js" strategy="afterInteractive" />
         <DeferredAnalytics />
         {/* Umami non è dietro il consenso: non conserva niente sul dispositivo. */}
         <UmamiAnalytics />

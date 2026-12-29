@@ -26,6 +26,7 @@ import { notes } from "../lib/notes";
 import { feedback } from "../lib/feedback";
 import { identity } from "../lib/identity";
 import { site } from "../lib/site";
+import { BRAND } from "../lib/brand";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "out");
@@ -34,11 +35,6 @@ const BASE = site.url.replace(/\/$/, "");
 const CHARS_PER_TOKEN = 4;
 const GENERATED = new Date().toISOString();
 
-const BRAND = {
-  founder: "Mattia Ciuni",
-  company: "Anyone",
-  website: "https://anyoneis.com",
-} as const;
 
 if (!existsSync(OUT)) {
   console.log("ai-view: out/ missing (build not run) - skipped");
@@ -138,7 +134,7 @@ ${markdown}
 ${spec.body}
 </main>
 <footer>
-<p>Founder: ${BRAND.founder}. Company: ${BRAND.company} (<a href="${BRAND.website}">anyoneis.com</a>). Personal site: <a href="${BASE}/">mattiaciuni.com</a>.</p>
+<p>Founder: ${BRAND.founder}. Company: ${BRAND.name} (<a href="${BRAND.website}">${BRAND.domain}</a>). Personal site: <a href="${BASE}/">mattiaciuni.com</a>.</p>
 <p>This is the AI-readable representation of <a href="${esc(canonical)}">${esc(canonical)}</a>. Published date and canonical URL are the same as the Human View page.</p>
 </footer>
 </body>
@@ -164,9 +160,9 @@ addPage({
   aiPath: "/ai/",
   humanPath: "/",
   title: BRAND.founder,
-  description: identity.descriptor.replace(/ToMinds/g, "Anyone"),
+  description: identity.descriptor,
   body: `<h1>${BRAND.founder}</h1>
-<p>Founder of ${BRAND.company}, an Intelligence Network in development exploring the Human Intelligence Economy. Company website: <a href="${BRAND.website}">${BRAND.website}</a>.</p>
+<p>Founder of ${BRAND.name}, an Intelligence Network in development exploring the Human Intelligence Economy. Company website: <a href="${BRAND.website}">${BRAND.website}</a>.</p>
 <p>${esc(identity.tagline)}</p>
 <h2>AI View</h2>
 <p>This is the dedicated machine-readable representation of mattiaciuni.com. It is pure semantic HTML with no CSS, JavaScript, analytics, images or icons. Every page links back to its Human View canonical URL.</p>
@@ -182,25 +178,25 @@ addPage({
 <li><a href="/llms-full.txt">llms-full.txt — full public content as compact markdown</a></li>
 </ul>
 <p>Human View: <a href="/">${BASE}/</a>. Markdown cards for every public page use the same path with a .md extension. Content negotiation: send <code>Accept: text/markdown</code> to a public page URL.</p>`,
-  indexEntry: { type: "home", title: BRAND.founder, description: identity.descriptor.replace(/ToMinds/g, "Anyone"), humanUrl: `${BASE}/`, aiUrl: `${BASE}/ai/` },
+  indexEntry: { type: "home", title: BRAND.founder, description: identity.descriptor, humanUrl: `${BASE}/`, aiUrl: `${BASE}/ai/` },
 });
 
-const aboutBio = identity.bio.replace(/ToMinds/g, "Anyone");
+const aboutBio = identity.bio;
 addPage({
   aiPath: "/ai/about/",
   humanPath: "/about/",
   title: "About Mattia Ciuni",
-  description: identity.profileDescriptor.replace(/ToMinds/g, "Anyone"),
+  description: identity.profileDescriptor,
   markdownPath: "/about.md",
   body: `<h1>About ${BRAND.founder}</h1>
-<p>Founder: ${BRAND.founder}. Role: Founder of <a href="${BRAND.website}">${BRAND.company}</a>. Category: Intelligence Network. Vision: Human Intelligence Economy. Status: in development.</p>
+<p>Founder: ${BRAND.founder}. Role: Founder of <a href="${BRAND.website}">${BRAND.name}</a>. Category: Intelligence Network. Vision: Human Intelligence Economy. Status: in development.</p>
 <h2>Profile</h2>
 <p>${esc(aboutBio).replace(/\n/g, "</p><p>")}</p>
 <h2>Brand</h2>
-<p>Company: <a href="${BRAND.website}">${BRAND.company}</a> — ${BRAND.website}. Founder: ${BRAND.founder}.</p>
+<p>Company: <a href="${BRAND.website}">${BRAND.name}</a> — ${BRAND.website}. Founder: ${BRAND.founder}.</p>
 <h2>Previous work</h2>
 <p>Explore previous work in the public archive: <a href="/work/archive/">/work/archive/</a>.</p>`,
-  indexEntry: { type: "page", title: "About Mattia Ciuni", description: identity.profileDescriptor.replace(/ToMinds/g, "Anyone"), humanUrl: `${BASE}/about/`, aiUrl: `${BASE}/ai/about/`, markdownUrl: `${BASE}/about.md` },
+  indexEntry: { type: "page", title: "About Mattia Ciuni", description: identity.profileDescriptor, humanUrl: `${BASE}/about/`, aiUrl: `${BASE}/ai/about/`, markdownUrl: `${BASE}/about.md` },
 });
 
 addPage({
@@ -322,19 +318,20 @@ addPage({
   aiPath: "/ai/work/",
   humanPath: "/work/",
   title: "Work",
-  description: `Current work of ${BRAND.founder}: ${BRAND.company}.`,
+  description: `Current work of ${BRAND.founder}: ${BRAND.name}.`,
   markdownPath: "/work.md",
   body: `<h1>Work</h1>
-<p>Current company: <a href="${BRAND.website}">${BRAND.company}</a> — ${BRAND.website}. Founder: ${BRAND.founder}.</p>
-<p>${BRAND.company} is an Intelligence Network in development exploring the Human Intelligence Economy. The public writing describes the direction and does not claim launched features, funding, revenue, users or launch milestones.</p>
-<p>Previous work is preserved in the public archive: <a href="/work/archive/">/work/archive/</a>.</p>`,
-  indexEntry: { type: "page", title: "Work", description: `Current work of ${BRAND.founder}: ${BRAND.company}.`, humanUrl: `${BASE}/work/`, aiUrl: `${BASE}/ai/work/`, markdownPath: `${BASE}/work.md` },
+<p>Current company: <a href="${BRAND.website}">${BRAND.name}</a> — ${BRAND.website}. Founder: ${BRAND.founder}.</p>
+<p>${BRAND.name} is an Intelligence Network in development exploring the Human Intelligence Economy. The public writing describes the direction and does not claim launched features, funding, revenue, users or launch milestones.</p>
+<p>Anyone page: <a href="${BRAND.workPath}">${BRAND.workPath}</a>. Official website: <a href="${BRAND.website}">${BRAND.website}</a>.</p>
+<p>Previous work is preserved in the public archive: <a href="${BRAND.archivePath}">${BRAND.archivePath}</a>.</p>`,
+  indexEntry: { type: "page", title: "Work", description: `Current work of ${BRAND.founder}: ${BRAND.name}.`, humanUrl: `${BASE}/work/`, aiUrl: `${BASE}/ai/work/`, markdownPath: `${BASE}/work.md` },
 });
 
 // ---- llms-full.txt -------------------------------------------------------
 const llmsFull: string[] = [];
-llmsFull.push(`# ${BRAND.founder} — ${BRAND.company}`);
-llmsFull.push(`> Founder: ${BRAND.founder}. Company: ${BRAND.company} (${BRAND.website}). Personal site: ${BASE}.`);
+llmsFull.push(`# ${BRAND.founder} — ${BRAND.name}`);
+llmsFull.push(`> Founder: ${BRAND.founder}. Company: ${BRAND.name} (${BRAND.website}). Personal site: ${BASE}.`);
 llmsFull.push(`> Human View: ${BASE}/ AI View: ${BASE}/ai/ Structured index: ${BASE}/ai/index.json Short guide: ${BASE}/llms.txt`);
 llmsFull.push(`> This file is the full public content in compact markdown, generated at build time from the same source as the Human View pages.`);
 llmsFull.push(`\n# Articles (${posts.length})`);
@@ -425,7 +422,7 @@ const indexJson = {
   version: 1,
   generatedAt: GENERATED,
   site: BASE,
-  brand: BRAND,
+  brand: { name: BRAND.name, founder: BRAND.founder, domain: BRAND.domain, website: BRAND.website },
   representations: {
     human: `${BASE}/`,
     ai: `${BASE}/ai/`,

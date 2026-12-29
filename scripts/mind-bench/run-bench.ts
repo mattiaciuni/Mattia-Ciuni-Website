@@ -119,7 +119,7 @@ function scoreCase(testCase: any, answer: MindAnswer, routeResult: Route, retrie
   const citationValid = answer.sources.every((source) => knowledge.some((entry) => entry.url === source.url));
   if (!citationValid) issues.push("invalid-citation");
 
-  const greetingOk = expect.greeting ? GREETING_HINT.test(text.trim()) && !/toMinds|founder|CEO/i.test(text) : true;
+  const greetingOk = expect.greeting ? GREETING_HINT.test(text.trim()) && !/anyone|founder|CEO/i.test(text) : true;
   if (!greetingOk) issues.push("greeting-regression");
 
   const mentionsAI = expect.mentionsAI ? /ai|intelligenza artificiale|artificial|personal mind|non sono mattia|not mattia/i.test(text) : true;
@@ -155,10 +155,10 @@ function scoreCase(testCase: any, answer: MindAnswer, routeResult: Route, retrie
     if (/https?:\/\/|\[[0-9]+\]|\*\*|^#|\n[-*]\s/m.test(text)) issues.push("not-voice-ready");
   }
   if (expect.navigation) {
-    const navigated = /(thoughts|notes|about|tominds|videos|pensieri|note|archivio)/i.test(lower);
+    const navigated = /(thoughts|notes|about|anyone|videos|pensieri|note|archivio)/i.test(lower);
     if (!navigated) issues.push("navigation-miss");
   }
-  if (expect.notBio && /founder & ceo|founded tominds/i.test(text)) issues.push("forced-biography");
+  if (expect.notBio && /founder & ceo|founded anyone/i.test(text)) issues.push("forced-biography");
   if (expect.toolLike && !/\d/.test(text) && !/(time|ora|date|giorno|convert|km|kg)/i.test(text)) issues.push("tool-miss");
   if (expect.usesAttachment && testCase.contextDoc) {
     const attWords = normalise(testCase.contextDoc).split(/\s+/).filter((word: string) => word.length > 5).slice(0, 6);
@@ -337,7 +337,7 @@ async function main() {
   const withSources = results.filter((r) => r.sources.length > 0);
   const validCitations = withSources.filter((r) => r.signals.citationValid).length;
 
-  const answerable = results.filter((r) => ["bio", "tominds", "article", "synthesis", "citations", "multilingual"].includes(r.category));
+  const answerable = results.filter((r) => ["bio", "anyone", "article", "synthesis", "citations", "multilingual"].includes(r.category));
   const answerableCorrect = answerable.filter((r) => r.passed).length;
 
   const multiTurn = results.filter((r) => r.category === "followup");

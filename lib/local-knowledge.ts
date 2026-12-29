@@ -118,7 +118,7 @@ export async function hybridRetrieve(entries: RagEntry[], question: string, embe
 
 export function extractiveAnswer(question: string, sources: ScoredEntry[]): string {
   if (!sources.length) {
-    return "I could not find that in the site's published content. Try rephrasing or ask about Mattia, ToMinds, the Thoughts, or the Notes.";
+    return "I could not find that in the site's published content. Try rephrasing or ask about Mattia, Anyone, the Thoughts, or the Notes.";
   }
   const best = sources[0];
   const excerpt = (best.description || best.content || "").slice(0, 420).trim();

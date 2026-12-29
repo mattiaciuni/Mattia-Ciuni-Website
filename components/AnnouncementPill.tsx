@@ -29,7 +29,7 @@ export default function AnnouncementPill() {
           <BrainEntity size={16} state="idle" />
         </button>
         <Link
-          href="/work/tominds"
+          href="/work/anyone/"
           className="group inline-flex items-center gap-2 text-[12px] leading-none text-[#0877D8] dark:text-[#69B8ED]"
         >
           <span className="whitespace-nowrap">Building the next era of human intelligence.</span>

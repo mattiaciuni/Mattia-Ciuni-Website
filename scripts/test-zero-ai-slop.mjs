@@ -17,7 +17,7 @@ const newsletter = read("lib/newsletter-copy.ts");
 const newsletterComponent = read("components/NewsletterSection.tsx");
 const feedbackForm = read("components/FeedbackForm.tsx");
 const careersForm = read("components/CareersApplicationForm.tsx");
-const projectPageSource = read("components/ToMindsPage.tsx");
+const projectPageSource = read("components/AnyonePage.tsx");
 
 // 01 - Retired generic or aphoristic homepage copy does not come back.
 for (const retired of [
@@ -40,10 +40,10 @@ for (const kept of [
 
 // 02 - Forced-contrast identity copy is removed in every language.
 for (const retired of [
-  "ToMinds is not a traditional social network",
-  "ToMinds non è un social network tradizionale",
-  "ToMinds n'est pas un réseau social traditionnel",
-  "ToMinds no es una red social tradicional",
+  "Anyone is not a traditional social network",
+  "Anyone non è un social network tradizionale",
+  "Anyone n'est pas un réseau social traditionnel",
+  "Anyone no es una red social tradicional",
   "kein klassisches soziales Netzwerk",
   "An Intelligence Network, not another assistant",
   "non un altro assistente",

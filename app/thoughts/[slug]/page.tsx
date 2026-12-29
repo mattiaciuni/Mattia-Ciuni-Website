@@ -289,7 +289,7 @@ export default async function BlogPost({
                     <p className="mt-12 w-full text-text-paragraph">
             I&apos;m the Founder &amp; CEO of{" "}
             <Link href={site.currentProjectPath} className="article-underline">
-              ToMinds
+              Anyone
             </Link>
             , an Intelligence Network exploring the Human Intelligence Economy. Reply via{" "}
             <a

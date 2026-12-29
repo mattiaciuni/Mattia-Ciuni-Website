@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
+import { BRAND } from "@/lib/brand";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 import { ChevronRight } from "@/components/icons";
@@ -14,7 +15,7 @@ import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon, CrunchbaseIcon, GithubIcon,
 // Il contenuto è corto e lo è apposta: profilo, icone dei profili, e i pochi
 // posti che valgono un tocco.
 const description =
-  "Everywhere Mattia Ciuni is: ToMinds, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
+  "Everywhere Mattia Ciuni is: Anyone, LinkedIn, X, GitHub, Instagram, YouTube, the Spotify podcast, Crunchbase, and the writing published on this site.";
 const card = socialImages("/og.png", identity.homeTitle);
 
 export const metadata: Metadata = {
@@ -159,7 +160,7 @@ export default function Page() {
               href={site.currentProjectPath}
               className="font-semibold underline decoration-transparent underline-offset-4 transition-colors hover:decoration-gray-1200"
             >
-              ToMinds
+              Anyone
             </Link>
             , an Intelligence Network exploring the Human Intelligence Economy.
           </p>
@@ -183,9 +184,9 @@ export default function Page() {
 
       <div className="mt-8 flex flex-col gap-2">
         <Row
-          href={site.currentProjectPath}
-          label="ToMinds"
-          note="Current focus · in development"
+          href={BRAND.website}
+          label="Anyone"
+          note={`Official website · ${BRAND.domain}`}
           icon={<GlobeIcon size={19} />}
         />
         <Row

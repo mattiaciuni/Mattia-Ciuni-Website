@@ -6,7 +6,7 @@
   "status": "editorial_infrastructure_recovered",
   "current_phase": "P3_editorial_execution",
   "confirmed_target_repo": "mattiaciuni/Mattia-Ciuni-Website",
-  "branch": "tominds/editorial-excellence",
+  "branch": "anyone/editorial-excellence",
   "full_drafts_in_kit": 1,
   "founder_approved": 12,
   "scheduled": 46,
@@ -23,7 +23,7 @@
     "timezone": "Europe/Rome",
     "approved_articles": 0,
     "new_full_drafts_published": 0,
-    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-tominds. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all.",
+    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-anyone. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all.",
     "schedule_policy": {
       "timezone": "Europe/Rome",
       "max_per_day": 4,
@@ -149,8 +149,8 @@
         "time": "18:00",
         "format": "thought",
         "id": "TM-001",
-        "slug": "why-im-building-tominds",
-        "intent_family": "Understand the founder's thesis, the problem and the boundaries of ToMinds as a project in development."
+        "slug": "why-im-building-anyone",
+        "intent_family": "Understand the founder's thesis, the problem and the boundaries of Anyone as a project in development."
       },
       {
         "date": "2027-01-02",
@@ -181,8 +181,8 @@
         "time": "18:00",
         "format": "thought",
         "id": "TM-033",
-        "slug": "tominds-ambition-not-achievement",
-        "intent_family": "understand the status of ToMinds as an ambition and the evidence required to assess its development"
+        "slug": "anyone-ambition-not-achievement",
+        "intent_family": "understand the status of Anyone as an ambition and the evidence required to assess its development"
       },
       {
         "date": "2027-01-03",
@@ -426,6 +426,6 @@
       }
     ]
   },
-  "next_action": "Phase 0 rebrand ToMinds -> Anyone pending. Scheduled publishing paused (workflow cron disabled). Calendar rescheduled to 4/day 09:00/12:00/15:00/18:00 Europe/Rome for 46 unpublished pieces (2026-12-30 to 2027-01-10).",
+  "next_action": "Phase 0 rebrand Anyone -> Anyone pending. Scheduled publishing paused (workflow cron disabled). Calendar rescheduled to 4/day 09:00/12:00/15:00/18:00 Europe/Rome for 46 unpublished pieces (2026-12-30 to 2027-01-10).",
   "resume_command": "cd zero-ai-slop-worktree && npx tsc --noEmit && npm run build && node scripts/verify.js"
 }

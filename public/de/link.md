@@ -1,6 +1,6 @@
 # Links | Mattia Ciuni
 
-> Founder & CEO von ToMinds, ein Intelligence Network, das die Human Intelligence Economy erkundet. Building intelligence. Staying human.
+> Founder & CEO von Anyone, ein Intelligence Network, das die Human Intelligence Economy erkundet. Building intelligence. Staying human.
 
 - URL: https://mattiaciuni.com/de/link
 - Type: Page

@@ -1,16 +1,18 @@
 import { SITE_ORIGIN } from "./site-origin";
 import { withSiteSettings } from "./cms-settings";
 import { identity } from "./identity";
+import { BRAND } from "./brand";
 
 const siteDefaults = {
-  // Current brand: ToMinds (one word, capital T and M).
+  // Current brand: Anyone (one word, capital A), official website https://anyoneis.com.
   name: "Mattia Ciuni",
   // Definitive founder-approved identity.
   role: identity.role,
   tagline: identity.tagline,
-  currentProject: identity.currentProject,
-  currentProjectPath: "/work/tominds/",
-  archivePath: "/work/archive/",
+  currentProject: BRAND.name,
+  companyWebsite: BRAND.website,
+  currentProjectPath: BRAND.workPath,
+  archivePath: BRAND.archivePath,
   // Archived earlier company: kept for preserved articles, job feeds and the
   // archive pages. It is never presented as the current company.
   historicalCompany: {

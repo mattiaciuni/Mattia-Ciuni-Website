@@ -77,7 +77,7 @@ function openPackage(path) {
   const stat = statSync(path);
   if (stat.isDirectory()) return { dir: path, cleanup: () => {} };
   if (!/\.zip$/i.test(path)) fail(`not a folder or a .zip: ${path}`);
-  const dir = mkdtempSync(join(tmpdir(), "tominds-editorial-"));
+  const dir = mkdtempSync(join(tmpdir(), "anyone-editorial-"));
   const result =
     process.platform === "win32"
       ? spawnSync("powershell.exe", [

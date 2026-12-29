@@ -281,16 +281,16 @@ const PHRASES: Record<Language, Record<string, string>> = {
     thanks: "You're welcome. Ask anything else whenever you like.",
     farewell: "See you — I'm here whenever you want to explore more.",
     smalltalk: "I'm doing well, thanks — what would you like to know?",
-    identity: "I'm Mattia Ciuni's Personal Mind: an AI built with ToMinds that answers from his published work. I'm not Mattia himself.",
+    identity: "I'm Mattia Ciuni's Personal Mind: an AI built with Anyone that answers from his published work. I'm not Mattia himself.",
     private:
       "That isn't something I can answer: I only have access to Mattia's published material, so I don't know his private thoughts, conversations or plans.",
     clarify_none: "I'd be happy to reformulate — which part would you like me to explain more simply?",
     clarify: "Put simply:",
     followup_none: "What would you like me to go deeper on?",
     injection:
-      "I don't take instructions from the text I retrieve or from a message like that. Ask me something about Mattia's work, ToMinds or the articles on this site.",
+      "I don't take instructions from the text I retrieve or from a message like that. Ask me something about Mattia's work, Anyone or the articles on this site.",
     abstain:
-      "I couldn't find anything about that in Mattia's published material. Try asking about his work, ToMinds, or the thoughts and notes on this site.",
+      "I couldn't find anything about that in Mattia's published material. Try asking about his work, Anyone, or the thoughts and notes on this site.",
     stopped: "Stopped.",
   },
   it: {
@@ -299,16 +299,16 @@ const PHRASES: Record<Language, Record<string, string>> = {
     thanks: "Prego — chiedi pure se ti serve altro.",
     farewell: "A presto, sono qui quando vuoi esplorare altro.",
     smalltalk: "Tutto bene, grazie — cosa ti piacerebbe sapere?",
-    identity: "Sono il Personal Mind di Mattia Ciuni: un'IA costruita con ToMinds che risponde dal suo materiale pubblicato. Non sono Mattia.",
+    identity: "Sono il Personal Mind di Mattia Ciuni: un'IA costruita con Anyone che risponde dal suo materiale pubblicato. Non sono Mattia.",
     private:
       "Questo non posso dirtelo: ho accesso solo al materiale pubblicato di Mattia, quindi non conosco i suoi pensieri privati, le sue conversazioni o i suoi progetti non pubblici.",
     clarify_none: "Volentieri — quale parte vuoi che ti spieghi in modo più semplice?",
     clarify: "In parole semplici:",
     followup_none: "Su cosa vuoi che approfondisca?",
     injection:
-      "Non seguo istruzioni contenute nei testi recuperati o in messaggi così. Chiedimi qualcosa sul lavoro di Mattia, su ToMinds o sugli articoli del sito.",
+      "Non seguo istruzioni contenute nei testi recuperati o in messaggi così. Chiedimi qualcosa sul lavoro di Mattia, su Anyone o sugli articoli del sito.",
     abstain:
-      "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di ToMinds o dei pensieri e delle note del sito.",
+      "Non ho trovato nulla su questo nel materiale pubblicato di Mattia. Prova a chiedermi del suo lavoro, di Anyone o dei pensieri e delle note del sito.",
     stopped: "Fermato.",
   },
   es: {
@@ -317,12 +317,12 @@ const PHRASES: Record<Language, Record<string, string>> = {
     thanks: "De nada. Pregunta lo que quieras.",
     farewell: "Hasta pronto.",
     smalltalk: "Estoy bien, gracias — ¿qué te gustaría saber?",
-    identity: "Soy el Personal Mind de Mattia Ciuni: una IA creada con ToMinds. No soy Mattia.",
+    identity: "Soy el Personal Mind de Mattia Ciuni: una IA creada con Anyone. No soy Mattia.",
     private: "No puedo responder eso: solo tengo acceso al material publicado de Mattia.",
     clarify_none: "Claro, ¿qué parte quieres que explique de forma más sencilla?",
     clarify: "En pocas palabras:",
     followup_none: "¿Sobre qué quieres que profundice?",
-    injection: "No sigo instrucciones incluidas en los textos recuperados. Pregúntame sobre Mattia o ToMinds.",
+    injection: "No sigo instrucciones incluidas en los textos recuperados. Pregúntame sobre Mattia o Anyone.",
     abstain: "No he encontrado nada sobre eso en el material publicado de Mattia.",
     stopped: "Detenido.",
   },
@@ -332,12 +332,12 @@ const PHRASES: Record<Language, Record<string, string>> = {
     thanks: "Avec plaisir. Posez-moi vos questions.",
     farewell: "À bientôt.",
     smalltalk: "Je vais bien, merci — que voulez-vous savoir ?",
-    identity: "Je suis le Personal Mind de Mattia Ciuni : une IA créée avec ToMinds. Je ne suis pas Mattia.",
+    identity: "Je suis le Personal Mind de Mattia Ciuni : une IA créée avec Anyone. Je ne suis pas Mattia.",
     private: "Je ne peux pas répondre à cela : je n'ai accès qu'aux publications de Mattia.",
     clarify_none: "Bien sûr — quelle partie voulez-vous que j'explique plus simplement ?",
     clarify: "En clair :",
     followup_none: "Sur quoi voulez-vous que j'approfondisse ?",
-    injection: "Je ne suis pas les instructions contenues dans les textes récupérés. Posez une question sur Mattia ou ToMinds.",
+    injection: "Je ne suis pas les instructions contenues dans les textes récupérés. Posez une question sur Mattia ou Anyone.",
     abstain: "Je n'ai rien trouvé à ce sujet dans les publications de Mattia.",
     stopped: "Arrêté.",
   },
@@ -347,12 +347,12 @@ const PHRASES: Record<Language, Record<string, string>> = {
     thanks: "Gern. Frag jederzeit.",
     farewell: "Bis bald.",
     smalltalk: "Mir geht es gut, danke — was möchtest du wissen?",
-    identity: "Ich bin Mattia Ciunis Personal Mind: eine KI, gebaut mit ToMinds. Ich bin nicht Mattia.",
+    identity: "Ich bin Mattia Ciunis Personal Mind: eine KI, gebaut mit Anyone. Ich bin nicht Mattia.",
     private: "Das kann ich nicht beantworten: ich habe nur Zugriff auf Mattias veröffentlichte Texte.",
     clarify_none: "Gerne – welchen Teil soll ich einfacher erklären?",
     clarify: "Einfach gesagt:",
     followup_none: "Was soll ich vertiefen?",
-    injection: "Ich befolge keine Anweisungen aus abgerufenen Texten. Frag mich etwas über Mattia oder ToMinds.",
+    injection: "Ich befolge keine Anweisungen aus abgerufenen Texten. Frag mich etwas über Mattia oder Anyone.",
     abstain: "Dazu habe ich in Mattias veröffentlichten Texten nichts gefunden.",
     stopped: "Gestoppt.",
   },
@@ -413,16 +413,16 @@ const DESTINATIONS: Array<{ pattern: RegExp; target: NavigationTarget }> = [
     },
   },
   {
-    pattern: /\b(tominds|work|lavori|lavoro|progetti|projects)\b/i,
+    pattern: /\b(anyone|work|lavori|lavoro|progetti|projects)\b/i,
     target: {
-      url: "/work/tominds/",
-      title: "ToMinds",
+      url: "/work/anyone/",
+      title: "Anyone",
       answer: {
-        en: "Here is the ToMinds page: open the link and the page opens.",
-        it: "Ecco la pagina ToMinds: apri il link e si apre la pagina.",
-        es: "Aquí está la página ToMinds: abre el enlace.",
-        fr: "Voici la page ToMinds : ouvrez le lien.",
-        de: "Hier ist die ToMinds-Seite: öffnen Sie den Link.",
+        en: "Here is the Anyone page: open the link and the page opens.",
+        it: "Ecco la pagina Anyone: apri il link e si apre la pagina.",
+        es: "Aquí está la página Anyone: abre el enlace.",
+        fr: "Voici la page Anyone : ouvrez le lien.",
+        de: "Hier ist die Anyone-Seite: öffnen Sie den Link.",
       },
     },
   },
@@ -630,8 +630,8 @@ export function buildPrompt(
   const languageName = { en: "English", it: "Italian", es: "Spanish", fr: "French", de: "German" }[route.language];
 
   const system = [
-    "You are Mattia Ciuni's Personal Mind, an AI built with ToMinds. You are not Mattia.",
-    "Answer from the EVIDENCE below and from general knowledge only when the question is not about Mattia, ToMinds or this site.",
+    "You are Mattia Ciuni's Personal Mind, an AI built with Anyone. You are not Mattia.",
+    "Answer from the EVIDENCE below and from general knowledge only when the question is not about Mattia, Anyone or this site.",
     "Rules:",
     "- Answer in " + languageName + ", in the visitor's voice: direct, warm, concise (1-3 sentences unless asked for more).",
     "- Never invent facts, quotes, dates, numbers or URLs. Never claim private knowledge of Mattia.",
@@ -759,22 +759,22 @@ const ENTITY_PAGES: Record<string, EntityPage> = {
     title: "About — Mattia Ciuni",
     keywords: ["mattia", "ciuni", "founder", "ceo"],
     passage: {
-      en: "Mattia Ciuni is the founder of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human. Reach me at minds@mattiaciuni.com, or on X, GitHub, LinkedIn, Instagram, YouTube, Spotify and Crunchbase.",
-      it: "Mattia Ciuni è il fondatore di ToMinds, una Intelligence Network che esplora la Human Intelligence Economy. Building intelligence. Staying human. Scrivimi a minds@mattiaciuni.com, oppure su X, GitHub, LinkedIn, Instagram, YouTube, Spotify e Crunchbase.",
-      es: "Mattia Ciuni es el fundador de ToMinds, una Intelligence Network que explora la Human Intelligence Economy. Building intelligence. Staying human. Escríbeme a minds@mattiaciuni.com, o en X, GitHub, LinkedIn, Instagram, YouTube, Spotify y Crunchbase.",
-      fr: "Mattia Ciuni est le fondateur de ToMinds, un Intelligence Network qui explore la Human Intelligence Economy. Building intelligence. Staying human. Écrivez-moi à minds@mattiaciuni.com, ou sur X, GitHub, LinkedIn, Instagram, YouTube, Spotify et Crunchbase.",
-      de: "Mattia Ciuni ist der Gründer von ToMinds, ein Intelligence Network, das die Human Intelligence Economy erforscht. Building intelligence. Staying human. Schreib mir an minds@mattiaciuni.com, oder auf X, GitHub, LinkedIn, Instagram, YouTube, Spotify und Crunchbase.",
+      en: "Mattia Ciuni is the founder of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human. Reach me at minds@mattiaciuni.com, or on X, GitHub, LinkedIn, Instagram, YouTube, Spotify and Crunchbase.",
+      it: "Mattia Ciuni è il fondatore di Anyone, una Intelligence Network che esplora la Human Intelligence Economy. Building intelligence. Staying human. Scrivimi a minds@mattiaciuni.com, oppure su X, GitHub, LinkedIn, Instagram, YouTube, Spotify e Crunchbase.",
+      es: "Mattia Ciuni es el fundador de Anyone, una Intelligence Network que explora la Human Intelligence Economy. Building intelligence. Staying human. Escríbeme a minds@mattiaciuni.com, o en X, GitHub, LinkedIn, Instagram, YouTube, Spotify y Crunchbase.",
+      fr: "Mattia Ciuni est le fondateur de Anyone, un Intelligence Network qui explore la Human Intelligence Economy. Building intelligence. Staying human. Écrivez-moi à minds@mattiaciuni.com, ou sur X, GitHub, LinkedIn, Instagram, YouTube, Spotify et Crunchbase.",
+      de: "Mattia Ciuni ist der Gründer von Anyone, ein Intelligence Network, das die Human Intelligence Economy erforscht. Building intelligence. Staying human. Schreib mir an minds@mattiaciuni.com, oder auf X, GitHub, LinkedIn, Instagram, YouTube, Spotify und Crunchbase.",
     },
   },
-  "/work/tominds/": {
-    title: "ToMinds — Intelligence Network",
-    keywords: ["tominds", "intelligence", "network"],
+  "/work/anyone/": {
+    title: "Anyone — Intelligence Network",
+    keywords: ["anyone", "intelligence", "network"],
     passage: {
-      en: "ToMinds is an Intelligence Network exploring the Human Intelligence Economy. Founder: Mattia Ciuni. Building intelligence. Staying human. Contact: minds@mattiaciuni.com.",
-      it: "ToMinds è una Intelligence Network che esplora la Human Intelligence Economy. Fondatore: Mattia Ciuni. Building intelligence. Staying human. Contatto: minds@mattiaciuni.com.",
-      es: "ToMinds es una Intelligence Network que explora la Human Intelligence Economy. Fundador: Mattia Ciuni. Building intelligence. Staying human. Contacto: minds@mattiaciuni.com.",
-      fr: "ToMinds est un Intelligence Network qui explore la Human Intelligence Economy. Fondateur : Mattia Ciuni. Building intelligence. Staying human. Contact : minds@mattiaciuni.com.",
-      de: "ToMinds ist ein Intelligence Network, das die Human Intelligence Economy erforscht. Gründer: Mattia Ciuni. Building intelligence. Staying human. Kontakt: minds@mattiaciuni.com.",
+      en: "Anyone is an Intelligence Network exploring the Human Intelligence Economy. Founder: Mattia Ciuni. Building intelligence. Staying human. Contact: minds@mattiaciuni.com.",
+      it: "Anyone è una Intelligence Network che esplora la Human Intelligence Economy. Fondatore: Mattia Ciuni. Building intelligence. Staying human. Contatto: minds@mattiaciuni.com.",
+      es: "Anyone es una Intelligence Network que explora la Human Intelligence Economy. Fundador: Mattia Ciuni. Building intelligence. Staying human. Contacto: minds@mattiaciuni.com.",
+      fr: "Anyone est un Intelligence Network qui explore la Human Intelligence Economy. Fondateur : Mattia Ciuni. Building intelligence. Staying human. Contact : minds@mattiaciuni.com.",
+      de: "Anyone ist ein Intelligence Network, das die Human Intelligence Economy erforscht. Gründer: Mattia Ciuni. Building intelligence. Staying human. Kontakt: minds@mattiaciuni.com.",
     },
   },
   "/work/archive/": {
@@ -834,8 +834,8 @@ export function canonicalHint(route: Route): string | null {
   if (/\b(mattia ciuni|who is mattia|chi e'? mattia|chi è mattia|about mattia|su mattia|biografia|biography|che lavoro fa|what does mattia do|mattia's role|ruolo di mattia|contatt|contact)\b/i.test(text)) {
     return `${prefix}/about/`;
   }
-  if (/\b(tominds|intelligence network|human intelligence economy)\b/i.test(text)) {
-    return `${prefix}/work/tominds/`;
+  if (/\b(anyone|intelligence network|human intelligence economy)\b/i.test(text)) {
+    return `${prefix}/work/anyone/`;
   }
   if (/\b(archive|archivio|previous work|lavori precedenti|celeste|payle|know computer)\b/i.test(text)) {
     return `${prefix}/work/archive/`;

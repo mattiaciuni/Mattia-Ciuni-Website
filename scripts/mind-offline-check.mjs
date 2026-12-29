@@ -47,7 +47,7 @@ const registered = await page.evaluate(async () => {
 record("sw · registered and controlling the page", registered.ok && registered.controlled, JSON.stringify(registered));
 
 /* 2. Visit a second page so two navigations are cached, then go offline */
-await page.goto(`${BASE}/work/tominds/`, { waitUntil: "load" });
+await page.goto(`${BASE}/work/anyone/`, { waitUntil: "load" });
 await page.waitForTimeout(1200);
 await page.goto(`${BASE}/`, { waitUntil: "load" });
 await page.waitForTimeout(1200);
@@ -59,7 +59,7 @@ const cachesBefore = await page.evaluate(async () => {
 });
 record(
   "sw · visited pages are stored",
-  cachesBefore.pageKeys.includes("/") && cachesBefore.pageKeys.includes("/work/tominds/"),
+  cachesBefore.pageKeys.includes("/") && cachesBefore.pageKeys.includes("/work/anyone/"),
   JSON.stringify(cachesBefore.pageKeys),
 );
 
@@ -76,7 +76,7 @@ record(
   JSON.stringify(offlineHome),
 );
 
-await page.goto(`${BASE}/work/tominds/`, { waitUntil: "load", timeout: 15000 }).catch(() => undefined);
+await page.goto(`${BASE}/work/anyone/`, { waitUntil: "load", timeout: 15000 }).catch(() => undefined);
 const offlineWork = await page.evaluate(() => ({
   title: document.title,
   heading: (document.querySelector("h1")?.textContent ?? "").trim().slice(0, 60),
@@ -84,7 +84,7 @@ const offlineWork = await page.evaluate(() => ({
 }));
 record(
   "offline · reload of a second visited page still renders",
-  /ToMinds|Mattia/i.test(`${offlineWork.title} ${offlineWork.heading}`) && offlineWork.body > 200,
+  /Anyone|Mattia/i.test(`${offlineWork.title} ${offlineWork.heading}`) && offlineWork.body > 200,
   JSON.stringify(offlineWork),
 );
 

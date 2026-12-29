@@ -6,9 +6,9 @@ import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 
-const pageTitle = "Work — Founder & CEO of ToMinds";
+const pageTitle = "Work — Founder & CEO of Anyone";
 const description =
-  "Mattia Ciuni is the Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
+  "Mattia Ciuni is the Founder & CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.";
 const card = socialImages("/og.png", pageTitle);
 const base = site.url.replace(/\/$/, "");
 
@@ -39,7 +39,7 @@ const workJsonLd = {
   mainEntity: {
     "@type": "ItemList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "ToMinds", url: `${base}${identity.currentProjectPath}` },
+      { "@type": "ListItem", position: 1, name: "Anyone", url: `${base}${identity.currentProjectPath}` },
       { "@type": "ListItem", position: 2, name: "Public archive", url: `${base}${identity.archivePath}` },
     ],
   },
@@ -59,22 +59,22 @@ export default function WorkPage() {
           Building intelligence. Staying human.
         </h1>
         <p className="mt-6 max-w-[600px] text-lg leading-relaxed text-text-paragraph">
-          Mattia Ciuni is the Founder &amp; CEO of ToMinds, an Intelligence Network exploring a new economy of work where human knowledge, experience and perspectives become more valuable.
+          Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring a new economy of work where human knowledge, experience and perspectives become more valuable.
         </p>
       </section>
 
-      <section id="work-tominds" aria-labelledby="work-tominds-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
+      <section id="work-anyone" aria-labelledby="work-anyone-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="work-tominds-title" className="font-serif text-3xl font-medium">ToMinds</h2>
+          <h2 id="work-anyone-title" className="font-serif text-3xl font-medium">Anyone</h2>
           <span className="text-sm text-gray-1000">Intelligence Network · {identity.status}</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
-          ToMinds explores the Human Intelligence Economy: human knowledge networks, human agency, and AI that amplifies rather than replaces people. The thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable.
+          Anyone explores the Human Intelligence Economy: human knowledge networks, human agency, and AI that amplifies rather than replaces people. The thesis is that the next economic revolution should not make human intelligence economically irrelevant. It should make human intelligence more valuable.
         </p>
         <p className="mt-4 max-w-[600px] text-text-paragraph">
           This is a vision in development. No launch date, pricing, live capability, funding or legal registration is claimed here.
         </p>
-        <Link href={site.currentProjectPath} className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read about ToMinds →</Link>
+        <Link href={site.currentProjectPath} className="mt-5 inline-flex article-underline text-sm text-gray-1000">Read about Anyone →</Link>
       </section>
 
       <section id="archive" aria-labelledby="archive-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
@@ -93,7 +93,7 @@ export default function WorkPage() {
       <nav aria-label="Explore the work" className="border-t border-gray-300">
         <Link href="/about/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">About Mattia Ciuni</span>
-          <span className="text-sm text-gray-1000">Founder &amp; CEO of ToMinds →</span>
+          <span className="text-sm text-gray-1000">Founder &amp; CEO of Anyone →</span>
         </Link>
         <Link href="/thoughts/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">Thoughts</span>

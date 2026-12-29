@@ -86,8 +86,8 @@ if (builtFor !== SITE_ORIGIN) {
 check("post: canonical", post.includes(`rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/"`));
 check("index: og:image absolute", index.includes(`og:image" content="${PROD}/og.png"`));
 check("index: og:site_name", index.includes('og:site_name" content="Mattia Ciuni"'));
-check("index: title uses entity and current role", index.includes("Mattia Ciuni | Founder of ToMinds"));
-check("index: role links bold ToMinds", (index.includes("Founder &amp; CEO of") || index.includes("Founder & CEO of")) && index.includes('href="/work/tominds/"') && index.includes(">ToMinds</a>"));
+check("index: title uses entity and current role", index.includes("Mattia Ciuni | Founder of Anyone"));
+check("index: role links bold Anyone", (index.includes("Founder &amp; CEO of") || index.includes("Founder & CEO of")) && index.includes('href="/work/anyone/"') && index.includes(">Anyone</a>"));
 check("index: tagline present", index.includes("Building intelligence. Staying human."));
 check("index: WebSite identity", !!ldJson(index).find((j) => j["@type"] === "WebSite" && j.name === "Mattia Ciuni" && j.url === PROD));
 check("post: og:type article", post.includes('og:type" content="article"'));
@@ -105,8 +105,8 @@ check("index: Google Search Console verification", index.includes('name="google-
 const person = ldJson(index).find((j) => j["@type"] === "Person");
 const organization = ldJson(index).find((j) => j["@type"] === "Organization");
 const worksForId = person?.worksFor?.["@id"] || person?.worksFor?.url;
-check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder of ToMinds" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "ToMinds" && person.sameAs.length === 7);
-check("index: Organization JSON-LD valid", !!organization && organization.name === "ToMinds" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
+check("index: Person JSON-LD valid", !!person && person.name === "Mattia Ciuni" && person.jobTitle === "Founder of Anyone" && !!person.worksFor && !!organization && organization["@id"] === worksForId && organization.name === "Anyone" && person.sameAs.length === 7);
+check("index: Organization JSON-LD valid", !!organization && organization.name === "Anyone" && organization.url === "https://anyoneis.com" && organization.founder?.["@id"] === person?.["@id"] && organization.slogan === "Building intelligence. Staying human.");
 const art = ldJson(post).find((j) => j["@type"] === "BlogPosting");
 check("post: BlogPosting JSON-LD valid", !!art && !!art.headline && !!art.datePublished && !!art.author);
 // Ogni articolo pubblicato ha la sua edizione audio: il JSON-LD del BlogPosting
@@ -208,7 +208,7 @@ check(
 );
 check(
   "podcast: items carry enclosure, duration and stable guid",
-  podcastXml.includes("<enclosure ") && podcastXml.includes("<itunes:duration>") && podcastXml.includes("<guid isPermaLink=\"false\">") && podcastXml.includes("urn:tominds:editorial-audio:"),
+  podcastXml.includes("<enclosure ") && podcastXml.includes("<itunes:duration>") && podcastXml.includes("<guid isPermaLink=\"false\">") && podcastXml.includes("urn:anyone:editorial-audio:"),
 );
 check(
   "podcast: AI-generated narration is disclosed",
@@ -338,7 +338,21 @@ check(
     note.includes("rel=\"alternate\" type=\"text/markdown\"")
 );
 const aiIndexJson = JSON.parse(read("ai/index.json"));
-check("ai-view: index.json is valid and lists every published article", aiIndexJson.version === 1 && aiIndexJson.pages.filter((p) => p.type === "article").length === postCount && aiIndexJson.brand.company === "Anyone" && aiIndexJson.brand.website === "https://anyoneis.com");
+check("ai-view: index.json is valid and lists every published article", aiIndexJson.version === 1 && aiIndexJson.pages.filter((p) => p.type === "article").length === postCount && aiIndexJson.brand.name === "Anyone" && aiIndexJson.brand.domain === "anyoneis.com" && aiIndexJson.brand.website === "https://anyoneis.com");
+check("brand: canonical surfaces carry Anyone and https://anyoneis.com", index.includes("https://anyoneis.com") && read("about/index.html").includes("https://anyoneis.com") && read("work/anyone/index.html").includes("https://anyoneis.com") && read("llms.txt").includes("https://anyoneis.com") && read("llms-full.txt").includes("https://anyoneis.com"));
+const textFilesIn = (dir, acc = []) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) textFilesIn(file, acc);
+    else if (/\.(html|txt|json|xml|md|js|css|svg)$/.test(entry.name)) acc.push(file);
+  }
+  return acc;
+};
+const retiredBrandHits = textFilesIn(out)
+  .filter((file) => new RegExp("to" + "minds", "i").test(fs.readFileSync(file, "utf8")))
+  .map((file) => path.relative(out, file));
+check("brand: no public output mentions the retired brand name", retiredBrandHits.length === 0);
+if (retiredBrandHits.length) console.log("     retired brand found in:", retiredBrandHits.slice(0, 8).join(", "));
 check("ai-view: section pages exist (home, about, articles, research, work)", ["ai/index.html", "ai/about/index.html", "ai/articles/index.html", "ai/research/index.html", "ai/work/index.html"].every((f) => fs.existsSync(path.join(out, f))));
 const aiSample = read("ai/articles/money-layer-for-ai-agents/index.html");
 check("ai-view: article page is pure semantic HTML without CSS, JS or images", aiSample.includes("<article>") && !/<script|<style|<img|<svg|\sstyle=|\son[a-z]+=/i.test(aiSample));

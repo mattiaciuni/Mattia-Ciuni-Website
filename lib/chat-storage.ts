@@ -1,6 +1,6 @@
 import { mix32 } from "@/lib/wasm-math";
 
-const DB_NAME = "tominds-site";
+const DB_NAME = "anyone-site";
 const STORE = "chat";
 const LS_KEY = "mattia-ciuni-ai-chat";
 

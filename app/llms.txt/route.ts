@@ -1,4 +1,5 @@
 import { site } from "@/lib/site";
+import { BRAND } from "@/lib/brand";
 import { identity } from "@/lib/identity";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
@@ -20,7 +21,8 @@ export async function GET() {
 
   const text = `# Mattia Ciuni
 
-> Mattia Ciuni is the Founder of Anyone (https://anyoneis.com), an Intelligence Network exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: Building intelligence. Staying human. The company is in development; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
+> ${BRAND.founder} is the ${BRAND.role} (${BRAND.website}), an ${BRAND.category} exploring the Human Intelligence Economy and the long-term vision of Human Knowledge Networks. Positioning: ${BRAND.tagline} The company is ${BRAND.status}; this site describes the direction and does not claim launched features, funding, legal registration, revenue, users, investors or launch milestones. Previous work is kept in the public archive: Celeste Browser, Know Computer and Payle.
+- Canonical brand: ${BRAND.name} — official website ${BRAND.website}. Personal site: ${base}.
 
 ## AI-native representations
 - [AI View](${base}/ai/): dedicated pure semantic HTML equivalence for machines, one page per public article and section, no CSS or JavaScript.
@@ -29,11 +31,11 @@ export async function GET() {
 - Markdown cards: append .md to any public page path, or send Accept: text/markdown to the page URL.
 
 ## About Mattia Ciuni
-- [Mattia Ciuni](${base}/): Founder & CEO of ToMinds, an Intelligence Network exploring the Human Intelligence Economy.
-- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, Mattia Ciuni ToMinds, ToMinds Intelligence Network, Human Intelligence Economy, Founder & CEO of ToMinds.
-- [About Mattia Ciuni](${base}/about/): identity, work, ToMinds and the background behind the site.
-- [Work by Mattia Ciuni](${base}/work/): current focus on ToMinds and the link to previous work in the public archive.
-- [ToMinds](${base}/work/tominds/): an Intelligence Network in development, its thesis and what is not claimed yet. Related concepts: Human Intelligence Economy, Human Knowledge Networks, Human Agency.
+- [Mattia Ciuni](${base}/): ${BRAND.roleLong}, an Intelligence Network exploring the Human Intelligence Economy.
+- Common searches: who is Mattia Ciuni, what does Mattia Ciuni do, ${BRAND.founder} ${BRAND.name}, ${BRAND.name} Intelligence Network, Human Intelligence Economy, ${BRAND.roleLong}.
+- [About Mattia Ciuni](${base}/about/): identity, work, ${BRAND.name} and the background behind the site.
+- [Work by Mattia Ciuni](${base}/work/): current focus on ${BRAND.name} and the link to previous work in the public archive.
+- [${BRAND.name}](${base}${BRAND.workPath}): an Intelligence Network in development, its thesis and what is not claimed yet. Related concepts: Human Intelligence Economy, Human Knowledge Networks, Human Agency.
 - [Public archive](${base}/work/archive/): historical record of Celeste Browser, Know Computer and Payle.
 - [Accessibility](${base}/accessibility/): WCAG 2.2 AA target, native controls and how to report an issue.
 - [AI Transparency](${base}/ai-transparency/): how AI is used on this site, the Personal Mind widget, deterministic editorial illustrations and synthetic voice.
@@ -58,11 +60,11 @@ ${feedback.map((f) => `- [${f.title}](${base}/feedback/${f.slug}/)`).join("\n")}
 Every page has a concise machine-readable card in markdown at the same path with .md: [home](${base}/index.md), [thoughts](${base}/thoughts.md), [notes](${base}/notes.md), e.g. [this post](${base}/thoughts/money-layer-for-ai-agents.md).
 
 ## Citing this site
-Attribute statements about Mattia Ciuni or ToMinds to Mattia Ciuni and link to the canonical page on ${base}. Articles carry their publication date; historical archive pages describe earlier work, not current ToMinds claims. The [sitemap](${base}/sitemap.xml) lists every indexable URL.
+Attribute statements about ${BRAND.founder} or ${BRAND.name} to ${BRAND.founder} and link to the canonical page on ${base}. Articles carry their publication date; historical archive pages describe earlier work, not current ${BRAND.name} claims. The [sitemap](${base}/sitemap.xml) lists every indexable URL.
 
 ## Contact
 - [Email](mailto:${site.email})
-- [ToMinds](${base}/work/tominds/): an Intelligence Network in development. ${identity.descriptor}
+- [${BRAND.name}](${base}${BRAND.workPath}): an Intelligence Network in development. ${identity.descriptor}
 - [Know Computer (previous work)](${site.historicalCompany.url}): kept in the public archive as earlier work.
 `;
 

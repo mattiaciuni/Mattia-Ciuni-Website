@@ -25,17 +25,17 @@ const COPY: Record<string, Copy> = {
   en: {
     headline: "Explore my mind.",
     instructions: "Ask me anything. Type or talk.",
-    attribution: "POWERED BY TOMINDS",
+    attribution: "POWERED BY ANYONE",
     disclosure:
-      "This is Mattia Ciuni's AI-powered Personal Mind, built with ToMinds. Explore his published knowledge, ideas and perspectives through conversation. It is AI, not Mattia himself.",
+      "This is Mattia Ciuni's AI-powered Personal Mind, built with Anyone. Explore his published knowledge, ideas and perspectives through conversation. It is AI, not Mattia himself.",
     dismiss: "Dismiss",
   },
   it: {
     headline: "Esplora la mia mente.",
     instructions: "Chiedimi qualsiasi cosa. Scrivi o parla.",
-    attribution: "POWERED BY TOMINDS",
+    attribution: "POWERED BY ANYONE",
     disclosure:
-      "Questo è il Personal Mind di Mattia Ciuni, un'IA costruita con ToMinds. Esplora la sua conoscenza pubblicata, le idee e le prospettive attraverso la conversazione. È un'IA, non Mattia.",
+      "Questo è il Personal Mind di Mattia Ciuni, un'IA costruita con Anyone. Esplora la sua conoscenza pubblicata, le idee e le prospettive attraverso la conversazione. È un'IA, non Mattia.",
     dismiss: "Chiudi",
   },
 };

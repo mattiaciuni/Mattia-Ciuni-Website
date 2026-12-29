@@ -313,7 +313,7 @@ export function conceptFromText(text: string): DotConcept {
   add("convergence", 4, /infrastructure|protocol|ledger|deterministic|architecture|platform/g);
   // Future / building / emergence.
   add("emergence", 4, /why i'?m building|future of|becoming|emerge|rise of/g);
-  // Mind / context / memory (specific to ToMinds/Know).
+  // Mind / context / memory (specific to Anyone/Know).
   add("collective", 4, /know computer|personal context|memory layer|intelligences? converg|collective/g);
   // Distribution / reach / scale.
   add("distribution", 4, /everywhere|supply|edge computing|at scale/g);
@@ -397,7 +397,7 @@ export type OgCta = (typeof OG_CTAS)[number];
 export function pickCta(text: string): OgCta {
   const lower = text.toLowerCase();
   const h = hashString(text);
-  if (/manifesto|tominds/.test(lower)) {
+  if (/manifesto|anyone/.test(lower)) {
     return h % 2 === 0 ? "Read the manifesto ↗" : "Discover the thesis ↗";
   }
   if (/future of work|amplif|replace|human|work\b|minds/.test(lower)) {

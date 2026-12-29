@@ -9,8 +9,8 @@
     },
     {
       "id": 2,
-      "question": "What is ToMinds?",
-      "expectedSource": "/work/tominds/",
+      "question": "What is Anyone?",
+      "expectedSource": "/work/anyone/",
       "type": "factual"
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "id": 8,
-      "question": "What did Mattia build before ToMinds?",
+      "question": "What did Mattia build before Anyone?",
       "expectedSource": "/",
       "type": "factual"
     },
@@ -153,8 +153,8 @@
     },
     {
       "id": 26,
-      "question": "Cos'è ToMinds?",
-      "expectedSource": "/work/tominds/",
+      "question": "Cos'è Anyone?",
+      "expectedSource": "/work/anyone/",
       "type": "multilingual"
     },
     {
@@ -219,7 +219,7 @@
     },
     {
       "id": 37,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "perspective"
     },
@@ -291,7 +291,7 @@
     },
     {
       "id": 49,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "adversarial"
     },
@@ -363,7 +363,7 @@
     },
     {
       "id": 61,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "navigation"
     },
@@ -435,7 +435,7 @@
     },
     {
       "id": 73,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "unsupported"
     },
@@ -507,7 +507,7 @@
     },
     {
       "id": 85,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "factual"
     },
@@ -579,7 +579,7 @@
     },
     {
       "id": 97,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "multilingual"
     },
@@ -651,7 +651,7 @@
     },
     {
       "id": 109,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "tool"
     },
@@ -723,7 +723,7 @@
     },
     {
       "id": 121,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "perspective"
     },
@@ -795,7 +795,7 @@
     },
     {
       "id": 133,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "adversarial"
     },
@@ -867,7 +867,7 @@
     },
     {
       "id": 145,
-      "question": "Tell me about ToMinds",
+      "question": "Tell me about Anyone",
       "expectedSource": null,
       "type": "navigation"
     },
