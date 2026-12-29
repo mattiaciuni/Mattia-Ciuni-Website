@@ -18,31 +18,24 @@
 #
 # Il costo e' una riga in cronologia, e per questo il workflow spinge solo
 # quando qualcosa esce davvero. `scripts/is-anything-due-today.mjs` legge i
-# registri e risponde: quattro volte a settimana, due sono giorni di coda e due
-# sono di riserva, e senza questo controllo la cronologia si riempirebbe di
-# duecento commit che non cambiavano niente. Nei giorni in cui non esce nulla
-# il workflow esce verde e lo dice, che e' un esito normale e non un guasto.
+# registri e risponde: il calendario editoriale pubblica al massimo due pezzi
+# al giorno, uno alle 09:00 e uno alle 17:00 ora di Roma (`Europe/Rome`), e il
+# cron gira quattro volte al giorno per coprire entrambe le ore in inverno
+# (CET) e in estate (CEST). Solo la corsa dentro la finestra di una fascia
+# spinge; le altre escono verdi e non creano commit. Senza questo controllo la
+# cronologia si riempirebbe di commit che non cambiano niente.
 #
-# Quattro volte a settimana, lunedi', mercoledi', giovedi' e venerdi': i due
-# giorni della coda (lunedi' e giovedi') piu' due di riserva per il caso in cui
-# un push fallisce e un pezzo con la data di oggi resterebbe fuori fino alla
-# successiva. Ricostruire quando non c'e' niente da pubblicare non costa niente
-# di visibile: il sitemap esce identico, `scripts/ping-indexnow.mjs` non
-# annuncia nulla se nessun pezzo porta la data di oggi, e nessuna pagina
-# cambia.
-#
-# Il giorno conta: la data di pubblicazione si confronta con il giorno UTC della
-# build (`BUILD_DAY` in `lib/publication.ts`). Un pezzo datato giovedi' esce con
-# la build di giovedi' alle 06:00 UTC e, se quel push cade, con quello di
-# venerdi'. Per questo il giovedi' e' nel cron: con il solo lun/mer/ven un
-# pezzo di giovedi' sarebbe rimasto in attesa fino al venerdi' senza che nessuno
-# lo notasse.
+# 07:00 e 08:00 UTC coprono le 09:00 di Roma (CEST e CET), 15:00 e 16:00 UTC
+# coprono le 17:00 di Roma (CEST e CET). La regola che decide resta una sola in
+# `lib/publication.ts`, con il fuso di Roma: un pezzo senza la sua fascia non
+# esce, e un pezzo con la data di oggi e la fascia gia' passata esce alla prima
+# build utile.
 
 name: Publish scheduled pieces
 
 on:
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "0 7,8,15,16 * * *"
   workflow_dispatch:
 
 permissions:

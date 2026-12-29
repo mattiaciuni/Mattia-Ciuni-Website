@@ -1,5 +1,5 @@
 import { loadCmsCollection, mergeCmsCollection } from "./cms-content";
-import { isPublished } from "./publication";
+import { isNewToday, isPublished } from "./publication";
 
 export type Block =
   | { type: "p"; text: string }
@@ -15,6 +15,7 @@ export interface Post {
   category: string;
   description: string;
   date: string; // YYYY-MM-DD
+  time?: "09:00" | "17:00"; // Europe/Rome publication slot
   updated?: string;
   tags: string[];
   keywords: string[];
@@ -2709,7 +2710,8 @@ const raw: Post[] = [
     title: "Why I'm Building ToMinds",
     category: "Thoughts",
     description: "Why I'm building ToMinds: an approach to connecting human knowledge through AI while keeping evidence, identity and permission intact.",
-    date: "2027-01-05",
+    date: "2027-01-10",
+    time: "17:00",
     tags: ["ToMinds","Human intelligence","Building in public"],
     keywords: ["building ToMinds","intelligence network","human knowledge","human centered AI","human intelligence economy"],
     content: [
@@ -3257,7 +3259,8 @@ const raw: Post[] = [
     title: "What Makes a Mind More Than a Profile",
     category: "Thoughts",
     description: "A mind should be understood as a human-directed, contextual representation of knowledge and authority, not a more extensive social media profile.",
-    date: "2026-12-30",
+    date: "2027-01-09",
+    time: "17:00",
     tags: ["Digital identity", "Personal knowledge", "Human agency"],
     keywords: ["digital identity profile", "human-directed knowledge", "verifiable credentials", "contextual identity", "personal knowledge representation"],
     content: [
@@ -3347,7 +3350,8 @@ const raw: Post[] = [
     title: "Making Intelligence Abundant",
     category: "Thoughts",
     description: "Abundant intelligence means delivering useful assistance at lower total cost while protecting expert attention, learning and work quality.",
-    date: "2026-12-30",
+    date: "2027-01-14",
+    time: "17:00",
     tags: ["Intelligence economy", "AI productivity", "Knowledge work"],
     keywords: ["abundant intelligence", "AI productivity", "cost of assistance", "expert attention", "knowledge work economics"],
     content: [
@@ -3393,7 +3397,8 @@ const raw: Post[] = [
     title: "The Difference Between a Platform and an Institution",
     category: "Thoughts",
     description: "Platform governance takes on institutional responsibilities through continuity, dispute resolution and participants' durable expectations.",
-    date: "2026-12-30",
+    date: "2027-01-02",
+    time: "09:00",
     tags: ["Institutions", "Platform governance", "Technology markets"],
     keywords: ["platform and institution", "platform governance", "institutional continuity", "participation rules", "institutional trust"],
     content: [
@@ -3441,6 +3446,7 @@ const raw: Post[] = [
     category: "Thoughts",
     description: "Building in public means making decisions, evidence and corrections visible without confusing transparency with exposure or performance.",
     date: "2026-12-30",
+    time: "09:00",
     tags: ["Founder philosophy", "Product development", "Accountability"],
     keywords: ["building in public", "founder transparency", "public development", "product changelog", "decision records"],
     content: [
@@ -3483,7 +3489,8 @@ const raw: Post[] = [
     title: "Why Old Essays Should Stay Online With Context",
     category: "Thoughts",
     description: "A lasting essay archive preserves earlier reasoning, flags outdated claims, maintains links and carries meaningful corrections into search systems.",
-    date: "2026-12-30",
+    date: "2027-01-05",
+    time: "09:00",
     tags: ["Writing", "Knowledge management", "Trust"],
     keywords: ["old essays online", "personal knowledge archive", "editorial corrections", "persistent URLs", "version history"],
     content: [
@@ -3570,7 +3577,8 @@ const raw: Post[] = [
     title: "A Founder Should Be Willing to Change Direction",
     category: "Thoughts",
     description: "A founder should distinguish the purpose of a company from its current strategy, and change course when evidence undermines an important assumption.",
-    date: "2026-12-30",
+    date: "2027-01-09",
+    time: "09:00",
     tags: ["Founder philosophy", "Strategy", "Product development"],
     keywords: ["founder changing direction", "startup pivot", "evidence based strategy", "decision records", "product discovery"],
     content: [
@@ -3659,7 +3667,8 @@ const raw: Post[] = [
     title: "Evidence Should Come Before Product Announcements",
     category: "Thoughts",
     description: "A product announcement should describe what was demonstrated, how it was evaluated and which limitations remain.",
-    date: "2026-12-31",
+    date: "2027-01-01",
+    time: "09:00",
     tags: ["Founder philosophy", "Product communications", "Trust"],
     keywords: ["evidence before announcements", "product launch claims", "evidence based communication", "software evaluation", "startup transparency"],
     content: [
@@ -3703,7 +3712,8 @@ const raw: Post[] = [
     title: "Choosing a Company Name That Can Grow With the Work",
     category: "Thoughts",
     description: "A practical approach to choosing a company name for clarity, distinction, digital identity and long-term coherence without prescribing a brand mythology.",
-    date: "2026-12-31",
+    date: "2027-01-12",
+    time: "09:00",
     tags: ["Founder philosophy", "Brand identity", "Company building"],
     keywords: ["choosing a company name", "startup naming", "brand identity", "digital identifiers", "company name strategy"],
     content: [
@@ -3747,7 +3757,8 @@ const raw: Post[] = [
     title: "ToMinds Is an Ambition, Not an Achievement",
     category: "Thoughts",
     description: "ToMinds is an Intelligence Network in development. Its ambition should be understood separately from the evidence that would establish a working network.",
-    date: "2026-12-31",
+    date: "2027-01-16",
+    time: "17:00",
     tags: ["ToMinds", "Intelligence Network", "Company building"],
     keywords: ["ToMinds ambition", "intelligence network in development", "product maturity", "evidence of progress", "human intelligence network"],
     content: [
@@ -3791,7 +3802,8 @@ const raw: Post[] = [
     title: "Problem-First Discovery Starts Before the Search Query",
     category: "Thoughts",
     description: "Problem-first discovery matches a person's actual problem to evidence and expertise, rather than asking them to guess the right keywords.",
-    date: "2026-12-31",
+    date: "2027-01-14",
+    time: "09:00",
     tags: ["Intelligence Network", "Information retrieval", "Product design"],
     keywords: ["problem first discovery", "conversational search", "human knowledge network", "expert discovery", "search intent"],
     content: [
@@ -3830,7 +3842,8 @@ const raw: Post[] = [
     title: "Expert Discovery Without Knowing Someone's Name",
     category: "Thoughts",
     description: "Expert discovery should rank attributable work, relevant capability and availability instead of assuming the user already knows a specialist.",
-    date: "2026-12-31",
+    date: "2027-01-06",
+    time: "09:00",
     tags: ["Intelligence Network", "Expert discovery", "Knowledge work"],
     keywords: ["expert discovery", "finding relevant experts", "expertise search", "knowledge network", "evidence based discovery"],
     content: [
@@ -3870,7 +3883,8 @@ const raw: Post[] = [
     title: "From Knowledge to Capability: The Missing Interface",
     category: "Thoughts",
     description: "The transition from knowledge to capability requires a defined action, evidence of competence and explicit permission, not merely a fluent answer.",
-    date: "2026-12-31",
+    date: "2027-01-21",
+    time: "17:00",
     tags: ["Intelligence Network", "Agent architecture", "Authorization"],
     keywords: ["knowledge to capability", "AI agent capability", "scoped permissions", "human intelligence network", "knowledge systems"],
     content: [
@@ -3911,7 +3925,8 @@ const raw: Post[] = [
     title: "From Capability to a Verified Outcome",
     category: "Thoughts",
     description: "A verified outcome requires evidence that a specific authorized action met agreed success criteria. A successful response alone is not enough.",
-    date: "2027-01-01",
+    date: "2027-01-07",
+    time: "09:00",
     tags: ["Agent architecture", "Verified outcomes", "Trust"],
     keywords: ["verified outcome", "AI agent execution", "verification receipts", "outcome based services", "capability verification"],
     content: [
@@ -3952,7 +3967,8 @@ const raw: Post[] = [
     title: "What Makes an Answer Useful?",
     category: "Thoughts",
     description: "A useful answer depends on relevance, evidence, uncertainty and the user's next decision. Fluency and length are weak substitutes.",
-    date: "2027-01-01",
+    date: "2027-01-11",
+    time: "09:00",
     tags: ["Knowledge systems", "Evaluation", "AI assistants"],
     keywords: ["what makes an answer useful", "useful AI answers", "answer quality evaluation", "information relevance", "knowledge retrieval"],
     content: [
@@ -3993,7 +4009,8 @@ const raw: Post[] = [
     title: "Why Perspective Matters Alongside Facts",
     category: "Thoughts",
     description: "Perspective and facts serve different roles in knowledge systems. Preserve evidence, disclose assumptions and explain how interpretations differ.",
-    date: "2027-01-01",
+    date: "2027-01-18",
+    time: "17:00",
     tags: ["Human intelligence", "Knowledge systems", "Epistemology"],
     keywords: ["perspective and facts", "human perspectives", "knowledge representation", "subjective judgment", "AI interpretation"],
     content: [
@@ -4035,7 +4052,8 @@ const raw: Post[] = [
     title: "How Experience Differs From Expertise",
     category: "Thoughts",
     description: "Experience and expertise overlap without being identical. Learn how context, demonstrated competence and feedback distinguish useful knowledge.",
-    date: "2027-01-01",
+    date: "2027-01-11",
+    time: "17:00",
     tags: ["Human intelligence", "Expertise", "Knowledge discovery"],
     keywords: ["experience vs expertise", "demonstrated expertise", "human knowledge", "expertise verification", "context specific knowledge"],
     content: [
@@ -4076,7 +4094,8 @@ const raw: Post[] = [
     title: "The Case for Multiple Human Perspectives",
     category: "Thoughts",
     description: "Multiple human perspectives help only when the system preserves independent evidence, relevant differences and the limits of collective judgment.",
-    date: "2027-01-01",
+    date: "2026-12-31",
+    time: "09:00",
     tags: ["Collective intelligence", "Human perspectives", "Decision making"],
     keywords: ["multiple human perspectives", "collective intelligence", "independent judgments", "group decision making", "knowledge network"],
     content: [
@@ -4160,6 +4179,7 @@ const raw: Post[] = [
     category: "Thoughts",
     description: "Knowledge corrections need a visible record, versioned sources and invalidation of dependent answers rather than a silent rewrite.",
     date: "2027-01-01",
+    time: "17:00",
     tags: ["Knowledge networks", "Data integrity", "AI retrieval"],
     keywords: ["knowledge corrections", "knowledge network", "source revision", "retrieval invalidation", "correction workflow"],
     content: [
@@ -4210,7 +4230,8 @@ const raw: Post[] = [
     title: "Why Discovery Should Not Reward Popularity Alone",
     category: "Thoughts",
     description: "Popularity bias can distort discovery by confusing historical exposure with expertise. A knowledge network should rank for the problem.",
-    date: "2027-01-02",
+    date: "2027-01-17",
+    time: "09:00",
     tags: ["Discovery", "Knowledge networks", "Ranking", "Trust"],
     keywords: ["popularity bias", "expert discovery", "knowledge network", "position bias", "ranking relevance"],
     content: [
@@ -4260,7 +4281,8 @@ const raw: Post[] = [
     title: "Why Relevant People Are Hard to Find",
     category: "Thoughts",
     description: "Expert finding is not merely people search. It requires evidence of relevant experience, realistic availability, and a reason for each introduction.",
-    date: "2027-01-02",
+    date: "2027-01-19",
+    time: "17:00",
     tags: ["Expert discovery", "Human intelligence", "Knowledge networks"],
     keywords: ["expert finding", "find relevant people", "expertise discovery", "human intelligence network", "knowledge matching"],
     content: [
@@ -4305,7 +4327,8 @@ const raw: Post[] = [
     title: "The Need for Freshness in a Knowledge Network",
     category: "Thoughts",
     description: "Knowledge freshness requires effective dates, source validation and question-specific expiry rather than rankings based only on publication time.",
-    date: "2027-01-02",
+    date: "2027-01-04",
+    time: "17:00",
     tags: ["Knowledge networks", "Information retrieval", "Data integrity"],
     keywords: ["knowledge freshness", "knowledge network", "source validation", "time aware retrieval", "stale information"],
     content: [
@@ -4358,7 +4381,8 @@ const raw: Post[] = [
     title: "Mapping Context Without Exploiting It",
     category: "Thoughts",
     description: "Context mapping can connect people to relevant human knowledge without turning their private information into a permanent behavioral profile.",
-    date: "2027-01-02",
+    date: "2027-01-16",
+    time: "09:00",
     tags: ["Privacy", "Knowledge networks", "Context", "Product design"],
     keywords: ["context mapping", "privacy by design", "personal knowledge network", "data minimization", "context-aware AI"],
     content: [
@@ -4403,7 +4427,8 @@ const raw: Post[] = [
     title: "How to Compare Conflicting Sources",
     category: "Thoughts",
     description: "Compare conflicting sources by aligning their claims, evidence, methods and scope instead of averaging disagreements into confident answers.",
-    date: "2027-01-02",
+    date: "2027-01-13",
+    time: "09:00",
     tags: ["Evidence", "Knowledge networks", "Decision-making"],
     keywords: ["compare conflicting sources", "source evaluation", "evidence synthesis", "knowledge provenance", "AI uncertainty"],
     content: [
@@ -4450,6 +4475,7 @@ const raw: Post[] = [
     category: "Thoughts",
     description: "Design serendipity into knowledge discovery with meaningful detours, finite exploration, and recommendations that help people finish their work.",
     date: "2027-01-02",
+    time: "17:00",
     tags: ["Discovery", "Product design", "Knowledge networks"],
     keywords: ["serendipity in knowledge discovery", "serendipitous recommendations", "finite discovery", "recommender systems", "meaningful exploration"],
     content: [
@@ -4494,6 +4520,7 @@ const raw: Post[] = [
     category: "Thoughts",
     description: "A trustworthy knowledge network needs provenance, scoped authority, accountable corrections and evidence that survives a confident answer.",
     date: "2027-01-03",
+    time: "17:00",
     tags: ["Knowledge networks", "Trust", "Provenance", "AI governance"],
     keywords: ["trustworthy knowledge network", "knowledge provenance", "AI accountability", "human intelligence network", "verifiable answers"],
     content: [
@@ -4542,7 +4569,8 @@ const raw: Post[] = [
     title: "The Cold Start Problem in Human Intelligence",
     category: "Thoughts",
     description: "The cold start problem in an intelligence network combines missing interaction data, limited contributor coverage and unproven demand.",
-    date: "2027-01-03",
+    date: "2027-01-10",
+    time: "09:00",
     tags: ["Knowledge networks", "Discovery", "Marketplace design", "Recommendation"],
     keywords: ["cold start problem", "intelligence network", "marketplace cold start", "knowledge discovery", "recommender systems"],
     content: [
@@ -4593,7 +4621,8 @@ const raw: Post[] = [
     title: "How a Network Can Respect Local Context",
     category: "Thoughts",
     description: "A global knowledge network should distinguish language, local conditions and institutional context rather than treating translation as universal relevance.",
-    date: "2027-01-03",
+    date: "2027-01-07",
+    time: "17:00",
     tags: ["Localization", "Knowledge networks", "Human intelligence"],
     keywords: ["local context in knowledge networks", "knowledge localization", "global knowledge network", "local expertise", "context-aware retrieval"],
     content: [
@@ -4640,7 +4669,8 @@ const raw: Post[] = [
     title: "A Market for Knowledge Is Not a Market for Attention",
     category: "Thoughts",
     description: "A knowledge market should be designed around useful transfer, accountable transactions and the ability for people to leave with a resolved question.",
-    date: "2027-01-03",
+    date: "2027-01-06",
+    time: "17:00",
     tags: ["Human Intelligence Economy", "Knowledge markets", "Business models"],
     keywords: ["knowledge market", "attention economy", "human intelligence economy", "knowledge monetization", "platform incentives"],
     content: [
@@ -4686,7 +4716,8 @@ const raw: Post[] = [
     title: "How Knowledge Can Generate Repeatable Revenue",
     category: "Thoughts",
     description: "Knowledge can support repeatable revenue through reusable resources, ongoing maintenance and scoped services without promising effortless income.",
-    date: "2027-01-03",
+    date: "2027-01-15",
+    time: "09:00",
     tags: ["Human Intelligence Economy", "Knowledge markets", "Creator economics"],
     keywords: ["knowledge revenue", "repeatable revenue", "knowledge monetization", "creator licensing", "human intelligence economy"],
     content: [
@@ -4732,7 +4763,8 @@ const raw: Post[] = [
     title: "What Real Economic Backing Means for Intelligence",
     category: "Thoughts",
     description: "Real economic backing separates earned value from promotional credits, pending funds and withdrawable balances in a knowledge marketplace.",
-    date: "2027-01-03",
+    date: "2027-01-19",
+    time: "09:00",
     tags: ["Intelligence economy", "Payments", "Marketplace design", "Trust"],
     keywords: ["real economic backing", "knowledge marketplace economics", "withdrawable balance", "marketplace ledger", "promotional credits"],
     content: [
@@ -4782,7 +4814,8 @@ const raw: Post[] = [
     title: "Why Free Credits Are Not Cash",
     category: "Thoughts",
     description: "Promotional credits are service entitlements, not automatically cash. Understand their lifecycle, cost, redemption limits and economic meaning.",
-    date: "2027-01-04",
+    date: "2027-01-18",
+    time: "09:00",
     tags: ["Knowledge markets", "Platform economics", "Product design"],
     keywords: ["free credits are not cash", "promotional credits", "service credits", "credit redemption", "platform economics"],
     content: [
@@ -4829,7 +4862,8 @@ const raw: Post[] = [
     title: "The Difference Between Value and Activity",
     category: "Thoughts",
     description: "Activity is observable; value must be interpreted against an objective, evidence of progress and the consequences of the work involved.",
-    date: "2027-01-04",
+    date: "2027-01-08",
+    time: "09:00",
     tags: ["Product metrics", "Human Intelligence Economy", "Evaluation"],
     keywords: ["difference between value and activity", "outcome measurement", "product metrics", "knowledge value", "human intelligence economy"],
     content: [
@@ -4927,7 +4961,8 @@ const raw: Post[] = [
     title: "Who Should Pay for Intelligence?",
     category: "Thoughts",
     description: "The payer, recipient and contributor can be different participants. Design intelligence funding around transparent value, scope and independence.",
-    date: "2027-01-04",
+    date: "2027-01-21",
+    time: "09:00",
     tags: ["Human Intelligence Economy", "Platform economics", "Access"],
     keywords: ["who should pay for intelligence", "knowledge funding", "knowledge marketplace", "multisided platforms", "human intelligence economy"],
     content: [
@@ -4973,7 +5008,8 @@ const raw: Post[] = [
     title: "What a Fair Commission Should Pay For",
     category: "Thoughts",
     description: "A commission should pay for identifiable network services, not simply access to a person. A practical cost and value framework for knowledge markets.",
-    date: "2027-01-04",
+    date: "2027-01-08",
+    time: "17:00",
     tags: ["Intelligence economy", "Marketplace design", "Pricing"],
     keywords: ["fair commission", "marketplace fees", "knowledge network pricing", "platform economics", "creator earnings"],
     content: [
@@ -5020,7 +5056,8 @@ const raw: Post[] = [
     title: "How an Economic Network Should Handle Disputes",
     category: "Thoughts",
     description: "Disputes in knowledge markets need scoped agreements, reversible settlement and accessible review. A design for evidence-led conflict resolution.",
-    date: "2027-01-04",
+    date: "2026-12-30",
+    time: "17:00",
     tags: ["Intelligence economy", "Trust", "Dispute resolution"],
     keywords: ["online dispute resolution", "knowledge marketplace disputes", "payment settlement", "evidence led review", "fair marketplace"],
     content: [
@@ -5065,7 +5102,8 @@ const raw: Post[] = [
     title: "Why Subsidies Need an Exit Plan",
     category: "Thoughts",
     description: "Free credits can help a knowledge marketplace start, but the subsidy needs a budget, measurable learning objectives and a clear path to real demand.",
-    date: "2027-01-04",
+    date: "2027-01-05",
+    time: "17:00",
     tags: ["Startup economics", "Intelligence economy", "Network effects"],
     keywords: ["marketplace subsidies", "network effects", "free credits", "marketplace unit economics", "sustainable growth"],
     content: [
@@ -5108,7 +5146,8 @@ const raw: Post[] = [
     title: "Pricing Knowledge Without Pricing Human Worth",
     category: "Thoughts",
     description: "A knowledge marketplace should price scoped contributions instead of ranking the value of people. How product design can preserve that distinction.",
-    date: "2027-01-05",
+    date: "2026-12-31",
+    time: "17:00",
     tags: ["Human intelligence", "Marketplace design", "Human dignity"],
     keywords: ["pricing human knowledge", "human worth", "expertise pricing", "knowledge economy", "human centered AI"],
     content: [
@@ -5151,7 +5190,8 @@ const raw: Post[] = [
     title: "What Sustainable Network Economics Would Look Like",
     category: "Thoughts",
     description: "A sustainable intelligence network connects funded demand, fair contributor earnings and measurable outcomes to reliable unit economics.",
-    date: "2027-01-05",
+    date: "2027-01-20",
+    time: "09:00",
     tags: ["Unit economics", "Intelligence Network", "Engineering"],
     keywords: ["sustainable network economics", "cost per outcome", "unit economics", "knowledge marketplace", "network sustainability"],
     content: [
@@ -5237,7 +5277,8 @@ const raw: Post[] = [
     title: "Introducing the Idea of Minders",
     category: "Thoughts",
     description: "Minders are a proposed way for people to share knowledge, retain control and participate in the value of useful intelligence.",
-    date: "2027-01-05",
+    date: "2027-01-20",
+    time: "17:00",
     tags: ["ToMinds", "Human intelligence", "Work", "Consent"],
     keywords: ["Minders", "human intelligence network", "knowledge services", "expert discovery", "future of work"],
     content: [
@@ -5279,7 +5320,8 @@ const raw: Post[] = [
     title: "Can Knowledge Earn While Its Owner Is Offline?",
     category: "Thoughts",
     description: "An offline knowledge contribution can be valuable if it is licensed, maintainable and funded. Why asynchronous earnings are not guaranteed passive income.",
-    date: "2027-01-05",
+    date: "2027-01-13",
+    time: "17:00",
     tags: ["Human intelligence", "Knowledge licensing", "Future of work"],
     keywords: ["asynchronous knowledge earnings", "knowledge licensing", "human expertise", "AI representations", "creator compensation"],
     content: [
@@ -5322,7 +5364,8 @@ const raw: Post[] = [
     title: "The Difference Between a Digital Twin and a Job",
     category: "Thoughts",
     description: "A digital representation can help with specific tasks, but it does not inherit a person’s employment obligations, authority or accountability.",
-    date: "2027-01-05",
+    date: "2027-01-17",
+    time: "17:00",
     tags: ["Digital twins", "Future of work", "AI governance"],
     keywords: ["digital twin versus job", "human AI representation", "task delegation", "worker autonomy", "AI accountability"],
     content: [
@@ -5365,7 +5408,8 @@ const raw: Post[] = [
     title: "Why Expertise Should Not Require a Following",
     category: "Thoughts",
     description: "Expertise without a following can be hard to discover. A better knowledge network would distinguish relevance from public reach.",
-    date: "2027-01-05",
+    date: "2027-01-12",
+    time: "17:00",
     tags: ["Expert discovery", "Human intelligence", "Attention", "ToMinds"],
     keywords: ["expertise without a following", "expert discovery", "expert relevance", "human knowledge network", "attention economy"],
     content: [
@@ -5462,7 +5506,8 @@ const raw: Post[] = [
     title: "From Credential to Demonstrable Capability",
     category: "Thoughts",
     description: "Demonstrable capability requires more than a verified credential. Evidence of specific work can make expert discovery more trustworthy.",
-    date: "2027-01-06",
+    date: "2027-01-15",
+    time: "17:00",
     tags: ["Human intelligence", "Credentials", "Expert discovery", "Hiring"],
     keywords: ["demonstrable capability", "verifiable credentials", "skills based assessment", "expert discovery", "evidence of skills"],
     content: [
@@ -5509,7 +5554,8 @@ const raw: Post[] = [
     title: "The Economics of Apprenticeship in an AI Era",
     category: "Thoughts",
     description: "The economics of apprenticeship change when AI reduces routine work. Teams need to budget for the creation of future expertise.",
-    date: "2027-01-06",
+    date: "2027-01-04",
+    time: "09:00",
     tags: ["Future of work", "Apprenticeship", "Artificial intelligence", "Economics"],
     keywords: ["economics of apprenticeship", "AI apprenticeship", "career development", "work based learning", "expertise transfer"],
     content: [
@@ -5559,7 +5605,8 @@ const raw: Post[] = [
     title: "The Right to Stop Monetizing Your Identity",
     category: "Thoughts",
     description: "A consented digital intelligence should support withdrawal from monetization, with clear limits for past transactions, data and future use.",
-    date: "2027-01-06",
+    date: "2027-01-03",
+    time: "09:00",
     tags: ["Consent", "Digital identity", "Privacy", "Human intelligence"],
     keywords: ["monetizing your identity", "digital identity consent", "AI representation withdrawal", "data revocation", "intelligence network privacy"],
     content: [
@@ -5617,9 +5664,11 @@ export const posts: (Post & { readingMinutes: number })[] = merged
   // rotta, sitemap, feed, card, liste correlate, link in fondo — legge da
   // questo elenco, quindi un pezzo non ancora pubblico non puo' trapelare da
   // una superficie che qualcuno si e' dimenticato di filtrare.
-  .filter((p) => isPublished(p.date))
+  .filter((p) => isPublished(p.date, p.time))
   .map((p) => ({ ...p, readingMinutes: minutesOf(p.content) }))
-  .sort((a, b) => (a.date < b.date ? 1 : -1));
+  .sort((a, b) =>
+    a.date < b.date ? 1 : a.date > b.date ? -1 : (b.time ?? "").localeCompare(a.time ?? ""),
+  );
 
 /**
  * Gli slug che questa build ha appena reso pubblici.
@@ -5629,12 +5678,13 @@ export const posts: (Post & { readingMinutes: number })[] = merged
  * senso con un elenco fisso di indirizzi scritto nello script.
  */
 export function publishedToday(): (Post & { readingMinutes: number })[] {
-  return posts.filter(
-    (p) =>
-      isPublished(p.date) && p.date === new Date().toISOString().slice(0, 10),
-  );
+  return posts.filter((p) => isNewToday(p.date, p.time));
 }
 
 export function getPost(slug: string) {
   return posts.find((p) => p.slug === slug);
 }
+
+/** Pezzi registrati ma non ancora pubblici: la coda editoriale. Serve alla
+ *  pipeline delle immagini per preparare le card prima della data di uscita. */
+export const scheduledPosts: Post[] = merged.filter((p) => !isPublished(p.date, p.time));

@@ -1,5 +1,5 @@
 {
-  "state_version": 6,
+  "state_version": 7,
   "candidate_count": 600,
   "editorial_inventory_count": 750,
   "cornerstone_candidates": 12,
@@ -9,8 +9,8 @@
   "branch": "tominds/editorial-excellence",
   "full_drafts_in_kit": 1,
   "founder_approved": 12,
-  "scheduled": 51,
-  "published": 12,
+  "scheduled": 46,
+  "published": 47,
   "social_published": 0,
   "editorial_execution": {
     "inventory_file": "EDITORIAL_INVENTORY.csv",
@@ -20,12 +20,352 @@
     "total_topics": 750,
     "cornerstone_candidates": 12,
     "cornerstone_status": "cornerstone_candidate_unapproved",
-    "planned_time_et": "09:00",
-    "timezone": "America/New_York",
+    "timezone": "Europe/Rome",
     "approved_articles": 0,
     "new_full_drafts_published": 0,
-    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-tominds. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all."
+    "notes": "Infrastructure recovered from kit. 1 draft available: why-im-building-tominds. 750 topics in inventory, 600 legacy candidates. 0 published. Founder approval pending for all.",
+    "schedule_policy": {
+      "timezone": "Europe/Rome",
+      "max_per_day": 2,
+      "slots": [
+        "09:00",
+        "17:00"
+      ],
+      "cron_utc": [
+        "07:00",
+        "08:00",
+        "15:00",
+        "16:00"
+      ],
+      "future_start": "2026-12-30",
+      "future_end": "2027-01-21",
+      "note": "At most 2 pieces per day at 09:00 and 17:00 Europe/Rome. Published pieces (2026-12-28 and 2026-12-29) are preserved. TM-001 reconciled into why-im-building-tominds (canonical URL kept)."
+    },
+    "calendar": [
+      {
+        "date": "2026-12-30",
+        "time": "09:00",
+        "id": "TM-026",
+        "slug": "building-in-public-with-evidence",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2026-12-30",
+        "time": "17:00",
+        "id": "TM-077",
+        "slug": "how-an-economic-network-should-handle-disputes",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2026-12-31",
+        "time": "09:00",
+        "id": "TM-048",
+        "slug": "multiple-human-perspectives",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2026-12-31",
+        "time": "17:00",
+        "id": "TM-079",
+        "slug": "pricing-knowledge-without-pricing-human-worth",
+        "intent_family": "explore"
+      },
+      {
+        "date": "2027-01-01",
+        "time": "09:00",
+        "id": "TM-031",
+        "slug": "evidence-before-announcements",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-01",
+        "time": "17:00",
+        "id": "TM-051",
+        "slug": "a-network-that-learns-from-corrections",
+        "intent_family": "design"
+      },
+      {
+        "date": "2027-01-02",
+        "time": "09:00",
+        "id": "TM-016",
+        "slug": "the-difference-between-a-platform-and-an-institution",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-02",
+        "time": "17:00",
+        "id": "TM-057",
+        "slug": "the-value-of-serendipity-without-endless-scrolling",
+        "intent_family": "design"
+      },
+      {
+        "date": "2027-01-03",
+        "time": "09:00",
+        "id": "TM-100",
+        "slug": "the-right-to-stop-monetizing-your-identity",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-03",
+        "time": "17:00",
+        "id": "TM-058",
+        "slug": "what-makes-a-knowledge-network-trustworthy",
+        "intent_family": "evaluate"
+      },
+      {
+        "date": "2027-01-04",
+        "time": "09:00",
+        "id": "TM-098",
+        "slug": "the-economics-of-apprenticeship-in-an-ai-era",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-04",
+        "time": "17:00",
+        "id": "TM-054",
+        "slug": "the-need-for-freshness-in-a-knowledge-network",
+        "intent_family": "explain"
+      },
+      {
+        "date": "2027-01-05",
+        "time": "09:00",
+        "id": "TM-027",
+        "slug": "why-old-essays-should-stay-online",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-05",
+        "time": "17:00",
+        "id": "TM-078",
+        "slug": "why-subsidies-need-an-exit-plan",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2027-01-06",
+        "time": "09:00",
+        "id": "TM-042",
+        "slug": "expert-discovery-without-knowing-a-name",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-06",
+        "time": "17:00",
+        "id": "TM-061",
+        "slug": "a-market-for-knowledge-is-not-a-market-for-attention",
+        "intent_family": "distinguish"
+      },
+      {
+        "date": "2027-01-07",
+        "time": "09:00",
+        "id": "TM-044",
+        "slug": "from-capability-to-verified-outcome",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-07",
+        "time": "17:00",
+        "id": "TM-060",
+        "slug": "how-a-network-can-respect-local-context",
+        "intent_family": "design"
+      },
+      {
+        "date": "2027-01-08",
+        "time": "09:00",
+        "id": "TM-065",
+        "slug": "the-difference-between-value-and-activity",
+        "intent_family": "distinguish"
+      },
+      {
+        "date": "2027-01-08",
+        "time": "17:00",
+        "id": "TM-076",
+        "slug": "what-a-fair-commission-should-pay-for",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-09",
+        "time": "09:00",
+        "id": "TM-029",
+        "slug": "when-a-founder-should-change-direction",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2027-01-09",
+        "time": "17:00",
+        "id": "TM-013",
+        "slug": "what-makes-a-mind-more-than-a-profile",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-10",
+        "time": "09:00",
+        "id": "TM-059",
+        "slug": "the-cold-start-problem-in-human-intelligence",
+        "intent_family": "explain"
+      },
+      {
+        "date": "2027-01-10",
+        "time": "17:00",
+        "id": "TM-001",
+        "slug": "why-im-building-tominds",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "09:00",
+        "id": "TM-045",
+        "slug": "what-makes-an-answer-useful",
+        "intent_family": "understand and evaluate"
+      },
+      {
+        "date": "2027-01-11",
+        "time": "17:00",
+        "id": "TM-047",
+        "slug": "how-experience-differs-from-expertise",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-12",
+        "time": "09:00",
+        "id": "TM-032",
+        "slug": "choosing-a-company-name",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2027-01-12",
+        "time": "17:00",
+        "id": "TM-087",
+        "slug": "why-expertise-should-not-require-a-following",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-13",
+        "time": "09:00",
+        "id": "TM-056",
+        "slug": "how-to-compare-conflicting-sources",
+        "intent_family": "evaluate"
+      },
+      {
+        "date": "2027-01-13",
+        "time": "17:00",
+        "id": "TM-083",
+        "slug": "can-knowledge-earn-while-its-owner-is-offline",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2027-01-14",
+        "time": "09:00",
+        "id": "TM-041",
+        "slug": "problem-first-discovery",
+        "intent_family": "understand and design"
+      },
+      {
+        "date": "2027-01-14",
+        "time": "17:00",
+        "id": "TM-015",
+        "slug": "why-i-want-intelligence-to-be-abundant",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-15",
+        "time": "09:00",
+        "id": "TM-062",
+        "slug": "how-knowledge-can-generate-repeatable-revenue",
+        "intent_family": "explore"
+      },
+      {
+        "date": "2027-01-15",
+        "time": "17:00",
+        "id": "TM-096",
+        "slug": "from-credential-to-demonstrable-capability",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-16",
+        "time": "09:00",
+        "id": "TM-055",
+        "slug": "mapping-context-without-exploiting-it",
+        "intent_family": "design"
+      },
+      {
+        "date": "2027-01-16",
+        "time": "17:00",
+        "id": "TM-033",
+        "slug": "tominds-ambition-not-achievement",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-17",
+        "time": "09:00",
+        "id": "TM-052",
+        "slug": "why-discovery-should-not-reward-popularity-alone",
+        "intent_family": "explain"
+      },
+      {
+        "date": "2027-01-17",
+        "time": "17:00",
+        "id": "TM-084",
+        "slug": "the-difference-between-a-digital-twin-and-a-job",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-18",
+        "time": "09:00",
+        "id": "TM-064",
+        "slug": "why-free-credits-are-not-cash",
+        "intent_family": "distinguish"
+      },
+      {
+        "date": "2027-01-18",
+        "time": "17:00",
+        "id": "TM-046",
+        "slug": "why-perspective-matters-alongside-facts",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-19",
+        "time": "09:00",
+        "id": "TM-063",
+        "slug": "what-real-economic-backing-means",
+        "intent_family": "explain"
+      },
+      {
+        "date": "2027-01-19",
+        "time": "17:00",
+        "id": "TM-053",
+        "slug": "why-relevant-people-are-hard-to-find",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-20",
+        "time": "09:00",
+        "id": "TM-080",
+        "slug": "what-sustainable-network-economics-would-look-like",
+        "intent_family": "learn"
+      },
+      {
+        "date": "2027-01-20",
+        "time": "17:00",
+        "id": "TM-082",
+        "slug": "introducing-the-idea-of-minders",
+        "intent_family": "understand"
+      },
+      {
+        "date": "2027-01-21",
+        "time": "09:00",
+        "id": "TM-067",
+        "slug": "who-should-pay-for-intelligence",
+        "intent_family": "compare"
+      },
+      {
+        "date": "2027-01-21",
+        "time": "17:00",
+        "id": "TM-043",
+        "slug": "from-knowledge-to-capability",
+        "intent_family": "understand"
+      }
+    ]
   },
-  "next_action": "12 articles published 2026-12-28; 51 scheduled through 2027-01-07; TM-001 held as revision.",
-  "resume_command": "cd repo && git checkout tominds/editorial-excellence && npx tsc --noEmit && npm run build && npx playwright test"
+  "next_action": "47 articles published through 2026-12-29; 46 scheduled 2/day at 09:00 and 17:00 Europe/Rome from 2026-12-30 to 2027-01-21; new cumulative ZIPs feed the queue through scripts/editorial-queue.mjs with dedupe and the same 2/day cap.",
+  "resume_command": "cd zero-ai-slop-worktree && npx tsc --noEmit && npm run build && node scripts/verify.js"
 }

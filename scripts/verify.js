@@ -135,30 +135,76 @@ check("note: BreadcrumbList valid", !!noteCrumb && noteCrumb.itemListElement.len
 // posto: se il filtro e la sua copia si separano, cade un controllo e lo dice.
 // Un pezzo scritto oggi con la data fra due settimane è una bozza: sta nel
 // registro, non nell'export, e non deve essere contato qui.
-const BUILD_DAY = new Date().toISOString().slice(0, 10);
-const publishedSlugs = (file) => {
-  const source = readFileSync(path.join(__dirname, "..", file), "utf8");
-  // Le due chiavi si prendono dalla stessa finestra, come fa `scripts/og.ps1`:
-  // `slug` e la prima `date` che lo segue appartengono allo stesso oggetto.
-  return [...source.matchAll(/slug:\s*"([^"]+)"[\s\S]*?date:\s*"([^"]+)"/g)]
-    .filter((m) => m[2] <= BUILD_DAY)
-    .map((m) => m[1]);
+const romeParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Rome",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+}).formatToParts(new Date());
+const romeValue = (type) => romeParts.find((p) => p.type === type)?.value ?? "00";
+const BUILD_DAY = `${romeValue("year")}-${romeValue("month")}-${romeValue("day")}`;
+const BUILD_MINUTES = Number(romeValue("hour")) * 60 + Number(romeValue("minute"));
+const slotMinutes = (time) => {
+  if (!time) return 0;
+  const [h, m] = time.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
 };
+const isPublic = (date, time) =>
+  date < BUILD_DAY || (date === BUILD_DAY && (!time || slotMinutes(time) <= BUILD_MINUTES));
+const entriesOf = (file) => {
+  const source = readFileSync(path.join(__dirname, "..", file), "utf8");
+  // Le chiavi si prendono dalla stessa finestra, come fa `scripts/og.ps1`:
+  // `slug`, la prima `date` che lo segue e l'eventuale `time` appartengono
+  // allo stesso oggetto.
+  return [...source.matchAll(/slug:\s*"([^"]+)"[\s\S]*?date:\s*"([^"]+)"(?:\s*,\s*time:\s*"([^"]+)")?/g)]
+    .map((m) => ({ slug: m[1], date: m[2], time: m[3] }));
+};
+const publishedSlugs = (file) =>
+  entriesOf(file)
+    .filter((m) => isPublic(m.date, m.time))
+    .map((m) => m.slug);
 
 // Quanti articoli abbia il blog si legge dal registro, non si scrive a mano: un
 // post nuovo non deve far fallire un controllo per il motivo sbagliato, e un
 // controllo che conta i post deve accorgersi se registro e build divergono.
+const postEntries = entriesOf("lib/posts.ts");
 const postCount = publishedSlugs("lib/posts.ts").length;
 
-// Gli asset audio e i feed podcast sono generati dallo stesso manifest: il
-// numero di directory audio deve coincidere con il numero di articoli pubblicati.
-check("audio: every published article has a spoken edition file", fs.readdirSync(path.join(out, "audio")).length === postCount);
+// Il calendario editoriale: al massimo due pezzi al giorno, uno alle 09:00 e
+// uno alle 17:00 ora di Roma. Il controllo guarda le date future (quelle già
+// uscite restano com'erano) e ogni nuovo ZIP che alimenta la coda passa da qui.
+check("editorial: post slugs are unique", new Set(postEntries.map((e) => e.slug)).size === postEntries.length);
+const futurePosts = postEntries.filter((e) => e.date > BUILD_DAY);
+const validSlots = new Set(["09:00", "17:00"]);
+check(
+  "editorial: every scheduled piece has a 09:00 or 17:00 Rome slot",
+  futurePosts.every((e) => validSlots.has(e.time)),
+);
+const futureByDay = new Map();
+for (const e of futurePosts) {
+  if (!futureByDay.has(e.date)) futureByDay.set(e.date, []);
+  futureByDay.get(e.date).push(e);
+}
+const calendarOk = [...futureByDay.values()].every(
+  (list) => list.length <= 2 && new Set(list.map((e) => e.time)).size === list.length,
+);
+check("editorial: at most two pieces per day, one per slot (Europe/Rome)", calendarOk);
+
+// Gli asset audio e i feed podcast sono generati dallo stesso manifest. Il
+// lettore audio è stato ritirato dalla vista: il manifest decide quali pezzi
+// hanno la narrazione, e i controlli restano su quello.
+const audioManifest = JSON.parse(readFileSync(path.join(__dirname, "..", "content", "audio", "manifest.json"), "utf8"));
+const audioEpisodeCount = (audioManifest.episodes || []).length;
+check("audio: every audio episode has its spoken edition file", fs.readdirSync(path.join(out, "audio")).length === audioEpisodeCount);
 check("podcast: main feed exists", fs.existsSync(path.join(out, "podcast.xml")));
 check("podcast: language feeds exist", ["en", "it", "fr", "es", "de"].every((l) => fs.existsSync(path.join(out, "podcast", `${l}.xml`))));
 const podcastXml = read("podcast.xml");
 check(
-  "podcast: one item per published article",
-  (podcastXml.match(/<item>/g) || []).length === postCount,
+  "podcast: one item per audio episode",
+  (podcastXml.match(/<item>/g) || []).length === audioEpisodeCount,
 );
 check(
   "podcast: items carry enclosure, duration and stable guid",

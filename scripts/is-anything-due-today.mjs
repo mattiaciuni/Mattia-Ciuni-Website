@@ -1,29 +1,34 @@
 /**
- * Oggi esce qualcosa?
+ * Oggi esce qualcosa adesso?
  *
- * Il sito e' statico e la data di pubblicazione e' un campo dei registri, come
- * in `lib/publication.ts`: un pezzo diventa pagina quando una build gira dopo
- * la sua data. La build e' quella di Cloudflare, e Cloudflare la fa partire da
- * un push. Percio' la domanda che questo script risponde e' l'unica che conta
- * per il workflow: oggi esce un pezzo, e quindi vale la pena di spingere?
+ * Il sito e' statico e la data (piu' la fascia oraria, se c'e') decide se un
+ * pezzo e' pubblico, come in `lib/publication.ts`: un pezzo diventa pagina
+ * quando una build gira dopo il suo momento di pubblicazione. La build e' quella
+ * di Cloudflare, e Cloudflare la fa partire da un push. Percio' la domanda che
+ * questo script risponde e' l'unica che conta per il workflow: in questo
+ * momento e' scaduta una fascia oraria, e quindi vale la pena di spingere?
  *
- * Se la risposta fosse sempre si', quattro build a settimana finirebbero per
- * lasciare in cronologia duecento commit vuoti che non cambiavano nulla, e un
- * registro di commit illeggibile e' il modo piu' rapido per far smettere di
- * usare la cronologia. Il workflow ricostruisce solo quando questo script dice
- * che qualcosa esce davvero.
+ * Il calendario editoriale pubblica al massimo due pezzi al giorno, uno alle
+ * 09:00 e uno alle 17:00 ora di Roma (`Europe/Rome`). Il workflow gira quattro
+ * volte al giorno (07:00, 08:00, 15:00, 16:00 UTC) per coprire entrambe le ore
+ * in inverno e in estate: solo la corsa dentro la finestra di una fascia
+ * spinge, le altre escono verdi senza fare niente.
+ *
+ * La finestra e' di 59 minuti: una fascia scaduta da meno di un'ora e' "di
+ * oggi adesso". Serve a non spingere due volte la stessa fascia nella stessa
+ * giornata, e a lasciare il tempo a GitHub Actions di partire in ritardo.
  *
  * I registri si leggono come testo e non si importano: `scripts/verify.js`
- * gia' fa cosi' perche' non puo' importare TypeScript, e la finestra usata qui
- * e' la stessa, cioe' `slug` e la prima `date` che lo segue appartengono allo
- * stesso oggetto. Il prezzo e' che questa copia della regola puo' separarsi da
- * quella in `lib/publication.ts`, ed e' un rischio noto: se i due si separano,
- * il controllo di `verify.js` che confronta le pagine esportate con i pezzi
- * pubblicati cade, e dice perche'.
+ * gia' fa cosi' perche' non puo' importare TypeScript. La copia della regola
+ * puo' separarsi da quella in `lib/publication.ts`, ed e' un rischio noto: se
+ * i due si separano, il controllo di `verify.js` che confronta le pagine
+ * esportate con i pezzi pubblicati cade, e dice perche'.
  *
  * L'uscita e' su stdout perche' sia il workflow GitHub sia una persona dal
  * terminale la possano leggere: `due=true`, `due=false`, o un elenco di slug
  * quando qualcosa non torna.
+ *
+ * Per provarlo a un'ora precisa: `--now=2026-12-30T09:01:00+01:00`.
  */
 
 import { readFileSync } from "node:fs";
@@ -37,18 +42,49 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // dal pannello e non ha pezzi con data futura da sbloccare.
 const REGISTRIES = ["lib/posts.ts", "lib/notes.ts", "lib/feedback.ts"];
 
-const day = (process.argv[2] || new Date().toISOString().slice(0, 10)).trim();
-if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+const nowArg = process.argv.find((arg) => arg.startsWith("--now="))?.slice(6);
+const now = nowArg ? new Date(nowArg) : new Date();
+if (Number.isNaN(now.getTime())) {
   console.log("due=false");
-  console.log(`is-anything-due-today: ${day} non e' una data YYYY-MM-DD`);
+  console.log(`is-anything-due-today: --now=${nowArg} non e' un istante ISO valido`);
   process.exit(1);
 }
+
+const parts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Rome",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+}).formatToParts(now);
+const rome = (type) => parts.find((p) => p.type === type)?.value ?? "00";
+const day = `${rome("year")}-${rome("month")}-${rome("day")}`;
+const nowMinutes = Number(rome("hour")) * 60 + Number(rome("minute"));
+
+const slotMinutes = (time) => {
+  if (!time) return 0;
+  const [h, m] = time.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+// Una fascia e' "di oggi adesso" quando e' scaduta da meno di un'ora.
+const WINDOW_MINUTES = 59;
 
 const due = [];
 for (const file of REGISTRIES) {
   const source = readFileSync(join(root, file), "utf8");
-  for (const match of source.matchAll(/slug:\s*"([^"]+)"[\s\S]*?date:\s*"([^"]+)"/g)) {
-    if (match[2] === day) due.push(`${file.replace("lib/", "").replace(".ts", "")}/${match[1]}`);
+  for (const block of source.split(/slug:\s*"/).slice(1)) {
+    const slug = block.slice(0, block.indexOf('"'));
+    const head = block.slice(0, block.indexOf("content: [") >= 0 ? block.indexOf("content: [") : 600);
+    const date = (head.match(/date:\s*"([^"]+)"/) || [])[1];
+    const time = (head.match(/time:\s*"([^"]+)"/) || [])[1];
+    if (!date || date !== day) continue;
+    const age = nowMinutes - slotMinutes(time);
+    if (age >= 0 && age <= WINDOW_MINUTES) {
+      due.push(`${file.replace("lib/", "").replace(".ts", "")}/${slug}`);
+    }
   }
 }
 

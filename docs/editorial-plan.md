@@ -21,7 +21,7 @@ posti.
 | Il controllo che impone la coerenza | `scripts/verify.js` | Il numero di pagine esportate deve corrispondere ai pezzi pubblicati. Se il filtro e la sua copia nei controlli si separano, cade un check e lo dice. |
 | Il minimo di parole | `scripts/verify.js` | Ogni pezzo con data **2026-10-05 o successiva** deve avere almeno 1000 parole, contate dal `content` in poi (titolo e descrizione non sono parole dell'articolo). Vale anche per i pezzi non ancora pubblicati: la finestra prima della data è il momento in cui si corregge, non il giorno in cui esce. |
 | Le card sono gia' nel repository | [`scripts/og.ps1`](../scripts/og.ps1) | La build che pubblica un pezzo gira su Cloudflare, senza PowerShell: la `og.png` e la `cover.png` di un pezzo di coda sono quindi committate **prima** della sua data, e `-Scheduled` le rigenera in un colpo solo. Il controllo in `verify.js` cerca la cartolina senza pezzo, che è il difetto vero, e non la cartolina senza pagina, che è la normalità di una coda. |
-| La build che gira da sola | [`.github/workflows/publish-scheduled.yml`](../.github/workflows/publish-scheduled.yml) | Lunedi, mercoledi, giovedi e venerdi spinge un commit vuoto quando un pezzo porta la data di oggi, e Cloudflare ricostruisce da quel push. Non serve alcun segreto: il `GITHUB_TOKEN` del workflow basta, e un deploy hook non si puo' creare per un progetto Pages. |
+| La build che gira da sola | [`.github/workflows/publish-scheduled.yml`](../.github/workflows/publish-scheduled.yml) | Quattro corse al giorno (07:00, 08:00, 15:00, 16:00 UTC) per coprire le 09:00 e le 17:00 di Roma in inverno e in estate. Spinge un commit vuoto solo quando `scripts/is-anything-due-today.mjs` dice che una fascia è scaduta adesso, e Cloudflare ricostruisce da quel push. Non serve alcun segreto: il `GITHUB_TOKEN` del workflow basta, e un deploy hook non si puo' creare per un progetto Pages. |
 | L'annuncio | [`scripts/ping-indexnow.mjs`](../scripts/ping-indexnow.mjs) | Annuncia a IndexNow (Bing, Yandex, Seznam) le pagine con la data di oggi, lette dall'export. Se non c'è niente di nuovo non manda niente: un segnale che arriva sempre è un segnale che si può ignorare. |
 
 ### Perché non si pubblica in blocco
@@ -29,7 +29,7 @@ posti.
 Trenta URL nuovi lo stesso giorno su un dominio di due settimane sono il segnale
 con cui i motori riconoscono un sito che gonfia il numero delle proprie pagine,
 e il piano stesso lo dice: la strategia deve essere aggressiva nella copertura,
-non nel numero di URL. Il tetto è **due pezzi a settimana**, ed è per questo che
+non nel numero di URL. Il tetto è **al massimo due pezzi al giorno**, uno alle **09:00** e uno alle **17:00** ora di Roma (`Europe/Rome`), ed è per questo che
 "tutto scritto adesso" e "pubblicato secondo il piano" non sono in conflitto: la
 data nel futuro è esattamente la separazione tra le due cose. Un pezzo con data
 futura è una bozza che si legge, si corregge e si firma, e che diventa pagina
@@ -70,11 +70,16 @@ professionale con data:
 | `analysis/03-market-model.md` | i numeri di sondaggio, con il voto di fonte, e i numeri che non si possono usare | 4 |
 | `memo/2026-10-03-delegated-authority-in-euro.md` | la tesi di Mattia: tre posizioni, e la responsabilità come posizione | 5 |
 
-### Il calendario, due pezzi a settimana
+### Il calendario, due pezzi al giorno
 
-Il tetto del contratto è due pezzi a settimana, mai due URL nuovi lo stesso
-giorno. Quindi la coda è **lunedì e giovedì**, e comincia lunedì 12 ottobre
-perché la settimana del 5 è già piena: quel giorno sono usciti i due pezzi
+Il calendario attuale pubblica al massimo due pezzi al giorno, uno alle **09:00**
+e uno alle **17:00** ora di Roma (`Europe/Rome`). Un nuovo ZIP cumulativo entra
+in coda con `node scripts/editorial-queue.mjs <zip-o-cartella>`: salta i
+duplicati per slug, titolo e URL canonico, non sposta i pezzi già pubblicati o
+schedulati e riempie solo i prossimi posti liberi, senza alzare la frequenza.
+
+La tabella che segue è il calendario storico dei primi ventuno pezzi (lunedì e
+giovedì), tenuto come archivio: quel giorno sono usciti i due pezzi
 delle permission e del checkout.
 
 | Data | Titolo | Query | Cluster |

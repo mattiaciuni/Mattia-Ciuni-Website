@@ -8,6 +8,7 @@
  *   npx tsx scripts/generate-visuals.mts                  # everything
  *   npx tsx scripts/generate-visuals.mts --preview 8     # 8 OG samples in ../visual-preview
  *   npx tsx scripts/generate-visuals.mts --only <slug>   # one article (all three images)
+ *   npx tsx scripts/generate-visuals.mts --scheduled     # scheduled pieces, before their date
  *   npx tsx scripts/generate-visuals.mts --og-only       # only the OG cards
  *   npx tsx scripts/generate-visuals.mts --skip-illustration
  *
@@ -28,7 +29,7 @@ import {
   type DotConcept,
   type DotVariant,
 } from "../lib/generative-dots";
-import { posts } from "../lib/posts";
+import { posts, scheduledPosts } from "../lib/posts";
 import { notes } from "../lib/notes";
 import { isPublished } from "../lib/publication";
 
@@ -45,6 +46,7 @@ const valueOf = (name: string) => {
 const previewCount = Number(valueOf("--preview") ?? 0);
 const only = valueOf("--only");
 const ogOnly = flag("--og-only");
+const scheduled = flag("--scheduled");
 const skipIllustration = flag("--skip-illustration");
 const outRoot = previewCount ? resolve(ROOT, "..", "visual-preview") : ROOT;
 
@@ -107,7 +109,7 @@ function makeSpecs(): CardSpec[] {
 
   const addArticle = (kind: "thoughts" | "notes", slug: string, title: string, description: string, extra: string) => {
     const baseKey = `${kind}/${slug}`;
-    const source = kind === "thoughts" ? posts.find((p) => p.slug === slug) : notes.find((n) => n.slug === slug);
+    const source = kind === "thoughts" ? [...posts, ...scheduledPosts].find((p) => p.slug === slug) : notes.find((n) => n.slug === slug);
     const blocks = source?.content ?? [];
     const headings = blocks.filter((b: any) => b.type === "h2").map((b: any) => b.text).join(" ");
     const firstPara = blocks.find((b: any) => b.type === "p")?.text ?? "";
@@ -159,8 +161,8 @@ function makeSpecs(): CardSpec[] {
     }
   };
 
-  for (const p of posts) {
-    if (!isPublished(p.date)) continue;
+  for (const p of scheduled ? scheduledPosts : posts) {
+    if (!scheduled && !isPublished(p.date, p.time)) continue;
     addArticle("thoughts", p.slug, p.title, p.description, `${p.category} ${p.tags.join(" ")}`);
   }
   for (const n of notes) {

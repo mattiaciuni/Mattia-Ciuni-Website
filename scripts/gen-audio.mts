@@ -317,12 +317,16 @@ async function main() {
 
   if (CHECK) {
     const errors: string[] = [];
+    let withoutAudio = 0;
     for (const post of posts) {
       const sentences = sentencesForPost(post);
       const hash = hashFor(post, sentences);
       const ep = bySlug.get(post.slug);
+      // The voice player is retired from view: a new article publishes without
+      // narration. Episodes that exist must still match their article, and
+      // every manifest episode must still belong to a published article.
       if (!ep) {
-        errors.push(`${post.slug}: no audio episode (run: npx tsx scripts/gen-audio.mts)`);
+        withoutAudio++;
         continue;
       }
       if (ep.contentHash !== hash) errors.push(`${post.slug}: audio is stale for current article content`);
@@ -337,8 +341,9 @@ async function main() {
       console.error(`Editorial audio gate FAILED (${errors.length}):\n- ${errors.join("\n- ")}`);
       process.exit(1);
     }
+    const withAudio = posts.length - withoutAudio;
     const total = posts.reduce((sum, p) => sum + (bySlug.get(p.slug)?.durationSeconds ?? 0), 0);
-    console.log(`Editorial audio gate PASS: ${posts.length}/${posts.length} articles · ${(total / 3600).toFixed(2)} h audio · voice ${VOICE.model}`);
+    console.log(`Editorial audio gate PASS: ${withAudio}/${posts.length} published articles with narration · ${withoutAudio} without (audio retired from view) · ${(total / 3600).toFixed(2)} h audio · voice ${VOICE.model}`);
     return;
   }
 

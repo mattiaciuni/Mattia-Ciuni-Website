@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 
 export async function GET() {
   const base = site.url.replace(/\/$/, "");
-  const liveThoughts = posts.filter((p) => isPublished(p.date));
+  const liveThoughts = posts.filter((p) => isPublished(p.date, p.time));
   const liveNotes = notes.filter((n) => isPublished(n.date));
   const thoughtLinks = liveThoughts
     .map((p) => `- [${p.title}](${base}/thoughts/${p.slug}/)`)
