@@ -145,6 +145,18 @@ function blocksFromBody(body) {
       blocks.push({ type: "h2", text: trimmed.slice(3).trim() });
       continue;
     }
+    if (trimmed.startsWith("```")) {
+      flush();
+      const lang = trimmed.slice(3).trim() || "text";
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      blocks.push({ type: "code", lang, code: codeLines.join("\n").replace(/\s+$/, "") });
+      continue;
+    }
     if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
       flush();
       const items = [];
@@ -268,6 +280,8 @@ function serializePost(post) {
   for (const block of post.content) {
     if (block.type === "list") {
       lines.push(`      { type: "list", items: [${block.items.map(tsString).join(", ")}] },`);
+    } else if (block.type === "code") {
+      lines.push(`      { type: "code", lang: ${tsString(block.lang)}, code: ${tsString(block.code)} },`);
     } else {
       lines.push(`      { type: ${tsString(block.type)}, text: ${tsString(block.text)} },`);
     }

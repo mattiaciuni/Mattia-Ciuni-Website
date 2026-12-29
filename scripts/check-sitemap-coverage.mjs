@@ -27,6 +27,13 @@ const staticExtensions = new Set([
   "jpg",
   "js",
   "json",
+  "jsonl",
+  "jsonld",
+  "ttl",
+  "nt",
+  "nq",
+  "trig",
+  "rdf",
   "map",
   "md",
   "mp3",
@@ -112,6 +119,16 @@ function linkHref(html, rel) {
     if ((attrs.rel || "").toLowerCase() === rel) return attrs.href || "";
   }
   return "";
+}
+
+function canonicalPath(html) {
+  const href = linkHref(html, "canonical");
+  if (!href) return "";
+  try {
+    return new URL(href).pathname;
+  } catch {
+    return "";
+  }
 }
 
 function isNotFoundShell(html) {
@@ -274,6 +291,14 @@ const sectionSeeds = [
   "voice-notes",
   "videos",
   "careers",
+  "accessibility",
+  "ai-transparency",
+  "mcp",
+  "intelligence",
+  "api",
+  "dataset",
+  "graph",
+  "sparql",
 ];
 // La home non contiene tutti i selettori di lingua e le sezioni editoriali.
 // Per questo il crawl parte dalla home e dagli indici pubblici, poi segue solo
@@ -305,8 +330,15 @@ while (crawlQueue.length) {
 const crawlIndexable = [...crawled]
   .map((path) => exported.get(path))
   .filter((page) => page && !page.noindex);
+// A page canonicalised to another URL (the AI View pages point their canonical
+// at the Human View) is an alternate representation, not a URL that needs its
+// own sitemap entry. Only self-canonical indexable pages must be listed.
 const missingFromSitemaps = indexableExport
   .filter((page) => !sitemapPaths.has(page.path))
+  .filter((page) => {
+    const canonical = canonicalPath(page.html);
+    return !canonical || canonical === page.path;
+  })
   .map((page) => page.path)
   .sort();
 const sitemapMissingFromCrawl = sitemapPathList.filter((path) => !crawled.has(path)).sort();

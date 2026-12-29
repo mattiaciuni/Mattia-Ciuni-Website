@@ -1,6 +1,22 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Outbound indexing submissions are disabled for local and preview builds.
+// Cloudflare Pages sets CF_PAGES and CF_PAGES_BRANCH on every deployment, so
+// only the production branch may submit. INDEXING_SUBMIT=1 forces an explicit
+// run; INDEXING_SUBMIT=0 always disables it.
+const explicitSubmit = process.env.INDEXING_SUBMIT?.trim();
+const submissionAllowed =
+  explicitSubmit === "1"
+    ? true
+    : explicitSubmit === "0"
+      ? false
+      : process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH === "main";
+if (!submissionAllowed) {
+  console.log("indexnow: skipped (indexing submission is disabled for local and preview builds)");
+  process.exit(0);
+}
+
 // Annuncia a IndexNow (Bing, Yandex, Seznam e gli altri che lo leggono) **le
 // pagine che questa build ha pubblicato oggi**, non un elenco fisso.
 //
