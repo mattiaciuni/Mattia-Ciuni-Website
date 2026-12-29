@@ -90,6 +90,59 @@ export default function WorkPage() {
         </div>
       </section>
 
+      <section id="evidence" aria-labelledby="evidence-title" className="mb-16 border-t border-gray-300 pt-8 sm:mb-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="evidence-title" className="font-serif text-3xl font-medium">Evidence and limits</h2>
+          <span className="text-sm text-gray-1000">Dated artifacts</span>
+        </div>
+        <p className="mt-5 max-w-[600px] text-text-paragraph">
+          Two dated artifacts from the site repository. They document engineering and benchmark work, not adoption or commercial results.
+        </p>
+        <article className="mt-6 border-b border-gray-300 pb-6">
+          <h3 className="font-serif text-xl font-medium">Engineering pass on this site</h3>
+          <p className="mt-1 text-sm text-gray-1000">27 December 2026 · measured on the static export</p>
+          <dl className="mt-4 space-y-2 text-sm text-text-paragraph">
+            <div>
+              <dt className="inline font-medium text-gray-1200">What changed: </dt>
+              <dd className="inline">Animated icon components moved to server-rendered SVG with CSS transitions, page images converted to WebP derivatives, and the framework patched to Next.js 16.5.3.</dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-gray-1200">Evidence: </dt>
+              <dd className="inline">
+                <a href="https://github.com/mattiaciuni/Mattia-Ciuni-Website/blob/main/ENGINEERING_EXCELLENCE.md" rel="noopener" className="article-underline">ENGINEERING_EXCELLENCE.md</a>{" "}
+                records the commands, before/after figures and findings.
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-gray-1200">What it does not prove: </dt>
+              <dd className="inline">users, adoption, revenue, independent certification, or current production performance beyond the recorded local measurement.</dd>
+            </div>
+          </dl>
+        </article>
+        <article className="mt-6">
+          <h3 className="font-serif text-xl font-medium">Personal Mind local benchmark</h3>
+          <p className="mt-1 text-sm text-gray-1000">27 December 2026 · self-run test</p>
+          <dl className="mt-4 space-y-2 text-sm text-text-paragraph">
+            <div>
+              <dt className="inline font-medium text-gray-1200">What changed: </dt>
+              <dd className="inline">150 benchmark cases were executed against the local Personal Mind engine with 367 knowledge entries indexed.</dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-gray-1200">Evidence: </dt>
+              <dd className="inline">
+                <a href="https://github.com/mattiaciuni/Mattia-Ciuni-Website/blob/main/MIND_BENCHMARKS.md" rel="noopener" className="article-underline">MIND_BENCHMARKS.md</a>{" "}
+                and <a href="https://github.com/mattiaciuni/Mattia-Ciuni-Website/blob/main/MIND_BENCHMARK_RESULTS.json" rel="noopener" className="article-underline">MIND_BENCHMARK_RESULTS.json</a>{" "}
+                keep the measured results and their stated limitations.
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-gray-1200">What it does not prove: </dt>
+              <dd className="inline">external validation, production usage, or language-model generation speed; the benchmark used extractive answers and was run locally.</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
       <nav aria-label="Explore the work" className="border-t border-gray-300">
         <Link href="/about/" className="group flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 py-4">
           <span className="font-serif text-lg">About Mattia Ciuni</span>

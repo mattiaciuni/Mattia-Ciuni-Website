@@ -24,12 +24,12 @@ export default function NowSection() {
       <p className="m-0 mb-1 text-text-paragraph">
         <Link href={site.currentProjectPath} className="article-underline">
           {site.currentProject}
-        </Link>{" "}
-        is an Intelligence Network in development. The Anyone page explains
-        the thesis and what it does not claim yet.
+        </Link>
+        <span> is an Intelligence Network in development. The Anyone page explains the thesis and what it does not claim yet.</span>
       </p>
       <p className="m-0 text-sm text-gray-1000">
-        Last updated: {updated || "…"}
+        Last updated: {updated || "…"} ·{" "}
+        <Link href="/work/#evidence" className="article-underline">Dated evidence</Link>
       </p>
     </section>
   );
