@@ -65,7 +65,7 @@
 
 # Public knowledge infrastructure (read-only, anonymous)
 /knowledge/*
-  Cache-Control: public, max-age=300, s-maxage=300
+  Cache-Control: public, max-age=0, must-revalidate
   Access-Control-Allow-Origin: *
 
 /dataset/*

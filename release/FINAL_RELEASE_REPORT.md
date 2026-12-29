@@ -62,3 +62,12 @@ Unrelated pre-existing working-tree changes (editorial data, components, etc.) w
 - Retrieval metrics use a small curated dataset, not a general benchmark.
 - `within_budget` can be false for budgets below the fixed metadata floor; flagged honestly.
 - ChatGPT end-to-end review cases were not executed in this session.
+
+## Addendum — production staleness and cache invalidation (2026-12-29)
+
+- Verified production deployment SHA: `2cc251f` (baseline); live MCP still returned `m@knowcomputer.com` and snapshot `k-fab19b523358`. Cause: no new Cloudflare Pages deployment was created after the push (wrangler not authenticated, no deploy token or workflow) — not snapshot generation and not an edge-cached MCP response (`/mcp` JSON responses are `no-store`, `cf-cache-status: DYNAMIC`).
+- Added automatic snapshot freshness: functions fetch `/deploy.json` and request `/knowledge/edge.json?v=<commit>` and `/knowledge/graph.json?v=<commit>` so each deployment uses a new asset cache key.
+- Changed `/knowledge/*` cache policy to `public, max-age=0, must-revalidate`; global Cloudflare caching untouched.
+- Added targeted purge command `npm run cache:purge` (12 knowledge/MCP URLs only; requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID`).
+- Re-ran full suite after the change: 2039/2039 passed.
+- Added `release/PRODUCTION_STALENESS_INVESTIGATION.md` and `release/ANTHROPIC_COMPLIANCE.md`.

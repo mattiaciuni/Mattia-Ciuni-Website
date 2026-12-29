@@ -185,13 +185,28 @@ export function rememberSnapshot(snapshot: KSnapshot) {
   snapshotPromise = Promise.resolve(snapshot);
 }
 
+async function deployVersion(env: { ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> } }, requestUrl: string): Promise<string> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL("/deploy.json", requestUrl).toString(), { headers: { "Cache-Control": "no-store" } }));
+    if (!res.ok) return "";
+    const data = (await res.json()) as { commit?: string; built_at?: string };
+    const token = String(data.commit || data.built_at || "").slice(0, 16).replace(/[^a-zA-Z0-9_-]/g, "");
+    return token;
+  } catch {
+    return "";
+  }
+}
+
 export async function loadSnapshot(
   env: { ASSETS: { fetch(input: Request | string, init?: RequestInit): Promise<Response> } },
   requestUrl = "https://mattiaciuni.com/",
 ): Promise<KSnapshot> {
   if (snapshotPromise) return snapshotPromise;
   snapshotPromise = (async () => {
-    const res = await env.ASSETS.fetch(new Request(new URL("/knowledge/edge.json", requestUrl).toString()));
+    const version = await deployVersion(env, requestUrl);
+    const snapshotUrl = new URL("/knowledge/edge.json", requestUrl);
+    if (version) snapshotUrl.searchParams.set("v", version);
+    const res = await env.ASSETS.fetch(new Request(snapshotUrl.toString()));
     if (!res.ok) throw new Error("knowledge snapshot unavailable");
     const snapshot = (await res.json()) as KSnapshot;
     if (!snapshot || snapshot.schema_version !== "knowledge/1" || !Array.isArray(snapshot.documents)) {
@@ -219,7 +234,10 @@ export async function ensureGraph(
     graphLoaded.add(snapshot);
     return snapshot;
   }
-  const res = await env.ASSETS.fetch(new Request(new URL("/knowledge/graph.json", requestUrl).toString()));
+  const version = await deployVersion(env, requestUrl);
+  const graphUrl = new URL("/knowledge/graph.json", requestUrl);
+  if (version) graphUrl.searchParams.set("v", version);
+  const res = await env.ASSETS.fetch(new Request(graphUrl.toString()));
   if (!res.ok) throw new Error("knowledge graph unavailable");
   const graph = await res.json();
   snapshot.relationships = graph.relationships || [];
