@@ -72,6 +72,17 @@ function inline(text: string): string {
   return out;
 }
 
+// AI View pages have no CSS, so a wide <pre> line makes a phone expand the
+// layout viewport. Short code stays in <pre>; longer blocks use inline <code>
+// inside a paragraph, which wraps naturally and keeps its line breaks.
+function codeBlockHtml(code: string): string {
+  const lines = code.split("\n");
+  if (lines.every((line) => line.length <= 42)) return `<pre><code>${esc(code)}</code></pre>`;
+  const keepSpaces = (line: string) =>
+    esc(line).replace(/ {2,}/g, (run: string) => "&nbsp;".repeat(run.length));
+  return `<p><code>${lines.map(keepSpaces).join("<br>")}</code></p>`;
+}
+
 function blocksToHtml(blocks: Block[]): string {
   const parts: string[] = [];
   for (const b of blocks) {
@@ -79,7 +90,7 @@ function blocksToHtml(blocks: Block[]): string {
     else if (b.type === "p") parts.push(`<p>${inline(b.text ?? "")}</p>`);
     else if (b.type === "quote") parts.push(`<blockquote><p>${inline(b.text ?? "")}</p></blockquote>`);
     else if (b.type === "list") parts.push(`<ul>${(b.items ?? []).map((i) => `<li>${inline(i)}</li>`).join("")}</ul>`);
-    else if (b.type === "code") parts.push(`<pre><code>${esc(b.code ?? "")}</code></pre>`);
+    else if (b.type === "code") parts.push(codeBlockHtml(b.code ?? ""));
     // audio blocks are not part of the public AI representation
   }
   return parts.join("\n");
@@ -117,6 +128,7 @@ function aiShell(spec: { title: string; description: string; canonical: string; 
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.title)} | AI View</title>
 <meta name="description" content="${esc(spec.description)}">
 <meta name="robots" content="index, follow">

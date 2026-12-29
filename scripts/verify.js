@@ -360,6 +360,37 @@ check("ai-view: article canonical points to the Human View URL", aiSample.includ
 check("ai-view: article count matches published posts", (aiIndexJson.pages.filter((p) => p.type === "article").length) === postCount);
 const aiMetrics = JSON.parse(read("ai/metrics.json"));
 check("ai-view: measured token reduction is substantial", aiMetrics.summary.aiRawTokens < aiMetrics.summary.humanRawTokens && aiMetrics.summary.reductionPercent >= 80 && aiMetrics.pages["/thoughts/money-layer-for-ai-agents/"]?.reductionPercent >= 80);
+const homeAiMetrics = aiMetrics.pages["/"];
+const postAiMetrics = aiMetrics.pages["/thoughts/money-layer-for-ai-agents/"];
+const tooltipOf = (html) => html.match(/data-view-tooltip-inner[^>]*>([\s\S]*?)<\/div>/)?.[1] || "";
+check(
+  "ai-view: footer switch tooltip is readable without JavaScript",
+  index.includes('id="view-switch-tooltip"') &&
+    index.includes('role="tooltip"') &&
+    index.includes('aria-describedby="view-switch-tooltip"') &&
+    tooltipOf(index).includes(`Human View: ${homeAiMetrics.humanRawTokens.toLocaleString("en-US")} tokens (raw HTML)`) &&
+    tooltipOf(index).includes(`AI View: ${homeAiMetrics.aiRawTokens.toLocaleString("en-US")} tokens (raw HTML)`) &&
+    tooltipOf(post).includes(`Human View: ${postAiMetrics.humanRawTokens.toLocaleString("en-US")} tokens (raw HTML)`)
+);
+check(
+  "ai-view: every exported page tooltip has data",
+  (() => {
+    const files = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "_next" && file !== path.join(out, "ai")) walk(file);
+        } else if (entry.name.endsWith(".html")) files.push(file);
+      }
+    };
+    walk(out);
+    return files
+      .map((file) => fs.readFileSync(file, "utf8"))
+      .filter((html) => html.includes('data-view-tooltip-inner'))
+      .every((html) => /Human View: [0-9,]+ tokens \(raw HTML\)/.test(tooltipOf(html)));
+  })()
+);
 check("ai-view: llms-full.txt contains full public content", fs.existsSync(path.join(out, "llms-full.txt")) && read("llms-full.txt").includes("## Why AI agents need permission systems") && read("llms-full.txt").includes("## The money layer for AI agents"));
 const llmtxt = read("llms.txt");
 check("llms.txt: valid", llmtxt.startsWith("# Mattia Ciuni") && llmtxt.includes("## Thoughts") && llmtxt.includes("## Notes") && llmtxt.includes("## Feedback") && llmtxt.includes("/thoughts/") && llmtxt.includes("/notes/") && llmtxt.includes("/feedback/") && llmtxt.includes("/work/") && llmtxt.includes("mailto:") && llmtxt.includes(".md"));

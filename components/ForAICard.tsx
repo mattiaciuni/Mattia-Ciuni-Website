@@ -12,6 +12,7 @@ export function ForAICard() {
   // a chiunque leggesse l'HTML che esiste una versione macchina di quella pagina.
   // Le pagine private non si annunciano, qui come in ogni indice.
   if (p === "/admin" || p.startsWith("/admin/")) return null;
+  if (p === "/nda" || p.startsWith("/nda/")) return null;
   const card = markdownCardFor(pathname);
   return (
     <p className="text-xs">

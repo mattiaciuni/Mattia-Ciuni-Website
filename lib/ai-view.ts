@@ -30,6 +30,10 @@ export function aiPathFor(pathname: string): string {
 }
 
 export function markdownCardFor(pathname: string): string {
+  const raw = (pathname || "/").replace(/\/+$/, "") || "/";
   const p = basePath(pathname);
+  // CMS pages exist only under their localized path (`/<locale>/p/<slug>/`),
+  // so their card keeps the locale prefix (`/en/p/press.md`).
+  if (p.startsWith("/p/")) return `${raw}.md`;
   return p === "/" ? "/index.md" : `${p}.md`;
 }
