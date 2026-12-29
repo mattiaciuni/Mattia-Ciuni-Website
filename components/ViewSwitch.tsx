@@ -165,7 +165,7 @@ export default function ViewSwitch() {
         id="view-switch-tooltip"
         role="tooltip"
         suppressHydrationWarning
-        className="pointer-events-none absolute bottom-full right-0 z-[70] mb-2 w-[17.5rem] max-w-[calc(100vw-3rem)] rounded-md border border-[#69B8ED]/30 bg-white/85 px-2.5 py-2 font-pixel text-[10px] leading-[1.6] text-[#0877D8] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-black/60 dark:text-[#69B8ED]"
+        className="pointer-events-none absolute bottom-full left-0 z-[70] mb-2 w-[17.5rem] max-w-[calc(100vw-3rem)] rounded-md border border-[#69B8ED]/30 bg-white/85 px-2.5 py-2 font-pixel text-[10px] leading-[1.6] text-[#0877D8] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-black/60 dark:text-[#69B8ED]"
       >
         <div data-view-tooltip-inner suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
       </div>
