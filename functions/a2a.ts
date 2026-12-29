@@ -90,9 +90,15 @@ function deterministicSkill(snapshot: any, text: string): Record<string, unknown
   if (/\b(timeline|chronology|history)\b/.test(lower)) {
     return { skill: "timeline", result: getTimeline(snapshot, { limit: 15, max_tokens: 1500 }) };
   }
-  const search = searchKnowledge(snapshot, { query: text, limit: 5, max_tokens: 1500 });
-  const context = getContext(snapshot, { topic: text, max_tokens: 1800 });
-  return { skill: "public-knowledge-discovery", search: search.results, context: context.context_package, sources: context.sources, meta: { ...context.meta, snapshot_version: snapshot.snapshot_version } };
+  const search = searchKnowledge(snapshot, { query: text, limit: 5, max_tokens: 1500 }) as { results?: unknown };
+  const context = getContext(snapshot, { topic: text, max_tokens: 1800 }) as Record<string, unknown>;
+  return {
+    skill: "public-knowledge-discovery",
+    search: search.results,
+    context: context.context_package,
+    sources: context.sources,
+    meta: { ...(context.meta as Record<string, unknown>), snapshot_version: snapshot.snapshot_version },
+  };
 }
 
 export const onRequest = async (context: { request: Request; env: Env }): Promise<Response> => {

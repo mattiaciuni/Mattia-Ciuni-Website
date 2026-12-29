@@ -182,8 +182,8 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       if (language) docs = docs.filter((d: any) => d.language === language);
       const query = url.searchParams.get("q");
       if (query) {
-        const search = searchKnowledge(snapshot, { query, limit: 100, language: language || undefined, max_tokens: 8000 });
-        const ids = new Set(search.results.map((r: any) => r.id));
+        const search = searchKnowledge(snapshot, { query, limit: 100, language: language || undefined, max_tokens: 8000 }) as { results?: any[] };
+        const ids = new Set((search.results || []).map((r: any) => r.id));
         docs = docs.filter((d: any) => ids.has(d.id));
       }
       docs = docs.sort((a: any, b: any) => (b.published || "").localeCompare(a.published || ""));

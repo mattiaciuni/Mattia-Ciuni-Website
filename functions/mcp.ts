@@ -76,6 +76,8 @@ function securityHeaders(): Record<string, string> {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Robots-Tag": "index, follow",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
   };
 }
 
@@ -180,6 +182,11 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
 
   if (!acceptsJson(request)) {
     return jsonResponse(rpcError(null, -32600, "Accept header must include application/json"), 406, origin);
+  }
+
+  const contentType = (request.headers.get("content-type") || "").toLowerCase();
+  if (contentType && !contentType.includes("application/json")) {
+    return jsonResponse(rpcError(null, -32600, "Content-Type must be application/json"), 415, origin);
   }
 
   const contentLength = Number(request.headers.get("content-length") || "0");
