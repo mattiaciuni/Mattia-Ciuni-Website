@@ -4,6 +4,7 @@ import { ChevronRight } from "@/components/icons";
 import { identityPages } from "@/lib/identity-pages";
 import { site } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Locale } from "@/lib/i18n";
 
 function hrefFor(locale: Locale, href: string) {
@@ -31,7 +32,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
             description: copy.description,
             sameAs: [BRAND.website],
             slogan: BRAND.tagline,
-            founder: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: BRAND.founder, jobTitle: BRAND.role },
+            founder: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: BRAND.founder, jobTitle: BRAND.role, image: canonicalProfileImageUrl, url: `${base}/` },
             knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks", "Human Agency", "Future of Work"],
           }),
         }}

@@ -1,3 +1,4 @@
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Metadata } from "next";
 import { GithubIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
@@ -49,7 +50,7 @@ const listJsonLd = {
   "@type": "Blog",
   name: "Mattia Ciuni | Feedback",
   url: `${site.url.replace(/\/$/, "")}/feedback/`,
-  author: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+  author: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
 };
 
 export default function FeedbackIndex() {

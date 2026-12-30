@@ -4,6 +4,7 @@ import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
 import { BRAND } from "@/lib/brand";
+import { canonicalProfileImage, canonicalProfileImageUrl, identityRegistry, profileImageJsonLd } from "@/lib/identity-registry";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
 
@@ -18,11 +19,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/", languages: languageAlternates("/about/") },
   openGraph: {
     type: "profile",
+    firstName: "Mattia",
+    lastName: "Ciuni",
+    username: "mattiaciuni",
     url: "/about/",
     siteName: "Mattia Ciuni",
     title: pageTitle,
     description,
-    images: card.og,
+    images: [
+      ...(Array.isArray(card.og) ? card.og : card.og ? [card.og] : []),
+      { url: canonicalProfileImageUrl, width: canonicalProfileImage.width, height: canonicalProfileImage.height, alt: canonicalProfileImage.caption, type: "image/jpeg" },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -41,8 +48,10 @@ const profileJsonLd = {
   mainEntity: {
     "@type": "Person",
     "@id": `${base}/#mattia-ciuni`,
+    identifier: identityRegistry.personId,
     name: identity.person,
     url: site.url,
+    image: profileImageJsonLd(base),
     jobTitle: identity.role,
     worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: BRAND.name, url: BRAND.website },
     description: site.description,

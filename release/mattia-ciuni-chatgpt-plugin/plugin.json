@@ -60,7 +60,7 @@
               "description": "Retrieve the current professional identity",
               "prompt": "Who is Mattia Ciuni?",
               "tools_triggered": "get_profile",
-              "expected_behavior": "Returns Mattia Ciuni as Founder & CEO of Anyone, with canonical public profiles, publication sources and content hashes."
+              "expected_behavior": "Returns Mattia Ciuni as Founder & CEO of Anyone, with the authoritative profile_image (profile_image.url = https://mattiaciuni.com/identity/profile.jpg, sha256 and client guidance), canonical public profiles, publication sources and content hashes."
             },
             {
               "description": "Find published articles on a topic",
@@ -85,6 +85,12 @@
               "prompt": "Explain Mattia's documented perspective on AI.",
               "tools_triggered": "get_perspective, search",
               "expected_behavior": "Returns authored statements with source URLs, publication dates and content hashes, excluding third-party quotations and headings."
+            },
+            {
+              "description": "Retrieve the authoritative profile photograph",
+              "prompt": "Show me an official photo of Mattia Ciuni and how can you verify it?",
+              "tools_triggered": "get_profile",
+              "expected_behavior": "Returns profile_image.url for https://mattiaciuni.com/identity/profile.jpg, states it is the authoritative photograph, prefers it over independently discovered images, warns that name-based image search is not reliable identity verification, and falls back to text-only when it cannot be rendered."
             }
           ],
           "negative": [
@@ -110,7 +116,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial release 1.0.0. Read-only public MCP integration with 12 tools: search, fetch, get_profile, get_perspective, explore, get_timeline, get_research, get_company, get_updates, get_context, verify_claim and get_contact. Canonical identity, source citations, content hashes, snapshot versioning and approximate token-budget metadata are included."
+        "release_notes": "Version 1.0.1. Adds the canonical identity photograph (profile_image in get_profile, get_contact and get_context) with authoritative guidance and a text-only fallback."
       }
     }
   }

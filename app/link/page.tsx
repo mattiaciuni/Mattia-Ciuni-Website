@@ -6,6 +6,7 @@ import { identity } from "@/lib/identity";
 import { BRAND } from "@/lib/brand";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
+import { canonicalProfileImage, canonicalProfileImageUrl, identityRegistry } from "@/lib/identity-registry";
 import { ChevronRight } from "@/components/icons";
 import { NewsletterSection } from "@/components/NewsletterSection";
 import { SpotifyIcon, YoutubeIcon, ArrowUpRightIcon, CrunchbaseIcon, GithubIcon, GlobeIcon, InstagramIcon, LinkIcon, LinkedinIcon, MailCheckIcon, TwitterIcon } from "@/components/ui/static-icons";
@@ -24,11 +25,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/link/", languages: languageAlternates("/link/") },
   openGraph: {
     type: "profile",
+    firstName: "Mattia",
+    lastName: "Ciuni",
+    username: "mattiaciuni",
     url: "/link/",
     siteName: "Mattia Ciuni",
     title: "Links | Mattia Ciuni",
     description,
-    images: card.og,
+    images: [
+      ...(Array.isArray(card.og) ? card.og : card.og ? [card.og] : []),
+      { url: canonicalProfileImageUrl, width: canonicalProfileImage.width, height: canonicalProfileImage.height, alt: canonicalProfileImage.caption, type: "image/jpeg" },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -43,10 +50,12 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": personId,
+  identifier: identityRegistry.personId,
   name: identity.person,
   jobTitle: identity.role,
   description: site.description,
   url: site.url,
+  image: canonicalProfileImageUrl,
   sameAs: Object.values(site.social),
   email: `mailto:${site.email}`,
 };

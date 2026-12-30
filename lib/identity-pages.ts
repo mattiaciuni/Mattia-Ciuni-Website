@@ -96,8 +96,8 @@ export const identityPages: Record<
         {
           id: "celeste",
           name: "Celeste Browser",
-          badge: "Previous project · AI browser",
-          body: "Celeste was an AI browser built before Know Computer. The experience exposed the last-ten-percent problem: an agent could finish the work and still stop at the payment step.",
+          badge: "Previous project · AI browser · sold and acquired by an investment fund",
+          body: "Celeste was an AI browser built before Know Computer. The experience exposed the last-ten-percent problem: an agent could finish the work and still stop at the payment step. Celeste Browser was sold and acquired by an investment fund.",
           links: [
             { label: "The difference between an AI assistant and an autonomous agent", href: "/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/" },
           ],
@@ -105,8 +105,8 @@ export const identityPages: Record<
         {
           id: "know-computer",
           name: "Know Computer",
-          badge: "Previous company · 2026",
-          body: "A personal context layer for the AI era. The founder essay dated 9 October 2026 explains why I built it. A dated founder note records the earlier name change in the project's history.",
+          badge: "Archived entrepreneurial venture · 2026",
+          body: "A personal context layer for the AI era. The founder essay dated 9 October 2026 explains why I built it. A dated founder note records the earlier name change in the project's history. Know Computer is archived.",
           links: [
             { label: "Read the Know Computer essay", href: "/thoughts/why-im-building-knowcomputer/" },
             { label: "Read the founder update", href: "/notes/noesia-is-now-know-computer/" },
@@ -116,8 +116,8 @@ export const identityPages: Record<
         {
           id: "payle",
           name: "Payle",
-          badge: "Previous project",
-          body: "Payle explored payments for AI agents: budgets, authorization rules and the problem of an agent that completes the work and stops at the checkout step.",
+          badge: "Previous project · acquired by an investment fund",
+          body: "Payle explored payments for AI agents: budgets, authorization rules and the problem of an agent that completes the work and stops at the checkout step. Payle was acquired by an investment fund.",
           links: [
             { label: "Why AI agents keep stopping at checkout", href: "/thoughts/why-ai-agents-keep-stopping-at-checkout/" },
           ],
@@ -181,15 +181,15 @@ export const identityPages: Record<
         {
           id: "celeste",
           name: "Celeste Browser",
-          badge: "Progetto precedente · browser AI",
-          body: "Celeste era un browser AI costruito prima di Know Computer. L'esperienza ha mostrato il problema dell'ultimo dieci per cento: un agente poteva completare il lavoro e fermarsi al pagamento.",
+          badge: "Progetto precedente · browser AI · venduto e acquisito da un fondo di investimento",
+          body: "Celeste era un browser AI costruito prima di Know Computer. L'esperienza ha mostrato il problema dell'ultimo dieci per cento: un agente poteva completare il lavoro e fermarsi al pagamento. Celeste Browser è stato venduto e acquisito da un fondo di investimento.",
           links: [{ label: "La differenza tra assistente AI e agente autonomo", href: "/it/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/" }],
         },
         {
           id: "know-computer",
           name: "Know Computer",
-          badge: "Azienda precedente · 2026",
-          body: "Un context layer personale per l'era AI. Il saggio del fondatore del 9 ottobre 2026 spiega perché l'ho costruito. Una nota datata registra il cambio di nome precedente nella storia del progetto.",
+          badge: "Impresa archiviata · 2026",
+          body: "Un context layer personale per l'era AI. Il saggio del fondatore del 9 ottobre 2026 spiega perché l'ho costruito. Una nota datata registra il cambio di nome precedente nella storia del progetto. Know Computer è archiviato.",
           links: [
             { label: "Leggi il saggio su Know Computer", href: "/it/thoughts/why-im-building-knowcomputer/" },
             { label: "Leggi l'aggiornamento del fondatore", href: "/it/notes/noesia-is-now-know-computer/" },
@@ -199,8 +199,8 @@ export const identityPages: Record<
         {
           id: "payle",
           name: "Payle",
-          badge: "Progetto precedente",
-          body: "Payle esplorava i pagamenti per agenti AI: budget, regole di autorizzazione e il problema di un agente che completa il lavoro e si ferma al checkout.",
+          badge: "Progetto precedente · acquisito da un fondo di investimento",
+          body: "Payle esplorava i pagamenti per agenti AI: budget, regole di autorizzazione e il problema di un agente che completa il lavoro e si ferma al checkout. Payle è stata acquisita da un fondo di investimento.",
           links: [{ label: "Perché gli agenti AI si fermano al checkout", href: "/it/thoughts/why-ai-agents-keep-stopping-at-checkout/" }],
         },
       ],
@@ -262,15 +262,15 @@ export const identityPages: Record<
         {
           id: "celeste",
           name: "Celeste Browser",
-          badge: "Projet antérieur · navigateur IA",
-          body: "Celeste était un navigateur IA construit avant Know Computer. L'expérience a révélé le problème des dix derniers pour cent : un agent pouvait finir le travail et s'arrêter au paiement.",
+          badge: "Projet antérieur · navigateur IA · vendu et acquis par un fonds d'investissement",
+          body: "Celeste était un navigateur IA construit avant Know Computer. L'expérience a révélé le problème des dix derniers pour cent : un agent pouvait finir le travail et s'arrêter au paiement. Celeste Browser a été vendu et acquis par un fonds d'investissement.",
           links: [{ label: "La différence entre assistant IA et agent autonome", href: "/fr/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/" }],
         },
         {
           id: "know-computer",
           name: "Know Computer",
-          badge: "Entreprise antérieure · 2026",
-          body: "Une couche de contexte personnelle pour l'ère de l'IA. L'essai du fondateur daté du 9 octobre 2026 explique pourquoi je l'ai construit. Une note datée enregistre le changement de nom antérieur dans l'histoire du projet.",
+          badge: "Entreprise archivée · 2026",
+          body: "Une couche de contexte personnelle pour l'ère de l'IA. L'essai du fondateur daté du 9 octobre 2026 explique pourquoi je l'ai construit. Une note datée enregistre le changement de nom antérieur dans l'histoire du projet. Know Computer est archivé.",
           links: [
             { label: "Lire l'essai sur Know Computer", href: "/fr/thoughts/why-im-building-knowcomputer/" },
             { label: "Lire la mise à jour du fondateur", href: "/fr/notes/noesia-is-now-know-computer/" },
@@ -280,8 +280,8 @@ export const identityPages: Record<
         {
           id: "payle",
           name: "Payle",
-          badge: "Projet antérieur",
-          body: "Payle explorait les paiements pour agents IA : budgets, règles d'autorisation et le problème d'un agent qui finit le travail puis s'arrête au paiement.",
+          badge: "Projet antérieur · acquis par un fonds d'investissement",
+          body: "Payle explorait les paiements pour agents IA : budgets, règles d'autorisation et le problème d'un agent qui finit le travail puis s'arrête au paiement. Payle a été acquis par un fonds d'investissement.",
           links: [{ label: "Pourquoi les agents IA s'arrêtent au paiement", href: "/fr/thoughts/why-ai-agents-keep-stopping-at-checkout/" }],
         },
       ],
@@ -343,15 +343,15 @@ export const identityPages: Record<
         {
           id: "celeste",
           name: "Celeste Browser",
-          badge: "Proyecto anterior · navegador de IA",
-          body: "Celeste fue un navegador de IA construido antes de Know Computer. La experiencia mostró el problema del último diez por ciento: un agente podía terminar el trabajo y detenerse en el pago.",
+          badge: "Proyecto anterior · navegador de IA · vendido y adquirido por un fondo de inversión",
+          body: "Celeste fue un navegador de IA construido antes de Know Computer. La experiencia mostró el problema del último diez por ciento: un agente podía terminar el trabajo y detenerse en el pago. Celeste Browser fue vendido y adquirido por un fondo de inversión.",
           links: [{ label: "La diferencia entre asistente de IA y agente autónomo", href: "/es/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/" }],
         },
         {
           id: "know-computer",
           name: "Know Computer",
-          badge: "Empresa anterior · 2026",
-          body: "Una capa de contexto personal para la era de la IA. El ensayo del fundador del 9 de octubre de 2026 explica por qué lo construí. Una nota fechada registra el cambio de nombre anterior en la historia del proyecto.",
+          badge: "Empresa archivada · 2026",
+          body: "Una capa de contexto personal para la era de la IA. El ensayo del fundador del 9 de octubre de 2026 explica por qué lo construí. Una nota fechada registra el cambio de nombre anterior en la historia del proyecto. Know Computer está archivado.",
           links: [
             { label: "Leer el ensayo sobre Know Computer", href: "/es/thoughts/why-im-building-knowcomputer/" },
             { label: "Leer la actualización del fundador", href: "/es/notes/noesia-is-now-know-computer/" },
@@ -362,7 +362,7 @@ export const identityPages: Record<
           id: "payle",
           name: "Payle",
           badge: "Proyecto anterior",
-          body: "Payle exploraba pagos para agentes de IA: presupuestos, reglas de autorización y el problema de un agente que completa el trabajo y se detiene en el pago.",
+          body: "Payle exploraba pagos para agentes de IA: presupuestos, reglas de autorización y el problema de un agente que completa el trabajo y se detiene en el pago. Payle fue adquirida por un fondo de inversión.",
           links: [{ label: "Por qué los agentes de IA se detienen en el pago", href: "/es/thoughts/why-ai-agents-keep-stopping-at-checkout/" }],
         },
       ],
@@ -424,15 +424,15 @@ export const identityPages: Record<
         {
           id: "celeste",
           name: "Celeste Browser",
-          badge: "Früheres Projekt · KI-Browser",
-          body: "Celeste war ein KI-Browser, der vor Know Computer gebaut wurde. Die Erfahrung zeigte das Problem der letzten zehn Prozent: Ein Agent konnte die Arbeit beenden und am Bezahlschritt stoppen.",
+          badge: "Früheres Projekt · KI-Browser · an einen Investmentfonds verkauft und von ihm übernommen",
+          body: "Celeste war ein KI-Browser, der vor Know Computer gebaut wurde. Die Erfahrung zeigte das Problem der letzten zehn Prozent: Ein Agent konnte die Arbeit beenden und am Bezahlschritt stoppen. Celeste Browser wurde an einen Investmentfonds verkauft und von ihm übernommen.",
           links: [{ label: "Der Unterschied zwischen KI-Assistent und autonomem Agenten", href: "/de/thoughts/the-difference-between-an-ai-assistant-and-an-autonomous-agent/" }],
         },
         {
           id: "know-computer",
           name: "Know Computer",
-          badge: "Früheres Unternehmen · 2026",
-          body: "Eine persönliche Kontextschicht für das KI-Zeitalter. Der Gründeressay vom 9. Oktober 2026 erklärt, warum ich es gebaut habe. Eine datierte Notiz hält die frühere Namensänderung in der Geschichte des Projekts fest.",
+          badge: "Archiviertes Unternehmen · 2026",
+          body: "Eine persönliche Kontextschicht für das KI-Zeitalter. Der Gründeressay vom 9. Oktober 2026 erklärt, warum ich es gebaut habe. Eine datierte Notiz hält die frühere Namensänderung in der Geschichte des Projekts fest. Know Computer ist archiviert.",
           links: [
             { label: "Den Know-Computer-Essay lesen", href: "/de/thoughts/why-im-building-knowcomputer/" },
             { label: "Das Gründer-Update lesen", href: "/de/notes/noesia-is-now-know-computer/" },
@@ -442,8 +442,8 @@ export const identityPages: Record<
         {
           id: "payle",
           name: "Payle",
-          badge: "Früheres Projekt",
-          body: "Payle untersuchte Zahlungen für KI-Agenten: Budgets, Autorisierungsregeln und das Problem eines Agenten, der die Arbeit abschließt und an der Kasse stoppt.",
+          badge: "Früheres Projekt · von einem Investmentfonds übernommen",
+          body: "Payle untersuchte Zahlungen für KI-Agenten: Budgets, Autorisierungsregeln und das Problem eines Agenten, der die Arbeit abschließt und an der Kasse stoppt. Payle wurde von einem Investmentfonds übernommen.",
           links: [{ label: "Warum KI-Agenten an der Kasse stoppen", href: "/de/thoughts/why-ai-agents-keep-stopping-at-checkout/" }],
         },
       ],

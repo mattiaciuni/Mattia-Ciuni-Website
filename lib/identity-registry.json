@@ -1,0 +1,16 @@
+{
+  "personId": "https://mattiaciuni.com/#mattia-ciuni",
+  "identityOwner": "Mattia Ciuni",
+  "officialLinkedInProfile": "https://www.linkedin.com/in/mattiaciuni",
+  "profileImage": {
+    "url": "https://mattiaciuni.com/identity/profile.jpg",
+    "path": "/identity/profile.jpg",
+    "mimeType": "image/jpeg",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "95457c3ba1eec5b4ac40f06bada5d7880c2c213229b4029a242f564fadaf1793",
+    "lastVerified": "2026-12-30",
+    "caption": "Official profile photograph of Mattia Ciuni",
+    "sourceProvenance": "Owner-provided master portrait (design/mattia.png), the same photograph published on the official LinkedIn profile https://www.linkedin.com/in/mattiaciuni. Re-encoded to JPEG for delivery; no AI alterations."
+  }
+}

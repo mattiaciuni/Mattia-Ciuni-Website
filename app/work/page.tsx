@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
 import { socialImages } from "@/lib/social";
 import { languageAlternates } from "@/lib/seo";
+import { canonicalProfileImage, canonicalProfileImageUrl, profileImageJsonLd } from "@/lib/identity-registry";
 
 const pageTitle = "Work — Founder & CEO of Anyone";
 const description =
@@ -18,11 +19,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work/", types: { "text/markdown": "/work.md" }, languages: languageAlternates("/work/") },
   openGraph: {
     type: "profile",
+    firstName: "Mattia",
+    lastName: "Ciuni",
+    username: "mattiaciuni",
     url: "/work/",
     siteName: "Mattia Ciuni",
     title: pageTitle,
     description,
-    images: card.og,
+    images: [
+      ...(Array.isArray(card.og) ? card.og : card.og ? [card.og] : []),
+      { url: canonicalProfileImageUrl, width: canonicalProfileImage.width, height: canonicalProfileImage.height, alt: canonicalProfileImage.caption, type: "image/jpeg" },
+    ],
   },
   twitter: { card: "summary_large_image", title: pageTitle, description, images: card.twitter },
 };
@@ -35,7 +42,7 @@ const workJsonLd = {
   name: pageTitle,
   description,
   isPartOf: { "@type": "WebSite", name: site.name, url: `${base}/` },
-  about: { "@id": `${base}/#mattia-ciuni` },
+  about: { "@type": "Person", "@id": `${base}/#mattia-ciuni`, name: identity.person, url: site.url, image: profileImageJsonLd(base), sameAs: Object.values(site.social) },
   mainEntity: {
     "@type": "ItemList",
     itemListElement: [
@@ -83,7 +90,7 @@ export default function WorkPage() {
           <span className="text-sm text-gray-1000">Public archive</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
-          Explore my previous work in the public archive: Celeste Browser, Know Computer and Payle, kept for historical context with their original dates and links.
+          Explore my previous work in the public archive: Celeste Browser (sold and acquired by an investment fund), Payle (acquired by an investment fund) and Know Computer (archived entrepreneurial venture), kept for historical context with their original dates and links.
         </p>
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-1000">
           <Link href={site.archivePath} className="article-underline">Open the public archive →</Link>

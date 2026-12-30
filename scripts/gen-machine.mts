@@ -21,6 +21,7 @@ import { posts, type Block as PostBlock } from "../lib/posts";
 import { notes } from "../lib/notes";
 import { feedback } from "../lib/feedback";
 import { identity } from "../lib/identity";
+import { canonicalProfileImage, canonicalProfileImageUrl } from "../lib/identity-registry";
 import { site } from "../lib/site";
 import { BRAND } from "../lib/brand";
 import { relatedArticles } from "../lib/related";
@@ -376,6 +377,11 @@ for (const { rel, pagePath } of pages) {
   if (language !== "en") metaLines.push(`- Language: ${language}`);
   metaLines.push(`- Entities: ${entities.join(", ")}`);
   metaLines.push(`- Provenance: ${provenanceLine(canonical)}`);
+  if (/\/about$/.test(canonicalNoSlash) || canonicalNoSlash === BASE) {
+    metaLines.push(
+      `- Profile image: ${canonicalProfileImageUrl} (${canonicalProfileImage.mimeType}, ${canonicalProfileImage.width}×${canonicalProfileImage.height}, SHA-256 ${canonicalProfileImage.sha256}) — authoritative photograph of Mattia Ciuni`,
+    );
+  }
 
   const reprLines = [
     `- Human View: ${representations.human}`,
@@ -520,7 +526,7 @@ for (const { rel, pagePath } of pages) {
     name: title,
     description,
     inLanguage: language,
-    author: { "@type": "Person", "@id": `${BASE}/#mattia-ciuni`, name: author, url: `${BASE}/about/` },
+    author: { "@type": "Person", "@id": `${BASE}/#mattia-ciuni`, name: author, url: `${BASE}/about/`, image: canonicalProfileImageUrl },
     publisher: { "@type": "Organization", "@id": `${BASE}/#organization`, name: BRAND.name, url: BRAND.website },
     isPartOf: { "@id": `${BASE}/#website` },
     ...(published ? { datePublished: published } : {}),
@@ -645,6 +651,8 @@ const knowledgeGraph = {
       description: identity.descriptor,
       knowsAbout: ["Intelligence Networks", "Human Intelligence Economy", "Human Knowledge Networks", "AI agents", "software engineering"],
       sameAs: Object.values(identity.social),
+      image: canonicalProfileImageUrl,
+      identifier: `${BASE}/#mattia-ciuni`,
       worksFor: { "@id": `${BASE}/#organization` },
       email: `mailto:${site.email}`,
     },

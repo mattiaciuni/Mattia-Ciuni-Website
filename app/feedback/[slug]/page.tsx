@@ -1,3 +1,4 @@
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Metadata } from "next";
 import { GithubIcon } from "@/components/ui/static-icons";
 import Link from "next/link";
@@ -145,8 +146,8 @@ export default async function FeedbackPost({
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    author: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
-    publisher: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+    author: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
+    publisher: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: `${base}/feedback/${post.slug}/og.png`,
     keywords: post.keywords.join(", "),

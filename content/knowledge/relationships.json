@@ -34,5 +34,32 @@
       "rule": "published note states Noesia is now Know Computer",
       "sourceDocument": "notes/noesia-is-now-know-computer"
     }
+  },
+  {
+    "subject": "mattia-ciuni",
+    "predicate": "founded",
+    "object": "celeste-browser",
+    "derivedFrom": {
+      "rule": "Founder-confirmed canonical entrepreneurial history: Celeste Browser, sold and acquired by an investment fund",
+      "sourceDocument": "work/archive"
+    }
+  },
+  {
+    "subject": "mattia-ciuni",
+    "predicate": "founded",
+    "object": "payle",
+    "derivedFrom": {
+      "rule": "Founder-confirmed canonical entrepreneurial history: Payle, acquired by an investment fund",
+      "sourceDocument": "work/archive"
+    }
+  },
+  {
+    "subject": "mattia-ciuni",
+    "predicate": "founded",
+    "object": "know-computer",
+    "derivedFrom": {
+      "rule": "Founder-confirmed canonical entrepreneurial history: Know Computer, archived entrepreneurial venture",
+      "sourceDocument": "work/archive"
+    }
   }
 ]

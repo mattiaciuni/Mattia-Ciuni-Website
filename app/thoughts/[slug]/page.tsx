@@ -1,3 +1,4 @@
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Metadata } from "next";
 import { MailCheckIcon } from "@/components/ui/static-icons";
 import Image from "next/image";
@@ -177,8 +178,8 @@ export default async function BlogPost({
         inLanguage: audioEpisode.language,
         uploadDate: new Date(audioEpisode.generatedAt).toISOString(),
         datePublished: post.date,
-        creator: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
-        publisher: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+        creator: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
+        publisher: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
         thumbnailUrl: `${base}/thoughts/${post.slug}/og.png`,
         isAccessibleForFree: true,
         creditText: audioEpisode.disclosure,
@@ -192,8 +193,8 @@ export default async function BlogPost({
     description: post.description,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
-    author: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
-    publisher: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+    author: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
+    publisher: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: `${base}/thoughts/${post.slug}/og.png`,
     keywords: post.keywords.join(", "),
@@ -270,6 +271,12 @@ export default async function BlogPost({
         </div>
         <CopyPostLink locale={locale} />
       </header>
+
+      {post.tags?.some((tag) => /^(Noesia|Know Computer)$/i.test(tag)) || /know computer|noesia/i.test(post.title) ? (
+        <aside aria-label="Historical context" className="mb-10 rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm leading-relaxed text-gray-1000">
+          Historical article. <Link href="/work/archive/" className="article-underline">Know Computer</Link> is archived; this piece describes earlier work. Mattia Ciuni is currently the Founder &amp; CEO of Anyone.
+        </aside>
+      ) : null}
 
       <article className="min-w-0 max-w-full">
         {toc.length > 0 ? <TableOfContents items={toc} locale={locale} /> : null}

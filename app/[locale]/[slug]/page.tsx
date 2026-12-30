@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import CopyEmail from "@/components/CopyEmail";
 import MilanClock from "@/components/MilanClock";
 import { identity } from "@/lib/identity";
+import { site } from "@/lib/site";
+import { profileImageJsonLd, identityRegistry } from "@/lib/identity-registry";
 
 import { ChevronRight } from "@/components/icons";
 import { copy, LOCALES, isLocale, type Locale } from "@/lib/i18n";
@@ -75,8 +77,22 @@ export function LocalizedHome({ locale }: { locale: Locale }) {
   const prefix = locale === "en" ? "" : `/${locale}`;
   const projectHref = `${prefix}/work/anyone/`;
   const archiveHref = `${prefix}/work/archive/`;
+  const base = site.url.replace(/\/$/, "");
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${base}/#mattia-ciuni`,
+    identifier: identityRegistry.personId,
+    name: identity.person,
+    url: site.url,
+    jobTitle: identity.role,
+    image: profileImageJsonLd(base),
+    worksFor: { "@id": `${base}/#organization` },
+    sameAs: Object.values(site.social),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <header className="mb-14 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-24"><Image src="/mattia.webp" alt="Mattia Ciuni" width={80} height={80} className="h-10 w-10 shrink-0 rounded-full object-cover" /><h1 className="m-0 font-serif text-lg font-semibold">Mattia Ciuni</h1><p className="m-0 w-full text-sm text-gray-1000 sm:w-auto sm:text-base">{rolePrefix[locale]} <Link href={projectHref} className="font-semibold text-gray-1200">Anyone</Link></p></header>
       <div className="mb-16 space-y-6 text-text-paragraph sm:mb-24"><MilanClock className="text-gray-1000" initialIso={new Date().toISOString()} /><p className="m-0">{text.homeLead} <Link href={projectHref} className="article-underline">Anyone</Link>. {text.homeBody}</p><p className="m-0 font-serif text-lg font-semibold text-gray-1100">{identity.tagline}</p><p className="m-0">{locale === "it" ? "Pubblico il lavoro e i test che lo verificano, e scelgo le persone per gli artefatti, non per i titoli. Scrivimi a " : locale === "fr" ? "Je publie le travail et les tests qui le vérifient, et je recrute sur les artefacts, pas sur les titres. Écrivez-moi à " : locale === "es" ? "Publico el trabajo y las pruebas que lo verifican, y elijo a las personas por sus artefactos, no por sus títulos. Escríbeme a " : locale === "de" ? "Ich veröffentliche die Arbeit und die Tests dahinter, und ich stelle nach Artefakten ein, nicht nach Titeln. Schreib mir an " : "I publish the work and the tests behind it, and I hire on artifacts, not titles. Reach me at "}<CopyEmail />.</p></div>
       <section aria-labelledby="localized-about" className="mb-16 sm:mb-24"><h2 id="localized-about" className="mb-4 font-serif text-3xl font-semibold">{home.who}</h2><p className="m-0 text-text-paragraph">{home.whoBody}</p><p className="mt-4 m-0 text-text-paragraph">{home.whoBody2}</p></section>
@@ -98,5 +114,23 @@ export function LocalizedHome({ locale }: { locale: Locale }) {
 export default async function LocalizedSectionRoute({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale: raw, slug } = await params;
   if (!isLocale(raw) || !SECTIONS.includes(slug as Section)) notFound();
-  return <div lang={raw}><LocalizedSection locale={raw as Locale} section={slug as Section} /></div>;
+  const base = site.url.replace(/\/$/, "");
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${base}/#mattia-ciuni`,
+    identifier: identityRegistry.personId,
+    name: identity.person,
+    url: site.url,
+    jobTitle: identity.role,
+    image: profileImageJsonLd(base),
+    worksFor: { "@id": `${base}/#organization` },
+    sameAs: Object.values(site.social),
+  };
+  return (
+    <div lang={raw}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <LocalizedSection locale={raw as Locale} section={slug as Section} />
+    </div>
+  );
 }

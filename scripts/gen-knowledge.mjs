@@ -29,6 +29,20 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "out");
 const PUB = join(ROOT, "public");
+const IDENTITY_REGISTRY = JSON.parse(readFileSync(join(ROOT, "lib/identity-registry.json"), "utf8"));
+const PROFILE_IMAGE = IDENTITY_REGISTRY.profileImage;
+const PROFILE_IMAGE_RECORD = {
+  url: PROFILE_IMAGE.url,
+  mime_type: PROFILE_IMAGE.mimeType,
+  width: PROFILE_IMAGE.width,
+  height: PROFILE_IMAGE.height,
+  sha256: PROFILE_IMAGE.sha256,
+  last_verified: PROFILE_IMAGE.lastVerified,
+  identity_owner: IDENTITY_REGISTRY.identityOwner,
+  official_profile_url: IDENTITY_REGISTRY.officialLinkedInProfile,
+  caption: PROFILE_IMAGE.caption,
+  source_provenance: PROFILE_IMAGE.sourceProvenance,
+};
 
 if (!existsSync(OUT)) {
   console.log("knowledge: out/ not present (build not run) - skipped");
@@ -457,6 +471,7 @@ for (const entity of entities) {
   if (entity.description) addTriple(entity.uri, SCHEMA + "description", entity.description, { language: "en" });
   if (entity.url) addTriple(entity.uri, SCHEMA + "url", entity.url, { objectType: "iri" });
   for (const same of entity.sameAs || []) addTriple(entity.uri, SCHEMA + "sameAs", same, { objectType: "iri" });
+  if (entity.image) addTriple(entity.uri, SCHEMA + "image", entity.image, { objectType: "iri" });
 }
 
 for (const doc of docs) {
@@ -537,8 +552,20 @@ const identity = {
   },
   "@id": "https://mattiaciuni.com/#mattia-ciuni",
   "@type": "Person",
+  identifier: IDENTITY_REGISTRY.personId,
   name: "Mattia Ciuni",
   url: baseUrl + "/",
+  image: {
+    "@type": "ImageObject",
+    "@id": PROFILE_IMAGE.url + "#image",
+    url: PROFILE_IMAGE.url,
+    contentUrl: PROFILE_IMAGE.url,
+    encodingFormat: PROFILE_IMAGE.mimeType,
+    width: PROFILE_IMAGE.width,
+    height: PROFILE_IMAGE.height,
+    caption: PROFILE_IMAGE.caption,
+    sha256: PROFILE_IMAGE.sha256,
+  },
   jobTitle: "Founder & CEO of Anyone",
   description: "Founder & CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. Building intelligence. Staying human.",
   worksFor: {
@@ -656,6 +683,7 @@ const snapshot = {
   generated_at: GENERATED_AT,
   base_url: baseUrl,
   identity,
+  profile_image: PROFILE_IMAGE_RECORD,
   manifest,
   documents: docs,
   entities: entities.map((e) => ({ ...e })),
@@ -671,6 +699,7 @@ const edgeSnapshot = {
   generated_at: GENERATED_AT,
   base_url: baseUrl,
   identity,
+  profile_image: PROFILE_IMAGE_RECORD,
   manifest: {
     schema_version: SCHEMA_VERSION,
     snapshot_version: snapshotVersion,
@@ -804,6 +833,7 @@ datasetFile(
     "",
     `- ${docs.length} public documents (articles, notes, feedback and public pages) in ${[...new Set(docs.map((d) => d.language))].sort().join(", ")}.`,
     `- ${entities.length} entities and ${relationships.length} documented relationships with provenance.`,
+    `- Canonical identity photograph: ${PROFILE_IMAGE.url} (SHA-256 ${PROFILE_IMAGE.sha256}).`,
     "- JSONL, JSON, CSV metadata, JSON-LD, Turtle and N-Triples exports.",
     "",
     "## Provenance",
@@ -938,6 +968,7 @@ writeBoth(".well-known/webfinger-stub.json", JSON.stringify({
   aliases: [baseUrl + "/", baseUrl + "/about/"],
   links: [
     { rel: "http://webfinger.net/rel/profile-page", type: "text/html", href: baseUrl + "/about/" },
+    { rel: "http://webfinger.net/rel/avatar", type: "image/jpeg", href: PROFILE_IMAGE.url },
     { rel: "describedby", type: "application/ld+json", href: baseUrl + "/identity.jsonld" },
     { rel: "https://mattiaciuni.com/rel/mcp", type: "application/json", href: baseUrl + "/mcp" },
     { rel: "https://mattiaciuni.com/rel/agent-card", type: "application/json", href: baseUrl + "/.well-known/agent-card.json" },

@@ -11,6 +11,7 @@ import { SpotifyIcon, YoutubeIcon, CrunchbaseIcon, GithubIcon, InstagramIcon, Li
 import { site } from "@/lib/site";
 import { identity } from "@/lib/identity";
 import { BRAND } from "@/lib/brand";
+import { identityRegistry, profileImageJsonLd } from "@/lib/identity-registry";
 import { languageAlternates } from "@/lib/seo";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
@@ -31,11 +32,13 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": `${base}/#mattia-ciuni`,
+  identifier: identityRegistry.personId,
   name: identity.person,
   alternateName: ["Mattia Ciuni, founder of Anyone"],
   jobTitle: identity.role,
   worksFor: { "@id": `${base}/#organization` },
   url: site.url,
+  image: profileImageJsonLd(base),
   mainEntityOfPage: { "@type": "WebPage", "@id": `${base}/#webpage` },
   knowsAbout: [
     "Intelligence Networks",

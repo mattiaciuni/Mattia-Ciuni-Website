@@ -1,3 +1,4 @@
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -116,8 +117,8 @@ export default async function Note({
     description: note.description,
     datePublished: note.date,
     dateModified: note.date,
-    author: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
-    publisher: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+    author: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
+    publisher: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: `${base}/notes/${note.slug}/og.png`,
     keywords: note.keywords.join(", "),

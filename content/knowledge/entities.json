@@ -3,65 +3,83 @@
     "id": "mattia-ciuni",
     "type": "Person",
     "name": "Mattia Ciuni",
-    "aliases": ["Mattia Ciuni"],
+    "aliases": [
+      "Mattia Ciuni"
+    ],
     "sameAs": [
       "https://www.linkedin.com/in/mattiaciuni",
-      "https://github.com/0AIDev",
-      "https://x.com/mattiaciuni",
-      "https://www.instagram.com/mciunim",
+      "https://github.com/mattiaciuni",
+      "https://x.com/mattia0dev",
+      "https://www.instagram.com/mattia0dev",
       "https://www.crunchbase.com/person/mattia-ciuni",
       "https://www.youtube.com/@mattiaciuni",
       "https://open.spotify.com/show/7n9YvyiUCS1xX4tp6518JQ"
     ],
     "url": "https://mattiaciuni.com/",
     "description": "Founder & CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy.",
-    "evidence": "Verified identity source: lib/identity.ts and public profile pages."
+    "evidence": "Verified identity source: lib/identity.ts, lib/identity-registry.json and /about/.",
+    "image": "https://mattiaciuni.com/identity/profile.jpg"
   },
   {
     "id": "anyone",
     "type": "Organization",
     "name": "Anyone",
-    "aliases": ["Anyone"],
-    "sameAs": ["https://anyoneis.com"],
+    "aliases": [
+      "Anyone"
+    ],
+    "sameAs": [
+      "https://anyoneis.com"
+    ],
     "url": "https://anyoneis.com",
-    "status": "in development",
-    "description": "An Intelligence Network in development, exploring the Human Intelligence Economy. Building intelligence. Staying human.",
+    "status": "current venture, in development",
+    "description": "An Intelligence Network in development, exploring the Human Intelligence Economy. Founder & CEO: Mattia Ciuni. Building intelligence. Staying human.",
     "evidence": "Verified identity source: lib/identity.ts and /work/anyone/."
   },
   {
     "id": "know-computer",
     "type": "Organization",
     "name": "Know Computer",
-    "aliases": ["Know Computer"],
-    "sameAs": ["https://knowcomputer.com"],
+    "aliases": [
+      "Know Computer"
+    ],
+    "sameAs": [
+      "https://knowcomputer.com"
+    ],
     "url": "https://knowcomputer.com",
-    "status": "previous work, documented in the public archive",
-    "description": "A personal context layer for the AI era, documented in the public archive as previous work.",
+    "status": "archived entrepreneurial venture",
+    "description": "A personal context layer for the AI era, kept in the public archive as an archived entrepreneurial venture.",
     "evidence": "Public archive /work/archive/ and /thoughts/why-im-building-knowcomputer/."
   },
   {
     "id": "celeste-browser",
     "type": "Project",
     "name": "Celeste Browser",
-    "aliases": ["Celeste", "Celeste Browser"],
-    "status": "archived previous work",
-    "description": "An AI browser documented in the public archive as earlier work.",
+    "aliases": [
+      "Celeste",
+      "Celeste Browser"
+    ],
+    "status": "sold and acquired by an investment fund",
+    "description": "An AI browser founded before Know Computer, sold and acquired by an investment fund. Kept in the public archive as earlier work.",
     "evidence": "Public archive /work/archive/."
   },
   {
     "id": "payle",
     "type": "Project",
     "name": "Payle",
-    "aliases": ["Payle"],
-    "status": "archived previous work",
-    "description": "An earlier attempt at payments infrastructure for AI agents, documented in the public archive.",
+    "aliases": [
+      "Payle"
+    ],
+    "status": "acquired by an investment fund",
+    "description": "An earlier attempt at payments infrastructure for AI agents, acquired by an investment fund. Kept in the public archive as earlier work.",
     "evidence": "Public archive /work/archive/ and /thoughts/why-im-building-knowcomputer/."
   },
   {
     "id": "noesia",
     "type": "Project",
     "name": "Noesia",
-    "aliases": ["Noesia"],
+    "aliases": [
+      "Noesia"
+    ],
     "status": "historical name, renamed to Know Computer",
     "description": "The earlier name for the authorization and payments work that became Know Computer.",
     "evidence": "Public note /notes/noesia-is-now-know-computer/."
@@ -70,7 +88,9 @@
     "id": "human-intelligence-economy",
     "type": "Concept",
     "name": "Human Intelligence Economy",
-    "aliases": ["Human Intelligence Economy"],
+    "aliases": [
+      "Human Intelligence Economy"
+    ],
     "description": "The economic thesis named in the current Anyone positioning: human intelligence should become more valuable, not economically irrelevant.",
     "evidence": "lib/identity.ts and /work/anyone/."
   },
@@ -78,7 +98,9 @@
     "id": "intelligence-network",
     "type": "Concept",
     "name": "Intelligence Network",
-    "aliases": ["Intelligence Network"],
+    "aliases": [
+      "Intelligence Network"
+    ],
     "description": "The category Anyone uses for the system it is building, in development.",
     "evidence": "lib/identity.ts and /work/anyone/."
   },
@@ -86,7 +108,12 @@
     "id": "ai-agents",
     "type": "Concept",
     "name": "AI Agents",
-    "aliases": ["AI agent", "AI agents", "autonomous agent", "autonomous agents"],
+    "aliases": [
+      "AI agent",
+      "AI agents",
+      "autonomous agent",
+      "autonomous agents"
+    ],
     "description": "Software agents that can act on behalf of a person, a central subject of the published essays and notes.",
     "evidence": "Published essays and notes indexed by this knowledge engine."
   },
@@ -94,7 +121,11 @@
     "id": "agentic-commerce",
     "type": "Concept",
     "name": "Agentic Commerce",
-    "aliases": ["agentic commerce", "agentic checkout", "agentic payments"],
+    "aliases": [
+      "agentic commerce",
+      "agentic checkout",
+      "agentic payments"
+    ],
     "description": "Commerce performed by AI agents, with payments and authorization as the published focus.",
     "evidence": "Published essays and notes indexed by this knowledge engine."
   },
@@ -102,7 +133,12 @@
     "id": "deterministic-authorization",
     "type": "Concept",
     "name": "Deterministic Authorization",
-    "aliases": ["deterministic authorization", "deterministic policy engine", "policy engine", "authorization engine"],
+    "aliases": [
+      "deterministic authorization",
+      "deterministic policy engine",
+      "policy engine",
+      "authorization engine"
+    ],
     "description": "Authorization decisions computed by deterministic code, with no model in the decision path.",
     "evidence": "Published essays and notes indexed by this knowledge engine."
   },
@@ -110,7 +146,13 @@
     "id": "permission-systems",
     "type": "Concept",
     "name": "Permission Systems for AI Agents",
-    "aliases": ["permission system", "permission systems", "permissions", "mandate", "perimeter"],
+    "aliases": [
+      "permission system",
+      "permission systems",
+      "permissions",
+      "mandate",
+      "perimeter"
+    ],
     "description": "The four-part model Mattia writes about: a mandate, a perimeter, a decision and a record.",
     "evidence": "Published essay /thoughts/why-ai-agents-need-permission-systems/."
   },
@@ -118,7 +160,11 @@
     "id": "hash-chained-ledger",
     "type": "Concept",
     "name": "Hash-Chained Ledger",
-    "aliases": ["hash-chained ledger", "append-only ledger", "hash-chained"],
+    "aliases": [
+      "hash-chained ledger",
+      "append-only ledger",
+      "hash-chained"
+    ],
     "description": "An append-only record whose entries hash into each other, described as part of the authorization work.",
     "evidence": "Published essays, notes and the archived work pages."
   },
@@ -126,7 +172,11 @@
     "id": "idempotency",
     "type": "Concept",
     "name": "Idempotency",
-    "aliases": ["idempotency", "idempotent", "idempotency key"],
+    "aliases": [
+      "idempotency",
+      "idempotent",
+      "idempotency key"
+    ],
     "description": "The property that concurrent retries produce exactly one decision, described in published notes.",
     "evidence": "Published essay and note on idempotent payments for AI agents."
   },
@@ -134,7 +184,11 @@
     "id": "revocation",
     "type": "Concept",
     "name": "Revocation",
-    "aliases": ["revocation", "revoke", "revocable"],
+    "aliases": [
+      "revocation",
+      "revoke",
+      "revocable"
+    ],
     "description": "Stopping or invalidating permission granted to an AI agent, discussed in published work.",
     "evidence": "Published notes and essays indexed by this knowledge engine."
   },
@@ -142,7 +196,12 @@
     "id": "personal-context",
     "type": "Concept",
     "name": "Personal Context Layer",
-    "aliases": ["personal context layer", "personal context", "context layer", "personal memory"],
+    "aliases": [
+      "personal context layer",
+      "personal context",
+      "context layer",
+      "personal memory"
+    ],
     "description": "A layer that keeps a person's context retrievable across tools, described in the Know Computer work.",
     "evidence": "Published essay /thoughts/why-im-building-knowcomputer/."
   },
@@ -150,7 +209,12 @@
     "id": "artifact-based-hiring",
     "type": "Concept",
     "name": "Artifact-Based Hiring",
-    "aliases": ["artifact-based hiring", "artifact challenge", "hired by artifacts", "build by artifact"],
+    "aliases": [
+      "artifact-based hiring",
+      "artifact challenge",
+      "hired by artifacts",
+      "build by artifact"
+    ],
     "description": "Hiring through a paid, realistic work artifact instead of interview puzzles.",
     "evidence": "Published thoughts and careers pages indexed by this knowledge engine."
   },
@@ -158,7 +222,11 @@
     "id": "go",
     "type": "Technology",
     "name": "Go",
-    "aliases": ["Go authorization engine", "written in Go", "Go policy engine"],
+    "aliases": [
+      "Go authorization engine",
+      "written in Go",
+      "Go policy engine"
+    ],
     "description": "The implementation language named for the authorization engine in published work.",
     "evidence": "Published essays on deterministic authorization."
   }

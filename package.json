@@ -18,7 +18,7 @@
     "audio:check": "tsx scripts/gen-audio.mts --check",
     "test:audio": "node scripts/test-audio.mjs",
     "build": "next build",
-    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && tsx scripts/gen-machine.mts && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/gen-knowledge.mjs && node scripts/gen-openapi.mjs && tsx scripts/check-identity-parity.mts && tsx scripts/bench-machine.mts && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
+    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && tsx scripts/gen-machine.mts && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/gen-knowledge.mjs && node scripts/gen-openapi.mjs && tsx scripts/check-identity-parity.mts && tsx scripts/check-identity-profile.mts && tsx scripts/bench-machine.mts && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
     "start": "next start",
     "lint": "eslint .",
     "check:brand": "node scripts/check-brand.mjs",
@@ -58,7 +58,8 @@
     "test:machine": "tsx scripts/test-machine.mts",
     "bench:machine": "tsx scripts/bench-machine.mts",
     "mcp:stdio": "node scripts/mcp-stdio.mjs",
-    "check:parity": "tsx scripts/check-identity-parity.mts"
+    "check:parity": "tsx scripts/check-identity-parity.mts",
+    "check:identity-profile": "tsx scripts/check-identity-profile.mts"
   },
   "dependencies": {
     "@xenova/transformers": "^2.17.2",

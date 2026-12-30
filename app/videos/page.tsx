@@ -1,3 +1,4 @@
+import { canonicalProfileImageUrl } from "@/lib/identity-registry";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { founderVideos } from "@/lib/videos";
@@ -74,7 +75,7 @@ function VideoStructuredData() {
         name: pageTitle,
         description: pageDescription,
         isPartOf: { "@type": "WebSite", name: site.name, url: site.url },
-        about: { "@type": "Person", name: "Mattia Ciuni", url: site.url },
+        about: { "@type": "Person", "@id": `${site.url}#mattia-ciuni`, name: "Mattia Ciuni", url: site.url, image: canonicalProfileImageUrl },
         mainEntity: {
           "@type": "ItemList",
           itemListElement: founderVideos.map((video, index) => ({

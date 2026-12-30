@@ -408,7 +408,7 @@ async function handleWebFinger(request: Request, url: URL): Promise<Response> {
     { rel: "alternate", type: "text/markdown", href: `${base}/index.md` },
     { rel: "alternate", type: "application/json", href: `${base}/ai/index.json` },
     { rel: "service-desc", type: "application/vnd.oai.openapi+json;version=3.1", href: `${base}/.well-known/openapi.json` },
-    { rel: "http://webfinger.net/rel/avatar", type: "image/svg+xml", href: `${base}/icon.svg` },
+    { rel: "http://webfinger.net/rel/avatar", type: "image/jpeg", href: `${base}/identity/profile.jpg` },
   ];
   const links = relFilters.length ? allLinks.filter((link) => relFilters.includes(link.rel)) : allLinks;
   const jrd = {
@@ -419,6 +419,7 @@ async function handleWebFinger(request: Request, url: URL): Promise<Response> {
       "http://schema.org/url": `${base}/`,
       "https://mattiaciuni.com/property/role": "Founder & CEO of Anyone",
       "https://mattiaciuni.com/property/knowledge-snapshot": `${base}/knowledge/manifest.json`,
+      "http://schema.org/image": `${base}/identity/profile.jpg`,
     },
     links,
   };
