@@ -12,6 +12,7 @@ export type Block =
 export interface Post {
   slug: string;
   title: string;
+  seoTitle?: string;
   category: string;
   description: string;
   date: string; // YYYY-MM-DD
@@ -880,9 +881,10 @@ const raw: Post[] = [
   {
     slug: "who-is-responsible-when-an-ai-agent-buys-the-wrong-thing",
     title: "Who is responsible when an AI agent buys the wrong thing",
+    seoTitle: "Who is liable for AI shopping agent fraud?",
     category: "Thoughts",
     description:
-      "AI agent liability is still an open question: the networks shipped frameworks, the rules for who carries the loss in a dispute are not written, and the side that can prove what was authorised will set the terms.",
+      "Who is liable for AI shopping agent fraud? When an agent buys the wrong thing, who carries the loss turns on what was authorized and who can prove it.",
     date: "2026-10-12",
     tags: ["AI agents", "liability", "payments", "authorization", "Noesia"],
     keywords: [
@@ -2218,7 +2220,7 @@ const raw: Post[] = [
     title: "Revocation: how to stop an agent mid-flight",
     category: "Thoughts",
     description:
-      "AI agent revocation has three different jobs, not one. Instant revocation is a non negotiable for a lot of people, which makes the latency the number that matters, and the honest state of ours is designed, not measured.",
+      "AI agent revocation is three jobs, not one. Mid-flight revocation is the one people ask for first, and its latency is the number that matters.",
     date: "2026-12-03",
     tags: ["AI agents", "revocation", "safety", "engineering", "Noesia"],
     keywords: [

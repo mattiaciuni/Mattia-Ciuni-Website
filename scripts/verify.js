@@ -1294,6 +1294,39 @@ for (const file of pages) {
 check(`meta: every indexable page declares hreflang for the five locales and x-default`, hreflangAudit.length === 0);
 if (hreflangAudit.length) console.log("     " + hreflangAudit.slice(0, 10).join("; "));
 
+// SEO hygiene: every content image has an alt attribute (decorative images use
+// alt=""), and indexable pages do not repeat another page's title or meta
+// description, which would make them compete for the same snippet.
+const missingAltImages = [];
+const titlesByValue = new Map();
+const descriptionsByValue = new Map();
+for (const file of pages) {
+  const rel = path.relative(out, file).split(path.sep).join("/");
+  const html = readFileSync(file, "utf8");
+  if (isNoindex(html)) continue;
+  for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
+    if (!/\balt\s*=/.test(img[0])) missingAltImages.push(rel);
+  }
+  // Localized variants intentionally inherit the English metadata; hreflang
+  // distinguishes them, so the duplicate-metadata audit covers canonical pages.
+  if (/^(en|it|fr|es|de)\//.test(rel)) continue;
+  const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
+  const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1]?.trim();
+  if (title) titlesByValue.set(title, [...(titlesByValue.get(title) || []), rel]);
+  if (description) descriptionsByValue.set(description, [...(descriptionsByValue.get(description) || []), rel]);
+}
+check("a11y: every image has an alt attribute", missingAltImages.length === 0, [...new Set(missingAltImages)].slice(0, 10).join(", "));
+const duplicateTitles = [...titlesByValue].filter(([, owners]) => owners.length > 1);
+check("meta: no two indexable pages share a title", duplicateTitles.length === 0, duplicateTitles.slice(0, 5).map(([title, owners]) => `${title} (${owners.join(", ")})`).join("; "));
+const duplicateDescriptions = [...descriptionsByValue].filter(([, owners]) => owners.length > 1);
+check("meta: no two indexable pages share a meta description", duplicateDescriptions.length === 0, duplicateDescriptions.slice(0, 5).map(([description, owners]) => `${owners.join(", ")} :: ${description.slice(0, 60)}`).join("; "));
+const pagesWithKeywordsMeta = pages.filter((file) => /<meta\s+name="keywords"/i.test(readFileSync(file, "utf8"))).map((file) => path.relative(out, file).split(path.sep).join("/"));
+check("meta: deprecated keywords meta tag is not emitted", pagesWithKeywordsMeta.length === 0, pagesWithKeywordsMeta.slice(0, 10).join(", "));
+const homeOrganization = ldJson(read("index.html"))
+  .flatMap((item) => (item["@graph"] ? item["@graph"] : [item]))
+  .find((item) => item["@type"] === "Organization");
+check("structured data: home Organization declares a logo", Boolean(homeOrganization?.logo?.url || homeOrganization?.logo), JSON.stringify(homeOrganization?.logo));
+
 const broken = declared.flatMap((p) =>
   p.urls.length === 0 || p.urls.some((u) => !u.startsWith(PROD))
     ? (p.file === "nda\\index.html" ? [] : [p.file])

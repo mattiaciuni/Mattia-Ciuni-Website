@@ -1,6 +1,6 @@
-# Who is responsible when an AI agent buys the wrong thing | Mattia Ciuni
+# Who is liable for AI shopping agent fraud? | Mattia Ciuni
 
-> AI agent liability is still an open question: the networks shipped frameworks, the rules for who carries the loss in a dispute are not written, and the side that can prove what was authorised will set the terms.
+> Who is liable for AI shopping agent fraud? When an agent buys the wrong thing, who carries the loss turns on what was authorized and who can prove it.
 
 - URL: https://mattiaciuni.com/de/thoughts/who-is-responsible-when-an-ai-agent-buys-the-wrong-thing
 - Type: Page

@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: raw, slug } = await params;
   if (!isLocale(raw)) return {};
   const post = getPost(slug);
-  return post ? { title: post.title, description: post.description, alternates: { canonical: `/${raw}/thoughts/${slug}/`, languages: languageAlternates(`/thoughts/${slug}/`) } } : {};
+  return post ? { title: post.seoTitle ?? post.title, description: post.description, alternates: { canonical: `/${raw}/thoughts/${slug}/`, languages: languageAlternates(`/thoughts/${slug}/`) } } : {};
 }
 
 export default async function LocalizedArticle({ params }: { params: Promise<{ locale: string; slug: string }> }) {

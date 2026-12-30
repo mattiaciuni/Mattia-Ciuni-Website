@@ -20,13 +20,6 @@ const pageDescription =
 export const metadata: Metadata = {
   title: "Videos | Building in public",
   description: pageDescription,
-  keywords: [
-    "Mattia Ciuni videos",
-    "founder videos",
-    "Founder & CEO of Anyone",
-    "AI agents",
-    "startup founder",
-  ],
   authors: [{ name: "Mattia Ciuni", url: site.url }],
   alternates: {
     canonical: "/videos/",

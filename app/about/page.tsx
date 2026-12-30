@@ -53,7 +53,7 @@ const profileJsonLd = {
     url: site.url,
     image: profileImageJsonLd(base),
     jobTitle: identity.role,
-    worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: BRAND.name, url: BRAND.website },
+    worksFor: { "@type": "Organization", "@id": `${base}/#organization`, name: BRAND.name, url: BRAND.website, logo: { "@type": "ImageObject", url: `${base}/logo.svg` } },
     description: site.description,
     sameAs: Object.values(site.social),
     knowsAbout: [

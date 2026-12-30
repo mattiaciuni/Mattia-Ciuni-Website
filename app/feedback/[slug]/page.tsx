@@ -59,7 +59,6 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.description,
-    keywords: post.keywords,
     authors: [{ name: "Mattia Ciuni", url: site.url }],
     alternates: {
       canonical: url,

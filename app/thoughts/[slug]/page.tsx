@@ -45,11 +45,11 @@ export async function generateMetadata({
   const post = getPost(slug);
   if (!post) return {};
   const url = `/thoughts/${post.slug}/`;
-  const card = socialImages(`/thoughts/${post.slug}/og.png`, post.title);
+  const seoTitle = post.seoTitle ?? post.title;
+  const card = socialImages(`/thoughts/${post.slug}/og.png`, seoTitle);
   return {
-    title: post.title,
+    title: seoTitle,
     description: post.description,
-    keywords: post.keywords,
     authors: [{ name: "Mattia Ciuni", url: site.url }],
     alternates: {
       canonical: url,
@@ -60,7 +60,7 @@ export async function generateMetadata({
       type: "article",
       url,
       siteName: "Mattia Ciuni",
-      title: post.title,
+      title: seoTitle,
       description: post.description,
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
@@ -70,7 +70,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title: seoTitle,
       description: post.description,
       images: card.twitter,
     },

@@ -69,6 +69,7 @@ const organizationJsonLd = {
   description: identity.descriptor,
   slogan: identity.tagline,
   url: BRAND.website,
+  logo: { "@type": "ImageObject", "@id": `${base}/#logo`, url: `${base}/logo.svg`, contentUrl: `${base}/logo.svg` },
   founder: { "@id": `${base}/#mattia-ciuni` },
   knowsAbout: [
     "Intelligence Networks",

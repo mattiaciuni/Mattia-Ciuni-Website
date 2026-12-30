@@ -27,6 +27,7 @@ export function AnyonePage({ locale }: { locale: Locale }) {
             "@type": "Organization",
             "@id": `${base}/#organization`,
             url: BRAND.website,
+            logo: { "@type": "ImageObject", "@id": `${base}/#logo`, url: `${base}/logo.svg`, contentUrl: `${base}/logo.svg` },
             name: BRAND.name,
             alternateName: `${BRAND.name} — Intelligence Network`,
             description: copy.description,
