@@ -127,7 +127,12 @@ async function cachePage(pathname, response) {
 async function offlineFallback() {
   const assetCache = await caches.open(ASSETS);
   const fallback = await assetCache.match("/offline.html");
-  if (fallback) return fallback;
+  if (fallback) {
+    return new Response(await fallback.text(), {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
   return new Response(
     "<!doctype html><meta charset=\"utf-8\"><title>Offline — Mattia Ciuni</title><body style=\"font-family:system-ui;padding:24px\"><p>This page has not been stored for offline use yet.</p></body>",
     { status: 503, headers: { "content-type": "text/html; charset=utf-8" } },

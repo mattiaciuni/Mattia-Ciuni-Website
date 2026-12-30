@@ -74,6 +74,14 @@ try {
     ai?.status() === 200 && (ai?.headers()["content-type"] || "").includes("text/markdown"),
     `status ${ai?.status()} type ${ai?.headers()["content-type"]}`,
   );
+  const fallback = await page
+    .goto(`${BASE}/offline-probe-not-in-manifest/`, { waitUntil: "domcontentloaded", timeout: 15000 })
+    .catch(() => null);
+  check(
+    "offline fallback for an uncached page",
+    fallback?.status() === 200 && (await page.title()).includes("Offline"),
+    `status ${fallback?.status()}`,
+  );
   await browser.close();
 } catch (error) {
   check("offline browser test completed", false, String(error).slice(0, 220));
