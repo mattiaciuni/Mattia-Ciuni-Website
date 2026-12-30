@@ -356,6 +356,8 @@ const retiredBrandHits = textFilesIn(out)
 check("brand: no public output mentions the retired brand name", retiredBrandHits.length === 0);
 if (retiredBrandHits.length) console.log("     retired brand found in:", retiredBrandHits.slice(0, 8).join(", "));
 check("ai-view: section pages exist (home, about, articles, research, work)", ["ai/index.html", "ai/about/index.html", "ai/articles/index.html", "ai/research/index.html", "ai/work/index.html"].every((f) => fs.existsSync(path.join(out, f))));
+check("ai-view: Markdown documents exist (home, about, articles, research, work)", ["ai/index.md", "ai/about.md", "ai/articles.md", "ai/research.md", "ai/work.md"].every((f) => fs.existsSync(path.join(out, f))));
+check("ai-view: Markdown home links to other AI Markdown pages", read("ai/index.md").includes("](/ai/about/)") && read("ai/index.md").includes("](/ai/articles/)"));
 const aiSample = read("ai/articles/money-layer-for-ai-agents/index.html");
 check("ai-view: article page is pure semantic HTML without scripts, images or inline handlers", aiSample.includes("<article>") && (aiSample.match(/<style>/g) || []).length === 1 && !/<script|<img|<svg|\sstyle=|\son[a-z]+=/i.test(aiSample));
 check("ai-view: article canonical points to the Human View URL", aiSample.includes(`<link rel="canonical" href="${PROD}/thoughts/money-layer-for-ai-agents/">`) && aiSample.includes('href="/thoughts/money-layer-for-ai-agents/"'));

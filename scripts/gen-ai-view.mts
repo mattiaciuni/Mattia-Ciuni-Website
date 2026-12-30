@@ -142,6 +142,67 @@ function blocksToMarkdown(blocks: Block[]): string {
   return parts.join("\n\n");
 }
 
+function decodeEntities(value: string): string {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+
+function inlineMarkdown(value: string): string {
+  let out = value;
+  out = out.replace(/<code>([\s\S]*?)<\/code>/gi, (_m, inner: string) => "`" + decodeEntities(inner.replace(/<[^>]+>/g, "")) + "`");
+  out = out.replace(/<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) =>
+    `[${decodeEntities(label.replace(/<[^>]+>/g, "")).trim()}](${decodeEntities(href)})`,
+  );
+  out = out.replace(/<strong>([\s\S]*?)<\/strong>/gi, "**$1**");
+  out = out.replace(/<em>([\s\S]*?)<\/em>/gi, "*$1*");
+  out = out.replace(/<br\s*\/?>/gi, "\n");
+  out = out.replace(/<[^>]+>/g, "");
+  return decodeEntities(out);
+}
+
+function htmlToMarkdown(html: string): string {
+  const fences: string[] = [];
+  let out = html.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/gi, (_m, code: string) => {
+    fences.push(decodeEntities(code));
+    return `\n\u0000FENCE${fences.length - 1}\u0000\n`;
+  });
+  out = out.replace(/<p><code>([\s\S]*?)<\/code><\/p>/gi, (_m, code: string) => {
+    fences.push(decodeEntities(code.replace(/<br\s*\/?>/gi, "\n").replace(/&nbsp;/g, " ")));
+    return `\n\u0000FENCE${fences.length - 1}\u0000\n`;
+  });
+  out = out.replace(/<\/?(?:article|header|footer|main|section)>/gi, "\n");
+  out = out.replace(/<(ul|ol)>([\s\S]*?)<\/\1>/gi, (_m, tag: string, inner: string) => {
+    const ordered = tag.toLowerCase() === "ol";
+    let index = 0;
+    const items = [...inner.matchAll(/<li>([\s\S]*?)<\/li>/gi)].map((match) => {
+      const content = inlineMarkdown(match[1]).replace(/\s+/g, " ").trim();
+      return ordered ? `${++index}. ${content}` : `- ${content}`;
+    });
+    return `\n\n${items.join("\n")}\n\n`;
+  });
+  out = out.replace(/<blockquote>([\s\S]*?)<\/blockquote>/gi, (_m, inner: string) => {
+    const text = inlineMarkdown(inner.replace(/<\/?p>/gi, " ")).replace(/\s+/g, " ").trim();
+    return `\n\n> ${text}\n\n`;
+  });
+  out = out.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/gi, (_m, level: string, inner: string) =>
+    `\n\n${"#".repeat(Number(level))} ${inlineMarkdown(inner).replace(/\s+/g, " ").trim()}\n\n`,
+  );
+  out = out.replace(/<p>([\s\S]*?)<\/p>/gi, (_m, inner: string) => `\n\n${inlineMarkdown(inner).trim()}\n\n`);
+  out = inlineMarkdown(out);
+  out = out.replace(/\u0000FENCE(\d+)\u0000/g, (_m, index: string) => "```\n" + fences[Number(index)] + "\n```");
+  return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function aiMarkdownAssetPath(aiPath: string): string {
+  if (aiPath === "/ai/" || aiPath === "/ai") return "/ai/index.md";
+  return `${aiPath.replace(/\/+$/, "")}.md`;
+}
+
 type PageSpec = {
   aiPath: string;
   humanPath: string;
@@ -219,6 +280,20 @@ function addPage(spec: PageSpec) {
     dataKey: spec.indexEntry && typeof spec.indexEntry.dataKey === "string" ? spec.indexEntry.dataKey : undefined,
     body: spec.body,
   }), "utf8");
+  const mdAsset = aiMarkdownAssetPath(spec.aiPath);
+  const mdFile = join(OUT, mdAsset.replace(/^\//, ""));
+  mkdirSync(dirname(mdFile), { recursive: true });
+  const canonicalUrl = `${BASE}${spec.humanPath === "/" ? "/" : spec.humanPath}`;
+  const md = [
+    `> AI View · ${spec.title}`,
+    `> Canonical: ${canonicalUrl} · AI home: ${BASE}/ai/ · Machine index: ${BASE}/ai/index.json`,
+    "",
+    htmlToMarkdown(spec.body),
+    "",
+    "---",
+    `Human View: [${canonicalUrl}](${canonicalUrl}) · AI home: [${BASE}/ai/](${BASE}/ai/) · llms.txt: [${BASE}/llms.txt](${BASE}/llms.txt) · llms-full.txt: [${BASE}/llms-full.txt](${BASE}/llms-full.txt)`,
+  ].join("\n") + "\n";
+  writeFileSync(mdFile, md, "utf8");
 }
 
 addPage({
@@ -230,7 +305,7 @@ addPage({
 <p>Founder of ${BRAND.name}, an Intelligence Network in development exploring the Human Intelligence Economy. Company website: <a href="${BRAND.website}">${BRAND.website}</a>.</p>
 <p>${esc(identity.tagline)}</p>
 <h2>AI View</h2>
-<p>This is the machine-readable AI View of mattiaciuni.com: minimal semantic HTML, one small inline stylesheet, a self-hosted pixel font, zero JavaScript, zero tracking, zero images or icons and zero external requests. Every page links back to its Human View canonical URL.</p>
+<p>This is the Markdown-first AI View of mattiaciuni.com: every page is a plain Markdown document served as text/markdown with internal links to related pages, zero JavaScript, zero tracking, zero images or icons and zero external requests. Every page links back to its Human View canonical URL.</p>
 <ul>
 <li><a href="/ai/about/">About</a></li>
 <li><a href="/ai/articles/">All published articles (${posts.length})</a></li>

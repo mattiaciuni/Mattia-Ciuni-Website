@@ -271,8 +271,9 @@ async function buildMachineRepresentation(
   env: Env,
   url: URL,
   rep: Exclude<Representation, "html">,
+  assetPathOverride?: string,
 ): Promise<Response | null> {
-  const assetPath = machineAssetFor(url.pathname, rep);
+  const assetPath = assetPathOverride ?? machineAssetFor(url.pathname, rep);
   if (!assetPath) return null;
   const assetResponse = await env.ASSETS.fetch(
     new Request(new URL(assetPath, url), { method: "GET", headers: { Accept: "*/*" } }),
@@ -339,6 +340,16 @@ async function negotiateResponse(
     }
   }
   return response;
+}
+
+function aiMarkdownPath(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, "");
+  if (clean === "" || clean === "/ai") return "/ai/index.md";
+  return `${clean}.md`;
+}
+
+async function aiMarkdownResponse(request: Request, env: Env, url: URL): Promise<Response | null> {
+  return buildMachineRepresentation(request, env, url, "markdown", aiMarkdownPath(url.pathname));
 }
 
 function mergeVary(current: string | null, add: string): string {
@@ -535,6 +546,23 @@ export const onRequest = async (context: Context): Promise<Response> => {
     return handleWebFinger(request, url);
   }
 
+
+  // AI View pages are Markdown-first: /ai/ and every /ai/<path>/ answer with
+  // the generated text/markdown document for the same path.
+  if (!isPrivate && !isNda && (url.pathname === "/ai" || url.pathname.startsWith("/ai/"))) {
+    const lower = url.pathname.toLowerCase();
+    const isDirectAsset =
+      lower.endsWith(".md") ||
+      lower.endsWith(".json") ||
+      lower.endsWith(".jsonld") ||
+      lower.endsWith(".txt") ||
+      lower.startsWith("/ai/plain/") ||
+      lower.startsWith("/ai/data/");
+    if (!isDirectAsset && (request.method === "GET" || request.method === "HEAD")) {
+      const md = await aiMarkdownResponse(request, env, url);
+      if (md) return md;
+    }
+  }
 
   // Do not negotiate for direct representation asset URLs or private paths.
   if (!isPrivate && !isNda && isNegotiablePage(url.pathname)) {
