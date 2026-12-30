@@ -73,6 +73,7 @@ export default function MindOfflineShell() {
 
   useEffect(() => {
     if (pathname.startsWith("/admin")) return;
+    if (pathname.startsWith("/promptworth")) return;
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     if (window.top !== window.self) return;
     setSupported(true);
@@ -101,7 +102,7 @@ export default function MindOfflineShell() {
         const connection = navigator as Navigator & { connection?: { saveData?: boolean } };
         target.postMessage({
           type: "offline-sync",
-          maxBytes: estimate?.quota ? Math.max(8 * 1024 * 1024, Math.min(80 * 1024 * 1024, Math.floor(estimate.quota * 0.03))) : undefined,
+          maxBytes: estimate?.quota ? Math.max(16 * 1024 * 1024, Math.min(96 * 1024 * 1024, Math.floor(estimate.quota * 0.05))) : undefined,
           saveData: connection.connection?.saveData === true,
         });
       } catch {
@@ -123,7 +124,9 @@ export default function MindOfflineShell() {
               }
             });
           });
-          void startSync();
+          // On the very first visit the worker is still installing; wait until it
+          // is active and controlling before asking it to synchronize.
+          void navigator.serviceWorker.ready.then(startSync);
         })
         .catch(() => {
           setSupported(false);
@@ -190,7 +193,7 @@ export default function MindOfflineShell() {
     setManifestPages([]);
   }
 
-  if (!supported || pathname.startsWith("/admin")) return null;
+  if (!supported || pathname.startsWith("/admin") || pathname.startsWith("/promptworth")) return null;
 
   const isReady = status.state === "ready";
   const dotClass = isReady || status.state === "offline" ? "px-b-sky" : "px-b-sky animate-pulse";

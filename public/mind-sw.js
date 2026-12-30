@@ -13,7 +13,7 @@ const ASSETS = `${VERSION}-assets`;
 const MANIFEST_CACHE = `${VERSION}-manifest`;
 const STATE_DB = "mattia-offline-state";
 const STATE_STORE = "state";
-const DEFAULT_MAX_BYTES = 30 * 1024 * 1024;
+const DEFAULT_MAX_BYTES = 64 * 1024 * 1024;
 
 let syncing = false;
 let config = { maxBytes: DEFAULT_MAX_BYTES, saveData: false };
@@ -228,7 +228,7 @@ async function startSync() {
     const pagesCache = await caches.open(PAGES);
     const assetsCache = await caches.open(ASSETS);
     const total = resources.length;
-    const progress = { done: 0, bytes: 0, aborted: false };
+    const progress = { done: 0, bytes: 0, aborted: false, failed: 0, consecutiveFailures: 0 };
     await broadcast({ state: "syncing", done: 0, total, bytes: 0, manifestVersion: manifest.version });
 
     if (config.saveData) {
@@ -261,11 +261,14 @@ async function startSync() {
         hashes[resource.path] = resource.hash;
         progress.bytes += Number(response.headers.get("content-length") || estimated);
         progress.done += 1;
+        progress.consecutiveFailures = 0;
         return true;
       } catch (error) {
+        progress.failed += 1;
         progress.error = String(error && error.message ? error.message : error);
-        progress.aborted = true;
-        return false;
+        progress.consecutiveFailures += 1;
+        if (progress.consecutiveFailures >= 10) progress.aborted = true;
+        return true;
       }
     }
 
@@ -289,18 +292,6 @@ async function startSync() {
     await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
     await stateSet("hashes", hashes);
 
-    if (progress.error) {
-      await broadcast({
-        state: navigator.onLine === false ? "offline" : "syncing",
-        done: progress.done,
-        total,
-        bytes: progress.bytes,
-        error: progress.error,
-      });
-      syncing = false;
-      return status;
-    }
-
     if (!progress.aborted) {
       const paths = new Set(resources.map((resource) => resource.path));
       for (const request of await pagesCache.keys()) {
@@ -317,7 +308,7 @@ async function startSync() {
       bytes: progress.bytes,
       lastSync: progress.aborted ? await stateGet("lastSync", null) : Date.now(),
       manifestVersion: manifest.version,
-      error: null,
+      error: progress.failed ? `${progress.failed} resources unavailable` : null,
     };
     syncing = false;
     await broadcast(finished);

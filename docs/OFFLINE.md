@@ -19,9 +19,9 @@ IndexedDB metadata.
 | Service worker | `public/mind-sw.js` — navigation fallback, asset cache, sync engine |
 | Manifest | `out/offline-manifest.json` — pages, AI Markdown, assets, content hashes |
 | Sync metadata | IndexedDB database `mattia-offline-state` (hashes, last sync, version) |
-| Content cache | Cache Storage `mattia-offline-v3-pages` |
-| Asset cache | Cache Storage `mattia-offline-v3-assets` |
-| Manifest cache | Cache Storage `mattia-offline-v3-manifest` |
+| Content cache | Cache Storage `mattia-offline-v4-pages` |
+| Asset cache | Cache Storage `mattia-offline-v4-assets` |
+| Manifest cache | Cache Storage `mattia-offline-v4-manifest` |
 | UI | `components/MindOfflineShell.tsx` — compact indicator, storage panel, offline search |
 | PWA metadata | `app/manifest.ts` → `/manifest.webmanifest` |
 | Offline fallback | `public/offline.html` |
@@ -40,12 +40,13 @@ IndexedDB metadata.
 - **Sync:** fetches `/offline-manifest.json` with `cache: "no-store"`, compares
   per-resource SHA-256 hashes stored in IndexedDB, skips identical cached files,
   downloads only changed or missing resources, updates hashes incrementally and
-  persists last sync/version. Failed downloads stop cleanly and resume on the
-  next sync; no duplicate downloads.
+  persists last sync/version. A failing resource is skipped and reported while
+  the rest of the corpus finishes; ten consecutive failures stop the run cleanly
+  and the next sync resumes.
 - **Ordering:** code and fonts first, then core pages, then the rest of the
   public text and AI View documents, then editorial images.
 - **Budgets:** the client derives a storage budget from the StorageManager quota
-  (8–80 MB) and passes it to the worker; Data Saver skips optional images.
+  (16–96 MB) and passes it to the worker; Data Saver skips optional images.
 
 ## Storage measurements
 
@@ -118,4 +119,4 @@ npm run test:offline
 
 The test boots the exported site in Wrangler Pages, waits for the worker to
 cache a batch of pages, switches the browser context offline, and opens
-previously unvisited `/about/` and `/ai/` routes.
+previously unvisited `/about/`, `/ai/`, and the uncached fallback route.
