@@ -39,6 +39,20 @@
   Cache-Control: public, max-age=3600, s-maxage=3600
   Access-Control-Allow-Origin: *
 
+/offline-manifest.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mind-sw.js
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
 /auth.md
   Content-Type: text/markdown; charset=utf-8
 
