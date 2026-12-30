@@ -24,7 +24,6 @@ const LAUNCH = "2026-09-20";
 const SITEMAP_LOCALES = ["en", "it", "fr", "es", "de"] as const;
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 const IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1";
-const XSL_HREF = "/sitemaps.xsl";
 
 /**
  * Le pagine indice non hanno una data propria: cambiano quando cambiano i loro
@@ -71,7 +70,6 @@ function xmlDocument(root: "urlset" | "sitemapindex", body: string): string {
     root === "urlset" ? ` xmlns="${"http://www.sitemaps.org/schemas/sitemap/0.9"}" xmlns:xhtml="${XHTML_NS}" xmlns:image="${IMAGE_NS}"` : ` xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`;
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<?xml-stylesheet type="text/xsl" href="${XSL_HREF}"?>\n` +
     `<${root}${namespaces}>\n` +
     `${body}\n` +
     `</${root}>\n`

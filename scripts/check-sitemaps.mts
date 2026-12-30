@@ -49,7 +49,7 @@ for (const file of SITEMAPS) {
   if (!has(file)) continue;
   const xml = read(file);
   check(`${file} is UTF-8`, !xml.includes("\uFFFD"));
-  check(`${file} declares the XSL stylesheet`, xml.startsWith(`<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="/sitemaps.xsl"?>`));
+  check(`${file} starts with the XML declaration and has no XSLT processing instruction`, xml.startsWith(`<?xml version="1.0" encoding="UTF-8"?>`) && !xml.includes("<?xml-stylesheet"));
   const parsed = parseXml(xml);
   check(`${file} is well-formed XML`, parsed.errors.length === 0, parsed.errors.slice(0, 2).join("; "));
   xmlDocs[file] = parsed.doc;
@@ -134,18 +134,6 @@ check("hreflang alternates are reciprocal, include x-default and resolve to expo
 const countAlternates = (doc: Document) => tags(doc, "xhtml:link", doc).length;
 check("localized thought entries carry the full hreflang set", countAlternates(thoughts) === (1 + posts.length * (LOCALES.length + 1)) * (LOCALES.length + 1));
 
-// XSL presentation and assets.
-for (const asset of ["sitemaps.xsl", "sitemaps.css"]) check(`${asset} is exported`, has(asset));
-if (has("sitemaps.xsl")) {
-  const xsl = read("sitemaps.xsl");
-  const parsed = parseXml(xsl);
-  check("sitemaps.xsl is well-formed XSL", parsed.errors.length === 0 && parsed.doc.documentElement.tagName === "xsl:stylesheet", parsed.errors[0]);
-  check("sitemaps.xsl renders both index and urlset", xsl.includes("s:sitemapindex") && xsl.includes("s:url") && xsl.includes("/sitemaps.css"));
-}
-if (has("sitemaps.css")) {
-  const css = read("sitemaps.css");
-  check("sitemaps.css supports light and dark mode", css.includes("prefers-color-scheme: dark"));
-}
 check("robots.txt points to the sitemap index", has("robots.txt") && read("robots.txt").includes(`Sitemap: ${base}/sitemap.xml`));
 
 // Optional production verification.

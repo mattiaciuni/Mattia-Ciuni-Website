@@ -39,16 +39,6 @@
   Cache-Control: public, max-age=3600, s-maxage=3600
   Access-Control-Allow-Origin: *
 
-/sitemaps.xsl
-  Content-Type: text/xsl; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
-/sitemaps.css
-  Content-Type: text/css; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-
 /auth.md
   Content-Type: text/markdown; charset=utf-8
 
