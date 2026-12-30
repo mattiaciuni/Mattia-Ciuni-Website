@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/LegalPage";
 import { site } from "@/lib/site";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
 
 const pageTitle = "Support | Mattia Ciuni Public Knowledge Plugin";
 const description =
@@ -11,7 +10,7 @@ const description =
 export const metadata: Metadata = {
   title: "Support | Mattia Ciuni public knowledge plugin",
   description,
-  alternates: { canonical: "/support/", languages: languageAlternates("/support/") },
+  alternates: { canonical: "/support/" },
   openGraph: {
     type: "website",
     url: "/support/",

@@ -18,7 +18,7 @@
     "audio:check": "tsx scripts/gen-audio.mts --check",
     "test:audio": "node scripts/test-audio.mjs",
     "build": "next build",
-    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && tsx scripts/gen-machine.mts && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/gen-knowledge.mjs && node scripts/gen-openapi.mjs && tsx scripts/check-identity-parity.mts && tsx scripts/check-identity-profile.mts && tsx scripts/bench-machine.mts && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
+    "postbuild": "node scripts/prune-local-only.mjs && node scripts/gen-deploy-stamp.mjs && node scripts/fix-localized-html-lang.mjs && node scripts/gen-redirects.mjs && node scripts/gen-cards.mjs && tsx scripts/gen-machine.mts && node scripts/gen-agent-files.mjs && node scripts/gen-rag.mjs && node scripts/gen-embeddings.mjs && tsx scripts/gen-ai-view.mts && node scripts/inject-view-tooltip.mjs && node scripts/gen-knowledge.mjs && node scripts/gen-openapi.mjs && tsx scripts/check-identity-parity.mts && tsx scripts/check-identity-profile.mts && tsx scripts/check-sitemaps.mts && node scripts/check-sitemap-coverage.mjs && tsx scripts/bench-machine.mts && node scripts/submit-google-sitemap.mjs && node scripts/ping-indexnow.mjs",
     "start": "next start",
     "lint": "eslint .",
     "check:brand": "node scripts/check-brand.mjs",
@@ -59,7 +59,8 @@
     "bench:machine": "tsx scripts/bench-machine.mts",
     "mcp:stdio": "node scripts/mcp-stdio.mjs",
     "check:parity": "tsx scripts/check-identity-parity.mts",
-    "check:identity-profile": "tsx scripts/check-identity-profile.mts"
+    "check:identity-profile": "tsx scripts/check-identity-profile.mts",
+    "test:sitemaps": "tsx scripts/check-sitemaps.mts"
   },
   "dependencies": {
     "@xenova/transformers": "^2.17.2",
@@ -71,13 +72,14 @@
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "sparqljs": "^3.7.3",
     "tesseract.js": "^7.0.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2",
-    "xlsx": "^0.18.5",
-    "sparqljs": "^3.7.3"
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@playwright/test": "^1.63.0",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.1.0",
@@ -87,13 +89,13 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
+    "@xmldom/xmldom": "^0.8.15",
     "autoprefixer": "10.4.19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "postcss": "8.4.38",
     "tailwindcss": "3.4.4",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3",
-    "@modelcontextprotocol/sdk": "^1.32.3"
+    "typescript": "^5.9.3"
   }
 }

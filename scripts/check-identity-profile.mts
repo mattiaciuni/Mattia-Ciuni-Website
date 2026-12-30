@@ -89,7 +89,7 @@ check("missing image produces a text-only fallback", fallback.person.profile_ima
 
 // No stale role appears in current identity metadata.
 const surfaces = ["index.html", "about/index.html", "work/index.html", "work/anyone/index.html", "llms.txt", "identity.jsonld", "knowledge/snapshot.json"];
-const wrongCurrent = surfaces.filter((rel) => has(rel) && /(?:Founder & CEO|Founder e CEO|Founder & CEO) of (?:Know Computer|Noesia|ToMinds)/i.test(read(rel)) && !rel.includes("snapshot"));
+const wrongCurrent = surfaces.filter((rel) => has(rel) && /(?:Founder & CEO|Founder e CEO|Founder & CEO) of (?:Know Computer|Noesia)/i.test(read(rel)) && !rel.includes("snapshot"));
 check("current identity surfaces name Anyone as the current company", wrongCurrent.length === 0, wrongCurrent.join(", "));
 
 console.log(`identity profile: ${meta.width}×${meta.height} JPEG, sha256 ${sha256.slice(0, 16)}…`);

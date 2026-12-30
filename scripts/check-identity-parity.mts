@@ -150,15 +150,17 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && [...a].so
 const thoughtsMap = locs("sitemap-thoughts.xml");
 const notesMap = locs("sitemap-notes.xml");
 const feedbackMap = locs("sitemap-feedback.xml");
-check("sitemap-thoughts matches the published article set plus the /thoughts/ archive",
-  sameSet(thoughtsMap, [`${base}/thoughts/`, ...posts.map((p) => `${base}/thoughts/${p.slug}/`)]),
-  `${thoughtsMap.length} sitemap vs ${posts.length + 1} expected`);
-check("sitemap-notes matches the published note set plus the /notes/ archive",
-  sameSet(notesMap, [`${base}/notes/`, ...notes.map((n) => `${base}/notes/${n.slug}/`)]),
-  `${notesMap.length} sitemap vs ${notes.length + 1} expected`);
-check("sitemap-feedback matches the published feedback set plus the /feedback/ archive",
-  sameSet(feedbackMap, [`${base}/feedback/`, ...feedback.map((f) => `${base}/feedback/${f.slug}/`)]),
-  `${feedbackMap.length} sitemap vs ${feedback.length + 1} expected`);
+const ALL_LOCALES = ["en", "it", "fr", "es", "de"];
+const variants = (path: string) => [`${base}${path}`, ...ALL_LOCALES.map((locale) => `${base}/${locale}${path}`)];
+check("sitemap-thoughts matches the published article set in every language plus the /thoughts/ archive",
+  sameSet(thoughtsMap, [`${base}/thoughts/`, ...posts.flatMap((p) => variants(`/thoughts/${p.slug}/`))]),
+  `${thoughtsMap.length} sitemap vs ${posts.length * 6 + 1} expected`);
+check("sitemap-notes matches the published note set in every language plus the /notes/ archive",
+  sameSet(notesMap, [`${base}/notes/`, ...notes.flatMap((n) => variants(`/notes/${n.slug}/`))]),
+  `${notesMap.length} sitemap vs ${notes.length * 6 + 1} expected`);
+check("sitemap-feedback matches the published feedback set in every language plus the /feedback/ archive",
+  sameSet(feedbackMap, [`${base}/feedback/`, ...feedback.flatMap((f) => variants(`/feedback/${f.slug}/`))]),
+  `${feedbackMap.length} sitemap vs ${feedback.length * 6 + 1} expected`);
 const allSitemapUrls = new Set([...thoughtsMap, ...notesMap, ...feedbackMap]);
 const futureInSitemaps = scheduledPosts.filter((p) => allSitemapUrls.has(`${base}/thoughts/${p.slug}/`)).map((p) => p.slug);
 check("no scheduled article appears in any sitemap", futureInSitemaps.length === 0, futureInSitemaps.slice(0, 5).join(", "));

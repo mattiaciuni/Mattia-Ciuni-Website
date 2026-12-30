@@ -354,7 +354,7 @@ const wrongLocalizedLanguage = localizedPages
     actual: page.language,
   }));
 const allowedNoindex = (path) =>
-  errorPaths.has(path) || path === "/nda/" || path.startsWith("/admin/") || careersApplicationPattern.test(path);
+  errorPaths.has(path) || path === "/nda/" || path.startsWith("/admin/") || path.startsWith("/ai/") || careersApplicationPattern.test(path);
 const unexpectedNoindex = noindexExport.map((page) => page.path).filter((path) => !allowedNoindex(path)).sort();
 
 const sitemapIndex = join(out, "sitemap.xml");

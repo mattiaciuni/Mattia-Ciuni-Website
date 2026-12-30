@@ -260,7 +260,7 @@ check(
   smIndex.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') && (smIndex.match(/<sitemap>/g) || []).length === 4 && smIndex.includes(`${PROD}/sitemap-home.xml`) && smIndex.includes(`${PROD}/sitemap-thoughts.xml`) && smIndex.includes(`${PROD}/sitemap-notes.xml`) && smIndex.includes(`${PROD}/sitemap-feedback.xml`)
 );
 check("sitemap-home: base and localized urls", (read("sitemap-home.xml").match(/<loc>/g) || []).length >= 75 && read("sitemap-home.xml").includes(`${PROD}/`) && read("sitemap-home.xml").includes(`${PROD}/about/`) && read("sitemap-home.xml").includes(`${PROD}/work/`) && read("sitemap-home.xml").includes(`${PROD}/voice-notes/`) && read("sitemap-home.xml").includes(`${PROD}/videos/`) && read("sitemap-home.xml").includes(`${PROD}/it/`) && read("sitemap-home.xml").includes(`${PROD}/fr/`) && read("sitemap-home.xml").includes(`${PROD}/de/`));
-check("sitemap-thoughts: index + every post", (read("sitemap-thoughts.xml").match(/<loc>/g) || []).length === postCount + 1 && read("sitemap-thoughts.xml").includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks") && read("sitemap-thoughts.xml").includes("welcoming-alex-mwaniki-founding-engineer-core"));
+check("sitemap-thoughts: index + every post in five languages plus English", (read("sitemap-thoughts.xml").match(/<loc>/g) || []).length === postCount * 6 + 1 && read("sitemap-thoughts.xml").includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks") && read("sitemap-thoughts.xml").includes("welcoming-alex-mwaniki-founding-engineer-core"));
 // Il numero era scritto a mano (`=== 9`) mentre il commento sopra spiegava che
 // i conteggi si leggono dal registro: una nota nuova faceva fallire il
 // controllo per il motivo sbagliato, e la riga veniva aggiornata a mano invece
@@ -268,15 +268,17 @@ check("sitemap-thoughts: index + every post", (read("sitemap-thoughts.xml").matc
 check(
   "sitemap-notes: index + every note",
   (read("sitemap-notes.xml").match(/<loc>/g) || []).length ===
-    publishedSlugs("lib/notes.ts").length + 1 && read("sitemap-notes.xml").includes("/notes/")
+    publishedSlugs("lib/notes.ts").length * 6 + 1 && read("sitemap-notes.xml").includes("/notes/")
 );
 // Le date seguono i contenuti: una collezione è datata con l'elemento più
 // recente che contiene, non con la data del deploy.
 const sitemapUrls = (xml) =>
-  [...xml.matchAll(/<url>[\s\S]*?<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => ({
-    loc: m[1],
-    lastmod: m[2],
-  }));
+  [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+    .map((m) => ({
+      loc: m[1].match(/<loc>([^<]+)<\/loc>/)?.[1],
+      lastmod: m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1],
+    }))
+    .filter((item) => item.loc && item.lastmod);
 const newest = (items) => items.map((i) => i.lastmod).sort().pop();
 const thoughtItems = sitemapUrls(read("sitemap-thoughts.xml"));
 const noteItems = sitemapUrls(read("sitemap-notes.xml"));
@@ -1240,7 +1242,8 @@ const hreflangAudit = [];
 for (const file of pages) {
   const rel = path.relative(out, file).split(path.sep).join("/");
   // L'NDA e il 404 non hanno varianti: uno è privato, l'altro non ha lingua.
-  if (rel === "nda/index.html" || rel.startsWith("404")) continue;
+  // La pagina di supporto del plugin MCP esiste in inglese soltanto, quindi non dichiara varianti linguistiche.
+  if (rel === "nda/index.html" || rel.startsWith("404") || rel === "support/index.html") continue;
   const html = readFileSync(file, "utf8");
   if (isNoindex(html)) continue;
   // Next scrive l'attributo come `hrefLang` nell'export: in HTML i nomi degli

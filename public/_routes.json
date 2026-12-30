@@ -21,6 +21,8 @@
     "/privacy/*",
     "/terms/*",
     "/work/*",
+    "/support",
+    "/support/*",
     "/nda",
     "/nda/*",
     "/de/*",
