@@ -83,7 +83,8 @@
     "/intelligence",
     "/graph",
     "/dataset",
-    "/api/telegram"
+    "/api/telegram",
+    "/api/visitor"
   ],
   "exclude": []
 }
