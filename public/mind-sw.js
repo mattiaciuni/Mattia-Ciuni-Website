@@ -7,7 +7,7 @@
  * downloads only new or changed resources, in small progressive batches.
  */
 
-const VERSION = "mattia-offline-v3";
+const VERSION = "mattia-offline-v4";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const MANIFEST_CACHE = `${VERSION}-manifest`;
@@ -219,11 +219,11 @@ async function startSync() {
 
     const resources = orderedResources(manifest);
     const hashes = (await stateGet("hashes", {})) || {};
+    delete hashes["__started__"];
     const pagesCache = await caches.open(PAGES);
     const assetsCache = await caches.open(ASSETS);
-    let done = 0;
-    let bytes = 0;
     const total = resources.length;
+    const progress = { done: 0, bytes: 0, aborted: false };
     await broadcast({ state: "syncing", done: 0, total, bytes: 0, manifestVersion: manifest.version });
 
     if (config.saveData) {
@@ -231,48 +231,89 @@ async function startSync() {
       resources.splice(0, resources.length, ...resources.filter((resource) => resource.kind !== "image"));
     }
 
-    for (const resource of resources) {
+    const queue = [...resources];
+    const CONCURRENCY = 4;
+    let lastBroadcast = 0;
+    let lastPersist = 0;
+
+    async function syncOne(resource) {
       const targetCache = resource.kind === "page" || resource.kind === "ai" ? pagesCache : assetsCache;
       const alreadyCached = Boolean(await targetCache.match(resource.path));
       if (alreadyCached && hashes[resource.path] === resource.hash) {
-        done += 1;
-        if (done % 5 === 0) await broadcast({ done, total, bytes });
-        continue;
+        progress.done += 1;
+        return true;
       }
       const estimated = Number(resource.bytes || 0);
-      if (bytes + estimated > config.maxBytes && hashes["__started__"]) {
-        await broadcast({ state: "ready", done, total, bytes });
-        break;
+      if (progress.bytes + estimated > config.maxBytes && progress.done > 0) {
+        progress.aborted = true;
+        return false;
       }
-      hashes["__started__"] = true;
       try {
         const headers = resource.kind === "ai" ? { Accept: "text/markdown" } : {};
         const response = await fetch(new Request(resource.path, { cache: "no-store", headers }));
         if (!response.ok) throw new Error(`http_${response.status}`);
         await targetCache.put(resource.path, response.clone());
         hashes[resource.path] = resource.hash;
-        bytes += Number(response.headers.get("content-length") || estimated);
-        done += 1;
-        await stateSet("hashes", hashes);
-        if (done % 5 === 0) await broadcast({ done, total, bytes });
+        progress.bytes += Number(response.headers.get("content-length") || estimated);
+        progress.done += 1;
+        return true;
       } catch (error) {
-        await broadcast({ state: "offline", done, total, bytes, error: String(error && error.message ? error.message : error) });
-        await stateSet("hashes", hashes);
-        syncing = false;
-        return status;
+        progress.error = String(error && error.message ? error.message : error);
+        progress.aborted = true;
+        return false;
       }
     }
 
-    delete hashes["__started__"];
-    const paths = new Set(resources.map((resource) => resource.path));
-    for (const request of await pagesCache.keys()) {
-      const pathname = new URL(request.url).pathname;
-      if (!paths.has(pathname) && pathname !== "/") await pagesCache.delete(request);
+    async function worker() {
+      while (queue.length && !progress.aborted) {
+        const resource = queue.shift();
+        const ok = await syncOne(resource);
+        if (!ok) break;
+        const now = Date.now();
+        if (now - lastBroadcast > 300) {
+          lastBroadcast = now;
+          await broadcast({ done: progress.done, total, bytes: progress.bytes });
+        }
+        if (now - lastPersist > 1500) {
+          lastPersist = now;
+          await stateSet("hashes", hashes);
+        }
+      }
     }
+
+    await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
     await stateSet("hashes", hashes);
-    await stateSet("lastSync", Date.now());
-    await stateSet("manifestVersion", manifest.version);
-    const finished = { state: done >= total ? "ready" : "ready", done, total, bytes, lastSync: Date.now(), manifestVersion: manifest.version, error: null };
+
+    if (progress.error) {
+      await broadcast({
+        state: navigator.onLine === false ? "offline" : "syncing",
+        done: progress.done,
+        total,
+        bytes: progress.bytes,
+        error: progress.error,
+      });
+      syncing = false;
+      return status;
+    }
+
+    if (!progress.aborted) {
+      const paths = new Set(resources.map((resource) => resource.path));
+      for (const request of await pagesCache.keys()) {
+        const pathname = new URL(request.url).pathname;
+        if (!paths.has(pathname) && pathname !== "/") await pagesCache.delete(request);
+      }
+      await stateSet("lastSync", Date.now());
+      await stateSet("manifestVersion", manifest.version);
+    }
+    const finished = {
+      state: "ready",
+      done: progress.done,
+      total,
+      bytes: progress.bytes,
+      lastSync: progress.aborted ? await stateGet("lastSync", null) : Date.now(),
+      manifestVersion: manifest.version,
+      error: null,
+    };
     syncing = false;
     await broadcast(finished);
     return status;
@@ -304,7 +345,17 @@ async function clearOffline() {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(ASSETS).then((cache) => cache.add("/offline.html").catch(() => undefined)).then(() => self.skipWaiting()),
+    caches
+      .open(ASSETS)
+      .then(async (cache) => {
+        try {
+          const response = await fetch("/offline", { cache: "no-store" });
+          if (response.ok) await cache.put("/offline.html", response.clone());
+        } catch {
+          // The inline fallback in offlineFallback still works.
+        }
+      })
+      .then(() => self.skipWaiting()),
   );
 });
 
