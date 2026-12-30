@@ -12,6 +12,8 @@
  * 5. Existing redirects/assets pass through; textual responses have the fixed
  *    SEO origin preserved and stale encodings removed.
  */
+import { classifyVisitor } from "./lib/visitor";
+
 const PRODUCTION_ORIGIN = "https://mattiaciuni.com";
 
 const RETIRED_HOSTS = new Set(["mattiaciuni.pages.dev", "www.mattiaciuni.com"]);
@@ -342,6 +344,19 @@ async function negotiateResponse(
   return response;
 }
 
+function aiMarkdownForHumanPath(pathname: string): string | null {
+  const clean = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  if (clean === "/") return "/ai/index.md";
+  if (clean === "/about/") return "/ai/about.md";
+  if (clean === "/work/") return "/ai/work.md";
+  if (clean === "/thoughts/") return "/ai/articles.md";
+  if (clean.startsWith("/thoughts/")) return `/ai/articles/${clean.slice("/thoughts/".length, -1)}.md`;
+  if (clean === "/notes/") return "/ai/notes.md";
+  if (clean.startsWith("/notes/")) return `/ai/notes/${clean.slice("/notes/".length, -1)}.md`;
+  if (clean === "/feedback/") return "/ai/feedback.md";
+  return null;
+}
+
 function aiMarkdownPath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, "");
   if (clean === "" || clean === "/ai") return "/ai/index.md";
@@ -549,6 +564,25 @@ export const onRequest = async (context: Context): Promise<Response> => {
 
   // AI View pages are Markdown-first: /ai/ and every /ai/<path>/ answer with
   // the generated text/markdown document for the same path.
+
+  // Known or explicitly declared AI agents receive the AI View Markdown
+  // automatically on public human pages. Ordinary browsers stay on HTML.
+  if (!isPrivate && !isNda && !url.pathname.startsWith("/ai")) {
+    const visitor = classifyVisitor(request);
+    if (visitor.kind === "known-ai-agent" || visitor.kind === "declared-ai-agent") {
+      const aiAsset = aiMarkdownForHumanPath(url.pathname);
+      if (aiAsset && (request.method === "GET" || request.method === "HEAD")) {
+        const md = await buildMachineRepresentation(request, env, url, "markdown", aiAsset);
+        if (md) {
+          md.headers.set("X-Visitor-Class", visitor.kind);
+          md.headers.set("Cache-Control", "no-store");
+          md.headers.set("Vary", "Accept, User-Agent, X-Agent-Id, X-Agent-Name, X-AI-Agent, X-Agent-Intent");
+          return md;
+        }
+      }
+    }
+  }
+
   if (!isPrivate && !isNda && (url.pathname === "/ai" || url.pathname.startsWith("/ai/"))) {
     const lower = url.pathname.toLowerCase();
     const isDirectAsset =
