@@ -153,9 +153,11 @@ const sections: LegalSection[] = [
           be lost because a plan changed or a service closed. That copy is anonymous by construction. Your address is
           read once, to compute a one-way fingerprint of that visit and that day, truncated, and is then discarded: the
           fingerprint cannot be reversed, it cannot be linked from one day to the next because the date is part of it,
-          and nothing else about your device is kept, not the user agent, not a cookie, not an identifier. What is
-          written is the page, the event, the time, the country, whether the device was a phone or a computer, and how
-          you arrived. It is kept without a deadline: the whole point of the copy is that nothing is deleted from it.
+          and nothing else about you is kept: no raw user agent, no cookie and no identifier. What is written is the
+          page, the event, the time, the country, how you arrived, and the non-sensitive technical context of the
+          request: device type (phone, tablet or computer), browser and version, operating system, screen resolution
+          and browser language. It is kept without a deadline: the whole point of the copy is that nothing is deleted
+          from it.
         </p>
         <p>
           The second is <strong>Microsoft Clarity</strong>, a session-recording and heatmap tool that runs from the
@@ -181,6 +183,10 @@ const sections: LegalSection[] = [
         </p>
         <ul className="m-0 list-disc space-y-2 pl-5">
           <li>the <strong>pages you view</strong>, with the kind of content (an article, a note, the home page)</li>
+          <li>
+            the <strong>technical context</strong> of the visit: device type, browser and version, operating system,
+            screen resolution and browser language
+          </li>
           <li>
             <strong>how you arrived</strong>: the referring domain, the campaign parameters in the link you followed
             (utm_source, utm_medium, utm_campaign, utm_content, utm_term), the click identifiers of paid campaigns when

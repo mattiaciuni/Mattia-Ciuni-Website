@@ -248,6 +248,65 @@ export function flushCollect(beacon = false): void {
   if (collectQueue.length) scheduleCollect();
 }
 
+type UaData = { brands?: Array<{ brand: string; version: string }>; mobile?: boolean; platform?: string };
+
+/**
+ * Non-sensitive client context attached to page_view / page_leave: device
+ * class, browser, OS, screen resolution and language. Nothing here identifies
+ * a person or survives as a cross-site identifier.
+ */
+export function clientTelemetry(): Record<string, string> {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return {};
+  const ua = navigator.userAgent || "";
+  const uaData = (navigator as Navigator & { userAgentData?: UaData }).userAgentData;
+  const brands = (uaData?.brands || []).filter((entry) => !/not.?a.?brand/i.test(entry.brand));
+  const browserBrand =
+    brands.find((entry) => /edge|opera|brave/i.test(entry.brand)) ||
+    brands.find((entry) => /chrome|chromium/i.test(entry.brand)) ||
+    brands[0];
+  const fallbackBrowser = () => {
+    const edge = ua.match(/Edg\/([\d.]+)/);
+    if (edge) return { name: "Microsoft Edge", version: edge[1] };
+    const opera = ua.match(/OPR\/([\d.]+)/);
+    if (opera) return { name: "Opera", version: opera[1] };
+    const chromeIos = ua.match(/CriOS\/([\d.]+)/);
+    if (chromeIos) return { name: "Chrome", version: chromeIos[1] };
+    const firefoxIos = ua.match(/FxiOS\/([\d.]+)/);
+    if (firefoxIos) return { name: "Firefox", version: firefoxIos[1] };
+    const chrome = ua.match(/Chrome\/([\d.]+)/);
+    if (chrome) return { name: "Chrome", version: chrome[1] };
+    const firefox = ua.match(/Firefox\/([\d.]+)/);
+    if (firefox) return { name: "Firefox", version: firefox[1] };
+    const safari = ua.match(/Version\/([\d.]+).*Safari\//);
+    if (safari) return { name: "Safari", version: safari[1] };
+    return { name: "Unknown", version: "" };
+  };
+  const browser = browserBrand ? { name: browserBrand.brand, version: browserBrand.version } : fallbackBrowser();
+  const platform = uaData?.platform || "";
+  let os = platform;
+  if (/Windows/i.test(platform) || /Windows NT/.test(ua)) os = /Windows NT 10\.0/.test(ua) || !/Windows NT/.test(ua) ? "Windows 10/11" : "Windows";
+  else if (/Android/i.test(ua)) os = `Android ${ua.match(/Android\s+([\d.]+)/)?.[1] || ""}`.trim();
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = /OS (\d+[_.]\d+)/.test(ua) ? `iOS ${ua.match(/OS (\d+[_.]\d+)/)?.[1]?.replace("_", ".")}` : "iOS";
+  else if (/Mac OS X/i.test(ua)) os = `macOS ${ua.match(/Mac OS X (\d+[_.]\d+)/)?.[1]?.replace("_", ".") || ""}`.trim();
+  else if (/Linux/i.test(ua)) os = "Linux";
+  else if (!os) os = "Unknown";
+  const width = window.screen?.width || 0;
+  const height = window.screen?.height || 0;
+  const minSide = Math.min(width || 9999, height || 9999);
+  const touch = (navigator.maxTouchPoints || 0) > 1;
+  const deviceType = uaData?.mobile || /iPhone|Android.*Mobile/i.test(ua)
+    ? (minSide >= 600 ? "tablet" : "smartphone")
+    : (/iPad|Tablet|Android/i.test(ua) || (touch && minSide >= 600 && minSide < 1024) ? "tablet" : "desktop");
+  return {
+    device_type: deviceType,
+    browser: browser.name.slice(0, 80),
+    browser_version: String(browser.version || "").slice(0, 40),
+    os: os.slice(0, 80),
+    screen_resolution: width && height ? `${width}x${height}` : "",
+    language: (navigator.language || "unknown").slice(0, 40),
+  };
+}
+
 /**
  * Manda un evento a tutti gli strumenti presenti in pagina.
  *
@@ -261,6 +320,7 @@ export function track(event: string, params: Record<string, unknown> = {}): void
   const attribution = currentAttribution();
   const enrichedParams = {
     ...params,
+    ...(event === "page_view" || event === "page_leave" ? clientTelemetry() : {}),
     attribution: attribution.last,
     first_touch: attribution.first,
     last_touch: attribution.last,
