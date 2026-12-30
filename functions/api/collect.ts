@@ -37,7 +37,7 @@ import { isOwnHost } from "../../lib/attribution.ts";
 
 const MAX_BODY_BYTES = 32768;
 const MAX_EVENTS = 25;
-const MAX_KEYS = 16;
+const MAX_KEYS = 32;
 const MAX_STRING = 300;
 const MAX_INDEX_DAYS = 1;
 const WINDOW_SECONDS = 300;

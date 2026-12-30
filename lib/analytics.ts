@@ -297,6 +297,27 @@ export function clientTelemetry(): Record<string, string> {
   const deviceType = uaData?.mobile || /iPhone|Android.*Mobile/i.test(ua)
     ? (minSide >= 600 ? "tablet" : "smartphone")
     : (/iPad|Tablet|Android/i.test(ua) || (touch && minSide >= 600 && minSide < 1024) ? "tablet" : "desktop");
+  const media = (query: string) => {
+    try {
+      return typeof window.matchMedia === "function" && window.matchMedia(query).matches;
+    } catch {
+      return false;
+    }
+  };
+  const nav = navigator as Navigator & { connection?: { effectiveType?: string; type?: string } };
+  let consent = "unset";
+  try {
+    consent = window.localStorage.getItem("mattia-ciuni-analytics-consent") || "unset";
+  } catch {
+    consent = "unknown";
+  }
+  const timezone = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown";
+    } catch {
+      return "unknown";
+    }
+  })();
   return {
     device_type: deviceType,
     browser: browser.name.slice(0, 80),
@@ -304,6 +325,22 @@ export function clientTelemetry(): Record<string, string> {
     os: os.slice(0, 80),
     screen_resolution: width && height ? `${width}x${height}` : "",
     language: (navigator.language || "unknown").slice(0, 40),
+    viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+    device_pixel_ratio: String(window.devicePixelRatio || 1),
+    color_scheme: media("(prefers-color-scheme: dark)") ? "dark" : "light",
+    reduced_motion: media("(prefers-reduced-motion: reduce)") ? "reduce" : "no-preference",
+    pointer_type: media("(pointer: coarse)") ? "coarse" : media("(pointer: fine)") ? "fine" : "none",
+    touch_capable: touch ? "touch" : "no-touch",
+    timezone: timezone.slice(0, 80),
+    network_type: (nav.connection?.effectiveType || nav.connection?.type || "unknown").slice(0, 20),
+    analytics_consent: consent,
+    page_language: (document.documentElement.lang || "unknown").slice(0, 20),
+    screen_orientation: window.innerWidth >= window.innerHeight ? "landscape" : "portrait",
+    color_depth: String(window.screen?.colorDepth || 0),
+    prefers_contrast: media("(prefers-contrast: more)") ? "more" : "no-preference",
+    prefers_reduced_data: (nav.connection as { saveData?: boolean } | undefined)?.saveData ? "reduce" : "no-preference",
+    cookies_enabled: navigator.cookieEnabled ? "yes" : "no",
+    do_not_track: (navigator.doNotTrack === "1" || (window as Window & { doNotTrack?: string }).doNotTrack === "1") ? "yes" : "no",
   };
 }
 
@@ -360,12 +397,39 @@ const PAGE_ENTER_KEY = "mattia-ciuni-page-enter";
 
 let maxScrollPercent = 0;
 let pendingNextPage: string | null = null;
+let pagePerf = { lcpMs: 0, cls: 0 };
+let perfObserverStarted = false;
+
+function startPerfObservers(): void {
+  if (perfObserverStarted || typeof window === "undefined" || typeof PerformanceObserver === "undefined") return;
+  perfObserverStarted = true;
+  try {
+    new PerformanceObserver((list) => {
+      const entries = list.getEntries();
+      const last = entries[entries.length - 1] as PerformanceEntry | undefined;
+      if (last) pagePerf.lcpMs = Math.round(last.startTime);
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  } catch {
+    // The browser does not expose LCP: the field stays zero.
+  }
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<PerformanceEntry & { hadRecentInput?: boolean; value?: number }>) {
+        if (!entry.hadRecentInput) pagePerf.cls += entry.value || 0;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  } catch {
+    // The browser does not expose layout shifts: the field stays zero.
+  }
+}
 
 /** Da chiamare a ogni pagina mostrata: azzera i contatori e conta la tappa. */
 export function markPageEnter(): void {
   if (typeof window === "undefined") return;
   maxScrollPercent = 0;
   pendingNextPage = null;
+  pagePerf = { lcpMs: 0, cls: 0 };
+  startPerfObservers();
   window.sessionStorage.setItem(PAGE_ENTER_KEY, String(Date.now()));
   // L'inizio della visita si scrive una volta sola: serve a dire quanto è
   // durata la sessione intera, non solo l'ultima pagina.
@@ -414,5 +478,15 @@ export function pageLeavePayload(at: { pathname: string; kind: ContentKind } = c
     next_page: pendingNextPage ?? "(none)",
     session_pages: Number(window.sessionStorage.getItem(SESSION_PAGES_KEY) || "0"),
     session_seconds: sessionStart ? Math.max(0, Math.round((Date.now() - sessionStart) / 1000)) : 0,
+    lcp_ms: Math.round(pagePerf.lcpMs),
+    cls: Math.round(pagePerf.cls * 10000) / 10000,
+    ...(() => {
+      try {
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        return nav ? { ttfb_ms: Math.round(nav.responseStart), response_ms: Math.round(nav.responseEnd - nav.responseStart) } : {};
+      } catch {
+        return {};
+      }
+    })(),
   };
 }

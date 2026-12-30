@@ -155,9 +155,12 @@ const sections: LegalSection[] = [
           fingerprint cannot be reversed, it cannot be linked from one day to the next because the date is part of it,
           and nothing else about you is kept: no raw user agent, no cookie and no identifier. What is written is the
           page, the event, the time, the country, how you arrived, and the non-sensitive technical context of the
-          request: device type (phone, tablet or computer), browser and version, operating system, screen resolution
-          and browser language. It is kept without a deadline: the whole point of the copy is that nothing is deleted
-          from it.
+          request: device type (phone, tablet or computer), browser and version, operating system, screen resolution,
+          browser language, viewport, device pixel ratio, color scheme, reduced-motion preference, pointer/touch
+          capability, timezone, network type, analytics-consent state, page language, screen orientation, color
+          depth, contrast and reduced-data preferences, cookie-enabled and Do Not Track signals, and anonymous loading
+          metrics (LCP, CLS, TTFB, response time). It is kept without a deadline: the whole point of the copy is that
+          nothing is deleted from it.
         </p>
         <p>
           The second is <strong>Microsoft Clarity</strong>, a session-recording and heatmap tool that runs from the
@@ -185,7 +188,13 @@ const sections: LegalSection[] = [
           <li>the <strong>pages you view</strong>, with the kind of content (an article, a note, the home page)</li>
           <li>
             the <strong>technical context</strong> of the visit: device type, browser and version, operating system,
-            screen resolution and browser language
+            screen resolution, browser language, viewport, device pixel ratio, color scheme, reduced-motion preference,
+            pointer/touch capability, timezone, network type, analytics-consent state, page language, screen
+            orientation, color depth, contrast and reduced-data preferences, cookie-enabled and Do Not Track signals
+          </li>
+          <li>
+            anonymous <strong>loading metrics</strong>: largest contentful paint, cumulative layout shift, time to first
+            byte and page response time
           </li>
           <li>
             <strong>how you arrived</strong>: the referring domain, the campaign parameters in the link you followed
