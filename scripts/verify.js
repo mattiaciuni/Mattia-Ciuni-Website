@@ -1693,8 +1693,8 @@ check(
     /\.text-text-paragraph\s*\{\s*color:\s*rgb\(var\(--tc-paragraph\)\)/.test(globalsCss),
 );
 check(
-  "theme: back button keeps a theme-aware white arrow",
-  historyButtonSource.includes("text-gray-1200") && historyButtonSource.includes('stroke="currentColor"'),
+  "theme: back button uses the mist theme palette with a currentColor arrow",
+  historyButtonSource.includes("px-b-mist") && historyButtonSource.includes("px-t-ink") && historyButtonSource.includes("px-d-t-sky") && historyButtonSource.includes('stroke="currentColor"'),
 );
 
 // La pagina 404 ha **una** freccia indietro, quella con il testo accanto.

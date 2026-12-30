@@ -98,8 +98,8 @@ export function LanguageSuggestion() {
   const from = localeMeta[current];
   const to = localeMeta[suggested];
   const prompt = current === "it"
-    ? { heading: "Seleziona la lingua preferita", body: `Abbiamo notato che stai navigando in ${from.label}. Preferiresti visualizzare il sito in`, action: `Passa a ${to.native}`, dismiss: "Chiudi suggerimento lingua" }
-    : { heading: "Select your preferred language", body: `We noticed that you are browsing in ${from.label}. Prefer to view the site in`, action: `Switch to ${to.native}`, dismiss: "Dismiss language suggestion" };
+    ? { heading: "Lingua", body: "Visualizzare il sito in", action: `Passa a ${to.native}`, dismiss: "Chiudi suggerimento lingua" }
+    : { heading: "Language", body: "View this site in", action: `Switch to ${to.native}`, dismiss: "Dismiss language suggestion" };
 
   function remember(locale: Locale = current) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ locale, dismissedAt: Date.now() }));
@@ -112,27 +112,27 @@ export function LanguageSuggestion() {
   }
 
   return (
-    <aside data-language-suggestion="" className="fixed bottom-4 left-2 right-2 z-[9999] mx-auto max-w-[500px] rounded-2xl border px-bd-sky-30 bg-preview-bg/95 font-pixel shadow-[0_0_20px_rgba(0,0,0,0.08)] backdrop-blur-lg sm:left-auto sm:right-4 sm:mx-0" aria-label={prompt.heading}>
-      <div className="p-5 pr-12">
-        <p className="mb-4 text-sm font-semibold leading-tight px-t-ink px-d-t-sky">{prompt.heading}</p>
-        <p className="m-0 text-[11px] leading-relaxed px-t-ink-60 px-d-t-sky-60">{prompt.body} <strong className="font-semibold px-t-ink px-d-t-sky">{to.native}</strong>?</p>
-      </div>
-      <button type="button" onClick={dismissSuggestion} aria-label={prompt.dismiss} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border bg-preview-bg text-sm leading-none px-bd-sky-25 px-t-ink transition-colors px-h-bd-sky-50 px-h-b-sky-10 focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-t-sky">
-        <span aria-hidden="true" className="leading-none">×</span>
-      </button>
-      <div className="border-t px-bd-sky-20" />
-      <div className="flex items-center justify-between gap-4 p-5">
-        <div className="flex items-center gap-2" aria-hidden="true">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100" aria-label={from.label}>
-            <Image src={`/flags/${from.country.toLowerCase()}.svg`} alt={from.label} className="language-flag" width={28} height={28} unoptimized />
+    <aside data-language-suggestion="" className="fixed bottom-3 left-2 right-2 z-[9999] mx-auto max-w-sm rounded-xl border px-bd-sky-30 bg-preview-bg/95 font-pixel shadow-sm backdrop-blur-lg sm:left-auto sm:right-3 sm:mx-0" aria-label={prompt.heading}>
+      <div className="flex items-center gap-2.5 px-3 py-2.5 pr-8">
+        <div className="flex shrink-0 items-center -space-x-1" aria-hidden="true">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-100">
+            <Image src={`/flags/${from.country.toLowerCase()}.svg`} alt={from.label} className="language-flag" width={20} height={20} unoptimized />
           </span>
-          <span className="px-t-ink-60 px-d-t-sky-60">›</span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100" aria-label={to.label}>
-            <Image src={`/flags/${to.country.toLowerCase()}.svg`} alt={to.label} className="language-flag" width={28} height={28} unoptimized />
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-white/70 bg-gray-100">
+            <Image src={`/flags/${to.country.toLowerCase()}.svg`} alt={to.label} className="language-flag" width={20} height={20} unoptimized />
           </span>
         </div>
-        <a href={pathForLocale(suggested, window.location.pathname, window.location.search)} onClick={() => { remember(suggested); track("language_suggestion_switch", { from_locale: current, to_locale: suggested }); }} className="rounded-full px-b-ink px-4 py-2 text-[10px] leading-none text-white transition-colors px-h-b-deep focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky">{prompt.action}</a>
+        <p className="m-0 text-[10px] leading-tight px-t-ink-60 px-d-t-sky-60">
+          <span className="block text-[10px] font-semibold leading-tight px-t-ink px-d-t-sky">{prompt.heading}</span>
+          {prompt.body} <strong className="font-semibold px-t-ink px-d-t-sky">{to.native}</strong>?
+        </p>
       </div>
+      <div className="flex items-center justify-end border-t px-bd-sky-20 px-3 py-1.5">
+        <a href={pathForLocale(suggested, window.location.pathname, window.location.search)} onClick={() => { remember(suggested); track("language_suggestion_switch", { from_locale: current, to_locale: suggested }); }} className="rounded-full px-b-ink px-3 py-1 text-[9px] leading-none text-white transition-colors px-h-b-deep focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky">{prompt.action}</a>
+      </div>
+      <button type="button" onClick={dismissSuggestion} aria-label={prompt.dismiss} className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-[11px] leading-none px-t-ink-60 transition-colors px-h-t-ink focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-t-sky-60">
+        <span aria-hidden="true" className="leading-none">×</span>
+      </button>
     </aside>
   );
 }

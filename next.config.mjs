@@ -16,6 +16,14 @@ const nextConfig = {
   // non dedotto.
   trailingSlash: true,
   images: { unoptimized: true },
+  // protobufjs' Node-only module probe uses eval(); browsers never need it.
+  // Replace it with a null stub so the client bundle stays CSP-clean without
+  // adding 'unsafe-eval' to script-src.
+  turbopack: {
+    resolveAlias: {
+      "@protobufjs/inquire": "./lib/protobuf-inquire.cjs",
+    },
+  },
 };
 
 export default nextConfig;
