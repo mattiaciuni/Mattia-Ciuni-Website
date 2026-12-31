@@ -28,7 +28,7 @@ export function HistoryBackButton({
       type="button"
       onClick={goBack}
       aria-label={fallbackLabel}
-      className={`flex h-9 w-9 items-center justify-center rounded-full px-b-mist px-t-ink transition-colors px-h-b-mist2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-b-sky-15 px-d-t-sky ${className}`}
+      className={`flex h-9 w-9 items-center justify-center rounded-full px-b-mist text-gray-1200 transition-colors px-h-b-mist2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 px-fv-o-sky px-d-b-sky-15 ${className}`}
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4"><path d="M13 4 7 10l6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
