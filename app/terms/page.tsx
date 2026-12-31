@@ -195,7 +195,7 @@ const sections: LegalSection[] = [
     title: "Contact",
     content: (
       <p>
-        Questions about these terms, a takedown request, or a correction can go to{" "}
+        Questions about these terms, a takedown request, a correction, or a request for permission to reuse the official profile photograph can go to{" "}
         <a href={`mailto:${site.email}`} className="article-underline">
           {site.email}
         </a>

@@ -470,6 +470,10 @@ async function handleWebFinger(request: Request, url: URL): Promise<Response> {
 
 function staticRepresentationHeaders(pathname: string, headers: Headers): void {
   const lower = pathname.toLowerCase();
+  // Direct machine copies are crawlable but must not compete with Human View in search.
+  if (lower === "/ai" || lower.startsWith("/ai/") || lower.endsWith(".md")) {
+    headers.set("X-Robots-Tag", "noindex, follow");
+  }
   if (lower.endsWith(".jsonld")) headers.set("Content-Type", "application/ld+json; charset=utf-8");
   else if (lower.endsWith(".json")) headers.set("Content-Type", "application/json; charset=utf-8");
   else if (lower.endsWith(".md")) headers.set("Content-Type", "text/markdown; charset=utf-8");
@@ -507,12 +511,24 @@ async function htmlResponse(request: Request, url: URL, res: Response): Promise<
   headers.set("ETag", etag);
   headers.set("Content-Length", String(bytes.length));
   headers.set("X-Representation", "html");
+  // The generated AI HTML fallback is also an alternate, not an indexable page.
+  if (url.pathname === "/ai" || url.pathname.startsWith("/ai/")) {
+    headers.set("X-Robots-Tag", "noindex, follow");
+  }
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   const key = machineKey(url.pathname);
-  const canonicalPath = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
+  // Mirror the exported HTML canonical, not the incoming path (which may be an alias).
+  const canonicalHref = body.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["'][^>]*>/i)?.[1];
+  let canonical: string | undefined;
+  if (canonicalHref) {
+    try {
+      const target = new URL(canonicalHref, PRODUCTION_ORIGIN);
+      if (target.origin === PRODUCTION_ORIGIN && !target.username && !target.password && !/[<>\s]/.test(target.href)) canonical = target.href;
+    } catch { /* Invalid metadata must not become an HTTP canonical. */ }
+  }
   const markdownPath = cardOf(url.pathname);
   const representationLinks = [
-    `<${canonicalPath}>; rel="canonical"`,
+    ...(canonical ? [`<${canonical}>; rel="canonical"`] : []),
     `<${markdownPath}>; rel="alternate"; type="text/markdown"`,
     `</ai/plain/${key}.txt>; rel="alternate"; type="text/plain"`,
     `</ai/data/${key}.json>; rel="alternate"; type="application/json"`,

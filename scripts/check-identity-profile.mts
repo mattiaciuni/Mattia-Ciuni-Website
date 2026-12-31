@@ -47,12 +47,31 @@ const htmlSurfaces = ["index.html", "about/index.html", "work/index.html", "work
 for (const page of htmlSurfaces) {
   check(`${page} references the canonical portrait`, has(page) && read(page).includes(imageUrl));
 }
+const licensingPage = "https://mattiaciuni.com/terms/";
+const licensingContact = licensingPage + "#contact";
+function profileObjects(value: unknown): Array<Record<string, unknown>> {
+  if (!value || typeof value !== "object") return [];
+  if (Array.isArray(value)) return value.flatMap(profileObjects);
+  const obj = value as Record<string, unknown>;
+  return [
+    ...(obj["@type"] === "ImageObject" && obj.contentUrl === imageUrl ? [obj] : []),
+    ...Object.values(obj).flatMap(profileObjects),
+  ];
+}
+for (const page of ["index.html", "about/index.html", "en/index.html", "en/about/index.html", "it/index.html", "fr/about/index.html"]) {
+  const objects = has(page) ? [...read(page).matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .flatMap((match) => { try { return profileObjects(JSON.parse(match[1])); } catch { return []; } }) : [];
+  check(`${page} profile ImageObject has licensing metadata`, objects.length > 0 && objects.every((obj) => obj.license === licensingPage && obj.acquireLicensePage === licensingContact));
+}
+check("licensing terms and contact anchor are available", has("terms/index.html") && /id=["']contact["']/.test(read("terms/index.html")) && read("terms/index.html").includes("request for permission to reuse the official profile photograph"));
 const identityJsonLd = JSON.parse(read("identity.jsonld"));
+check("identity JSON-LD carries licensing metadata", identityJsonLd?.image?.license === licensingPage && identityJsonLd?.image?.acquireLicensePage === licensingContact);
 check("identity.jsonld declares the canonical image", identityJsonLd?.image?.url === imageUrl);
 check("identity.jsonld declares the stable Person identifier", identityJsonLd?.identifier === registry.personId);
 check("identity.jsonld carries no other profile image", !/mattia\.webp|mattia-cutout|linkedin\.com\/mpr/.test(JSON.stringify(identityJsonLd?.image ?? {})));
 const datasetIdentity = JSON.parse(read("dataset/identity.jsonld"));
 check("dataset identity JSON-LD uses the same image", datasetIdentity?.image?.url === imageUrl);
+check("dataset identity JSON-LD carries licensing metadata", datasetIdentity?.image?.license === licensingPage && datasetIdentity?.image?.acquireLicensePage === licensingContact);
 const snapshot = JSON.parse(read("knowledge/snapshot.json"));
 check("knowledge snapshot exposes the canonical profile image", snapshot?.profile_image?.url === imageUrl && snapshot?.profile_image?.sha256 === sha256);
 check("knowledge snapshot Person uses the canonical image", snapshot?.identity?.image?.url === imageUrl);
