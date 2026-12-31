@@ -142,13 +142,6 @@ export default function Home() {
           {identity.tagline}
         </p>
         <p className="m-0">
-          Explore my previous work in the{" "}
-          <Link href={site.archivePath} className="article-underline">
-            public archive
-          </Link>
-          .
-        </p>
-        <p className="m-0">
           My inbox is always open. Reach me at <CopyEmail /> or find me on{" "}
           <a
             href={site.social.x}
@@ -272,16 +265,6 @@ export default function Home() {
             >
               <span className="font-medium">Anyone</span>
               <span className="text-gray-1000">Current work: an Intelligence Network in development.</span>
-              <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
-            </Link>
-          </li>
-          <li>
-            <Link
-              href={site.archivePath}
-              className="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3.5 sm:gap-4"
-            >
-              <span className="font-medium">Public archive</span>
-              <span className="text-gray-1000">Earlier projects, kept with their original dates.</span>
               <ChevronRight className="h-4 w-4 self-center text-gray-1000" />
             </Link>
           </li>

@@ -101,10 +101,6 @@ export default function AboutPage() {
           <p>
             Mattia writes about intelligence networks, the Human Intelligence Economy, founders, technology and building in public.
           </p>
-          <p>
-            Explore my previous work in the{" "}
-            <Link href={site.archivePath} className="article-underline">public archive</Link>.
-          </p>
         </div>
       </section>
 
@@ -116,10 +112,6 @@ export default function AboutPage() {
         <Link href="/work/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-semibold font-serif text-lg">Work</span>
           <span className="text-sm text-gray-1000">Current focus and previous work →</span>
-        </Link>
-        <Link href={site.archivePath} className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
-          <span className="font-semibold font-serif text-lg">Public archive</span>
-          <span className="text-sm text-gray-1000">Previous work in the public archive →</span>
         </Link>
         <Link href="/thoughts/" className="group flex items-baseline justify-between gap-4 border-b border-gray-300 py-4">
           <span className="font-semibold font-serif text-lg">Thoughts</span>

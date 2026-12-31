@@ -365,7 +365,9 @@ const wrongLocalizedLanguage = localizedPages
     expected: page.path.match(/^\/([a-z]{2})(?:\/|$)/)?.[1],
     actual: page.language,
   }));
+const searchArchive = JSON.parse(readFileSync(join(root, "lib", "search-archive.json"), "utf8"));
 const allowedNoindex = (path) =>
+  searchArchive.includes(path.replace(/^\/(en|it|fr|es|de)(?=\/)/, "")) ||
   errorPaths.has(path) || path === "/nda/" || path.startsWith("/admin/") || path.startsWith("/ai/") || careersApplicationPattern.test(path) || /^(?:\/(?:en|it|fr|es|de))?\/voice-notes\/$/.test(path) || /^(?:\/(?:en|it|fr|es|de))?\/careers\/[^/]+\/$/.test(path);
 const unexpectedNoindex = noindexExport.map((page) => page.path).filter((path) => !allowedNoindex(path)).sort();
 

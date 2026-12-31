@@ -3,20 +3,23 @@ import { notes } from "@/lib/notes";
 import { LOCALES } from "@/lib/i18n";
 import { latestOf, localizedAlternates, urlsetXml, type SitemapUrl } from "@/lib/sitemap";
 
+import { isSearchArchive } from "@/lib/seo";
+
 export const dynamic = "force-static";
 
 export async function GET() {
   const base = site.url.replace(/\/$/, "");
+  const indexable = notes.filter((n) => !isSearchArchive(`/notes/${n.slug}/`));
   const urls: SitemapUrl[] = [
     {
       loc: `${base}/notes/`,
       // L'indice cambia quando cambia la nota più recente.
-      lastmod: latestOf(notes.map((n) => n.date)),
+      lastmod: latestOf(indexable.map((n) => n.date)),
       changeFrequency: "monthly",
       priority: "0.6",
       alternates: localizedAlternates(base, "/notes/"),
     },
-    ...notes.map((n) => ({
+    ...indexable.map((n) => ({
       loc: `${base}/notes/${n.slug}/`,
       lastmod: n.date,
       changeFrequency: "monthly",
@@ -24,7 +27,7 @@ export async function GET() {
       alternates: localizedAlternates(base, `/notes/${n.slug}/`),
     })),
     ...LOCALES.flatMap((locale) =>
-      notes.map((n) => {
+      indexable.map((n) => {
         const path = `/notes/${n.slug}/`;
         return {
           loc: `${base}/${locale}${path}`,

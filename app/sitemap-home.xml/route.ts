@@ -20,7 +20,7 @@ const IDENTITY_LASTMOD = "2026-12-29";
 const TRUST_LASTMOD = "2026-12-28";
 
 const LOCALIZED_SECTIONS = ["about", "work", "thoughts", "notes", "feedback", "privacy", "terms", "cookies", "legal", "newsletter", "link", "voice-notes", "videos", "careers", "accessibility", "ai-transparency", "mcp", "intelligence", "api", "dataset", "graph", "sparql"];
-const LOCALIZED_WORK = ["anyone", "archive"];
+const LOCALIZED_WORK = ["anyone"];
 const LOCALIZABLE_PATHS = new Set<string>(["/", ...LOCALIZED_SECTIONS.map((path) => `/${path}/`), ...LOCALIZED_WORK.map((path) => `/work/${path}/`)]);
 
 function withAlternates(base: string, urls: SitemapUrl[]): SitemapUrl[] {
@@ -83,7 +83,6 @@ export async function GET() {
     { loc: `${base}/about/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.8", images: [{ loc: canonicalProfileImage.url, title: "Mattia Ciuni — official profile photograph", caption: canonicalProfileImage.caption }] },
     { loc: `${base}/work/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.8" },
     { loc: `${base}/work/anyone/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.8" },
-    { loc: `${base}/work/archive/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.7" },
     ...["mcp", "intelligence", "api", "dataset", "graph", "sparql", "support"].map((path) => ({
       loc: `${base}/${path}/`,
       lastmod: path === "support" ? "2026-12-29" : IDENTITY_LASTMOD,

@@ -90,7 +90,7 @@ export default function WorkPage() {
           <span className="text-sm text-gray-1000">Public archive</span>
         </div>
         <p className="mt-5 max-w-[600px] text-text-paragraph">
-          Explore my previous work in the public archive: Celeste Browser (sold and acquired by an investment fund), Payle (acquired by an investment fund) and Know Computer (archived entrepreneurial venture), kept for historical context with their original dates and links.
+          Previous entrepreneurial work is archived with its original dates. Anyone is my only current company.
         </p>
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-1000">
           <Link href={site.archivePath} className="article-underline">Open the public archive →</Link>

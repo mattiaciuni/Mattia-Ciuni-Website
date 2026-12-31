@@ -25,7 +25,7 @@ import { notes } from "@/lib/notes";
 import { relatedArticles } from "@/lib/related";
 import { slugify } from "@/lib/slug";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
+import { languageAlternates, isSearchArchive } from "@/lib/seo";
 import { articleUi } from "@/lib/article-ui";
 import type { Locale } from "@/lib/i18n";
 
@@ -50,11 +50,12 @@ export async function generateMetadata({
   return {
     title: seoTitle,
     description: post.description,
+    ...(isSearchArchive(url) ? { robots: { index: false, follow: true } } : {}),
     authors: [{ name: "Mattia Ciuni", url: site.url }],
     alternates: {
       canonical: url,
       types: { "text/markdown": `/thoughts/${post.slug}.md` },
-      languages: languageAlternates(url),
+      ...(isSearchArchive(url) ? {} : { languages: languageAlternates(url) }),
     },
     openGraph: {
       type: "article",
@@ -116,7 +117,7 @@ function RenderBlock({ block, index }: { block: Block; index: number }) {
     );
   if (block.type === "audio") return null; // the voice player is retired from view
   return (
-    <p data-audio-block={index} className="w-full text-text-paragraph">
+    <p data-audio-block={index} data-nosnippet={/\b(?:Noesia|Know Computer|Celeste Browser|Payle|Ceilya)\b/i.test(block.text) ? "" : undefined} className="w-full text-text-paragraph">
       <InlineText text={block.text} />
     </p>
   );

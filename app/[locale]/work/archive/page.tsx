@@ -3,7 +3,6 @@ import { ArchivePage } from "@/components/ArchivePage";
 import { identityPages } from "@/lib/identity-pages";
 import { LOCALES, isLocale } from "@/lib/i18n";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -17,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: copy.title,
     description: copy.description,
-    alternates: { canonical: `/${locale}/work/archive/`, languages: languageAlternates("/work/archive/") },
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/${locale}/work/archive/` },
     openGraph: { type: "website", url: `/${locale}/work/archive/`, siteName: "Mattia Ciuni", title: copy.title, description: copy.description, images: card.og },
     twitter: { card: "summary_large_image", title: copy.title, description: copy.description, images: card.twitter },
   };

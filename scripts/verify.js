@@ -172,6 +172,8 @@ const publishedSlugs = (file) =>
 // controllo che conta i post deve accorgersi se registro e build divergono.
 const postEntries = entriesOf("lib/posts.ts");
 const postCount = publishedSlugs("lib/posts.ts").length;
+const searchArchive = JSON.parse(readFileSync(path.join(__dirname, "..", "lib/search-archive.json"), "utf8"));
+const indexablePostCount = publishedSlugs("lib/posts.ts").filter((slug) => !searchArchive.includes(`/thoughts/${slug}/`)).length;
 
 // Il calendario editoriale: al massimo due pezzi al giorno, uno alle 09:00 e
 // uno alle 17:00 ora di Roma. Il controllo guarda le date future (quelle già
@@ -261,7 +263,7 @@ check(
 );
 check("sitemap-home: base and localized urls", (read("sitemap-home.xml").match(/<loc>/g) || []).length >= 75 && read("sitemap-home.xml").includes(`${PROD}/`) && read("sitemap-home.xml").includes(`${PROD}/about/`) && read("sitemap-home.xml").includes(`${PROD}/work/`) && read("sitemap-home.xml").includes(`${PROD}/videos/`) && read("sitemap-home.xml").includes(`${PROD}/it/`) && read("sitemap-home.xml").includes(`${PROD}/fr/`) && read("sitemap-home.xml").includes(`${PROD}/de/`));
 check("sitemap-home: voice notes inclusion agrees with exported robots", read("sitemap-home.xml").includes(`<loc>${PROD}/voice-notes/</loc>`) === !/<meta name="robots" content="[^"]*noindex/.test(read("voice-notes/index.html")));
-check("sitemap-thoughts: index + every post in five languages plus English", (read("sitemap-thoughts.xml").match(/<loc>/g) || []).length === postCount * 6 + 1 && read("sitemap-thoughts.xml").includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks") && read("sitemap-thoughts.xml").includes("welcoming-alex-mwaniki-founding-engineer-core"));
+check("sitemap-thoughts: index + every post in five languages plus English", (read("sitemap-thoughts.xml").match(/<loc>/g) || []).length === indexablePostCount * 6 + 1 && read("sitemap-thoughts.xml").includes("finding-ghassen-the-co-founder-question-answered-in-three-weeks") && read("sitemap-thoughts.xml").includes("welcoming-alex-mwaniki-founding-engineer-core"));
 // Il numero era scritto a mano (`=== 9`) mentre il commento sopra spiegava che
 // i conteggi si leggono dal registro: una nota nuova faceva fallire il
 // controllo per il motivo sbagliato, e la riga veniva aggiornata a mano invece
@@ -269,7 +271,7 @@ check("sitemap-thoughts: index + every post in five languages plus English", (re
 check(
   "sitemap-notes: index + every note",
   (read("sitemap-notes.xml").match(/<loc>/g) || []).length ===
-    publishedSlugs("lib/notes.ts").length * 6 + 1 && read("sitemap-notes.xml").includes("/notes/")
+    publishedSlugs("lib/notes.ts").filter((slug) => !searchArchive.includes(`/notes/${slug}/`)).length * 6 + 1 && read("sitemap-notes.xml").includes("/notes/")
 );
 // Le date seguono i contenuti: una collezione è datata con l'elemento più
 // recente che contiene, non con la data del deploy.
