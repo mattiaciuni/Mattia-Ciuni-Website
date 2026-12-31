@@ -470,6 +470,10 @@ async function handleWebFinger(request: Request, url: URL): Promise<Response> {
 
 function staticRepresentationHeaders(pathname: string, headers: Headers): void {
   const lower = pathname.toLowerCase();
+  // Direct machine copies are crawlable but must not compete with Human View in search.
+  if (lower === "/ai" || lower.startsWith("/ai/") || lower.endsWith(".md")) {
+    headers.set("X-Robots-Tag", "noindex, follow");
+  }
   if (lower.endsWith(".jsonld")) headers.set("Content-Type", "application/ld+json; charset=utf-8");
   else if (lower.endsWith(".json")) headers.set("Content-Type", "application/json; charset=utf-8");
   else if (lower.endsWith(".md")) headers.set("Content-Type", "text/markdown; charset=utf-8");
@@ -507,6 +511,10 @@ async function htmlResponse(request: Request, url: URL, res: Response): Promise<
   headers.set("ETag", etag);
   headers.set("Content-Length", String(bytes.length));
   headers.set("X-Representation", "html");
+  // The generated AI HTML fallback is also an alternate, not an indexable page.
+  if (url.pathname === "/ai" || url.pathname.startsWith("/ai/")) {
+    headers.set("X-Robots-Tag", "noindex, follow");
+  }
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   const key = machineKey(url.pathname);
   // Mirror the exported HTML canonical, not the incoming path (which may be an alias).
