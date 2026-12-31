@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HistoryBackButton } from "@/components/HistoryBackButton";
 import { AudioPlayer } from "@/components/MediaPlayers";
-import { voiceNotes } from "@/lib/voice-notes";
+import { voiceNotes, voiceNotesIndexable, voiceNotesAlternates } from "@/lib/voice-notes";
 import { site } from "@/lib/site";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
 
 const pageTitle = "Voice Notes | Mattia Ciuni | Spoken, unedited";
 // Stesso helper delle altre pagine: mancava il `type`, quindi niente
@@ -16,7 +15,8 @@ export const metadata: Metadata = {
   title: "Voice Notes | Spoken, unedited",
   description: "Unedited spoken notes from Mattia Ciuni about building, decisions and the work behind them.",
   authors: [{ name: "Mattia Ciuni", url: site.url }],
-  alternates: { canonical: "/voice-notes/", languages: languageAlternates("/voice-notes/") },
+  robots: { index: voiceNotesIndexable(), follow: true },
+  alternates: { canonical: "/voice-notes/", ...(voiceNotesIndexable() ? { languages: voiceNotesAlternates() } : {}) },
   openGraph: {
     type: "website",
     url: "/voice-notes/",

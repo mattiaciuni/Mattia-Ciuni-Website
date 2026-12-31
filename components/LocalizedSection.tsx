@@ -12,6 +12,8 @@ import { copy, localeMeta, type Locale } from "@/lib/i18n";
 import { uiCopy } from "@/lib/i18n-ui";
 import { identityPages } from "@/lib/identity-pages";
 import { legalExtraCopy } from "@/lib/legal-i18n";
+import { voiceNotesForLocale } from "@/lib/voice-notes";
+import { AudioPlayer } from "@/components/MediaPlayers";
 
 type Section = "about" | "work" | "thoughts" | "notes" | "feedback" | "privacy" | "terms" | "cookies" | "legal" | "newsletter" | "link" | "voice-notes" | "videos" | "accessibility" | "ai-transparency" | "mcp" | "intelligence" | "api" | "dataset" | "graph" | "sparql";
 
@@ -54,6 +56,7 @@ export function LocalizedSection({ locale, section }: { locale: Locale; section:
   const text = copy[locale];
   const ui = uiCopy[locale];
   const title = sectionNames[locale][section];
+  const recordings = section === "voice-notes" ? voiceNotesForLocale(locale) : [];
   return (
     <main id="content" className="mx-auto w-full min-w-0 max-w-[692px] overflow-x-clip px-5 py-10 leading-relaxed sm:px-6 sm:py-24">
       <header className="mb-16 flex items-center justify-between gap-4 sm:mb-24">
@@ -61,7 +64,10 @@ export function LocalizedSection({ locale, section }: { locale: Locale; section:
         <Image src={`/flags/${localeMeta[locale].country.toLowerCase()}.svg`} alt={localeMeta[locale].native} className="language-flag language-flag-large" width={32} height={32} unoptimized loading="lazy" />
       </header>
 
-      {section === "thoughts" ? <>
+      {section === "voice-notes" ? <>
+        <section className="mb-16 sm:mb-24"><h1 className="font-serif text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1></section>
+        {recordings.length ? <ol className="m-0 list-none divide-y divide-gray-300 p-0">{recordings.map((note) => <li key={note.slug} className="py-5"><h2 className="font-serif text-2xl font-semibold">{note.title}</h2><p className="mt-2 text-text-paragraph">{note.description}</p><div className="mt-4"><AudioPlayer src={note.audioSrc} title={note.title} /></div></li>)}</ol> : <p className="text-text-paragraph">{({ en: "No recordings yet.", it: "Nessuna registrazione al momento.", fr: "Aucun enregistrement pour le moment.", es: "Aún no hay grabaciones.", de: "Noch keine Aufnahmen." })[locale]} <Link href={`/${locale}/notes/`} className="article-underline">{text.notes}</Link></p>}
+      </> : section === "thoughts" ? <>
         <section className="mb-16 sm:mb-24"><h1 className="mb-5 font-serif text-3xl font-semibold sm:text-4xl">{title}</h1><p className="m-0 max-w-[600px] text-text-paragraph">{text.shortThoughts}</p></section>
         <ul className="m-0 list-none divide-y divide-gray-300 p-0">{/* Qui la lista è **completa**: questo componente è l'indice di sezione
             (`/en/thoughts/`, `/de/notes/`), non una vetrina. Limitarla ha

@@ -8,7 +8,8 @@ import { cmsPages, pageLocales } from "@/lib/cms-pages";
 // pagine dei ruoli le genera `generateStaticParams` da questa stessa lista, e
 // una sitemap che legge il registry in codice si trova una pagina per ruolo che
 // non elenca, il giorno in cui un ruolo viene pubblicato dal pannello.
-import { publicJobs as publicCareerJobs } from "@/lib/careers/jobs-public";
+import { openJobs as publicCareerJobs } from "@/lib/careers/jobs-public";
+import { voiceNotes, voiceNotesAlternates, voiceNotesForLocale, voiceNotesIndexable } from "@/lib/voice-notes";
 import { canonicalProfileImage } from "@/lib/identity-registry";
 
 export const dynamic = "force-static";
@@ -28,6 +29,7 @@ function withAlternates(base: string, urls: SitemapUrl[]): SitemapUrl[] {
     const pathname = url.loc.replace(base, "") || "/";
     const match = /^\/(en|it|fr|es|de)(\/.*)?$/.exec(pathname);
     const basePath = match ? match[2] || "/" : pathname;
+    if (basePath === "/voice-notes/") return { ...url, alternates: Object.entries(voiceNotesAlternates()).map(([hreflang, path]) => ({ hreflang, href: `${base}${path}` })) };
     return LOCALIZABLE_PATHS.has(basePath) ? { ...url, alternates: localizedAlternates(base, basePath) } : url;
   });
 }
@@ -39,9 +41,9 @@ export async function GET() {
   // I ruoli Careers restano fuori dai flussi applicativi: hanno `noindex`.
   const localized: SitemapUrl[] = LOCALES.flatMap((locale) => [
     { loc: `${base}/${locale}/`, lastmod: IDENTITY_LASTMOD, changeFrequency: "monthly", priority: "0.9" },
-    ...LOCALIZED_SECTIONS.map((path) => ({
+    ...LOCALIZED_SECTIONS.filter((path) => path !== "voice-notes" || voiceNotesIndexable(locale)).map((path) => ({
       loc: `${base}/${locale}/${path}/`,
-      lastmod: path === "accessibility" || path === "ai-transparency" ? TRUST_LASTMOD : path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
+      lastmod: path === "voice-notes" ? latestOf(voiceNotesForLocale(locale).map((note) => note.date)) : path === "accessibility" || path === "ai-transparency" ? TRUST_LASTMOD : path === "about" || path === "work" ? IDENTITY_LASTMOD : "2026-09-22",
       changeFrequency: "monthly",
       priority: "0.6",
     })),
@@ -88,7 +90,7 @@ export async function GET() {
       changeFrequency: "monthly" as const,
       priority: "0.6",
     })),
-    { loc: `${base}/voice-notes/`, lastmod: "2026-09-21", changeFrequency: "monthly", priority: "0.5" },
+    ...(voiceNotesIndexable() ? [{ loc: `${base}/voice-notes/`, lastmod: latestOf(voiceNotes.map((note) => note.date)), changeFrequency: "monthly", priority: "0.5" }] : []),
     { loc: `${base}/videos/`, lastmod: "2026-09-21", changeFrequency: "monthly", priority: "0.5" },
     { loc: `${base}/cookies/`, lastmod: "2026-09-21", changeFrequency: "monthly", priority: "0.5" },
     { loc: `${base}/legal/`, lastmod: "2026-09-21", changeFrequency: "monthly", priority: "0.5" },
