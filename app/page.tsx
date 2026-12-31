@@ -217,7 +217,7 @@ export default function Home() {
       </div>
 
       <section aria-labelledby="about-mattia-ciuni" className="mb-16 sm:mb-24">
-        <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-semibold">Who is Mattia Ciuni?</h2>
+        <h2 id="about-mattia-ciuni" className="mb-4 font-serif text-3xl font-semibold"><Link href="/about/" className="hover:underline underline-offset-4">Who is Mattia Ciuni?</Link></h2>
         <p className="m-0 text-text-paragraph">
           Mattia Ciuni is the Founder &amp; CEO of Anyone, an Intelligence Network exploring the Human Intelligence Economy. The vision is a new economy of work where human knowledge, experience and perspectives become more valuable as AI advances. <span className="font-serif font-semibold">Building intelligence. Staying human.</span>
         </p>
@@ -263,7 +263,7 @@ export default function Home() {
       <NowSection />
 
       <section aria-labelledby="projects" className="mb-16 sm:mb-24">
-        <h2 id="projects" className="mb-2 font-serif text-3xl font-semibold">Projects</h2>
+        <h2 id="projects" className="mb-2 font-serif text-3xl font-semibold"><Link href="/work/" className="hover:underline underline-offset-4">Projects</Link></h2>
         <ul className="m-0 list-none divide-y divide-gray-300 p-0">
           <li>
             <Link

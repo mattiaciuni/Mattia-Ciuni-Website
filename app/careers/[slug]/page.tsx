@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // valgono anche per la rotta localizzata, che ha un metadata tutto suo.
   const description = jobMetaDescription(job);
   const card = socialImages(jobOgImage(job.slug), job.title);
-  return { title: job.title, description, alternates: { canonical: `/careers/${job.slug}/`, languages: languageAlternates(`/careers/${job.slug}/`) }, openGraph: { type: "website", url: `/careers/${job.slug}/`, siteName: "Mattia Ciuni", title: job.title, description, images: card.og }, twitter: { card: "summary_large_image", title: job.title, description, images: card.twitter } };
+  return { title: job.title, description, robots: { index: job.status === "open", follow: true }, alternates: { canonical: `/careers/${job.slug}/`, ...(job.status === "open" ? { languages: languageAlternates(`/careers/${job.slug}/`) } : {}) }, openGraph: { type: "website", url: `/careers/${job.slug}/`, siteName: "Mattia Ciuni", title: job.title, description, images: card.og }, twitter: { card: "summary_large_image", title: job.title, description, images: card.twitter } };
 }
 
 function MinimalArrow({ direction = "right" }: { direction?: "left" | "right" }) { return <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4"><path d={direction === "left" ? "m12.5 4-6 6 6 6" : "m7.5 4 6 6-6 6"} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" /></svg>; }

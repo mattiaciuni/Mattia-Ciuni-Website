@@ -1,4 +1,5 @@
 import { loadCmsCollection, mergeCmsCollection } from "./cms-content";
+import { LOCALES } from "./i18n";
 
 export type VoiceNote = {
   slug: string;
@@ -28,5 +29,18 @@ export const voiceNotes: VoiceNote[] = mergeCmsCollection(baseVoiceNotes, overri
 
 /** Le note che hanno una versione per la lingua richiesta, in ordine di data. */
 export function voiceNotesForLocale(locale: string): VoiceNote[] {
-  return voiceNotes.filter((note) => !note.locales || (Array.isArray(note.locales) && note.locales.includes(locale)));
+  return voiceNotes.filter((note) => note.locales ? Array.isArray(note.locales) && note.locales.includes(locale) : locale === "en");
+}
+
+/** Search-visible variants follow actual published recordings, not empty templates. */
+export function voiceNotesIndexable(locale?: string): boolean {
+  return (locale ? voiceNotesForLocale(locale) : voiceNotes).length > 0;
+}
+
+export function voiceNotesAlternates(): Record<string, string> {
+  if (!voiceNotesIndexable()) return {};
+  return Object.fromEntries([
+    ...LOCALES.filter(voiceNotesIndexable).map((locale) => [locale, `/${locale}/voice-notes/`]),
+    ["x-default", "/voice-notes/"],
+  ]);
 }

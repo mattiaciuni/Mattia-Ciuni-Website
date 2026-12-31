@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // una description vuota o un'immagine che non esiste.
   const description = jobMetaDescription(job);
   const card = socialImages(jobOgImage(slug), jobTitle);
-  return { title: jobTitle, description, alternates: { canonical: `/${raw}/careers/${slug}/`, languages: languageAlternates(`/careers/${slug}/`) }, openGraph: { type: "website", url: `/${raw}/careers/${slug}/`, siteName: "Mattia Ciuni", title: jobTitle, description, images: card.og }, twitter: { card: "summary_large_image", title: jobTitle, description, images: card.twitter } };
+  return { title: jobTitle, description, robots: { index: job.status === "open", follow: true }, alternates: { canonical: `/${raw}/careers/${slug}/`, ...(job.status === "open" ? { languages: languageAlternates(`/careers/${slug}/`) } : {}) }, openGraph: { type: "website", url: `/${raw}/careers/${slug}/`, siteName: "Mattia Ciuni", title: jobTitle, description, images: card.og }, twitter: { card: "summary_large_image", title: jobTitle, description, images: card.twitter } };
 }
 
 export default async function LocalizedCareerDetail({ params }: { params: Promise<{ locale: string; slug: string }> }) {

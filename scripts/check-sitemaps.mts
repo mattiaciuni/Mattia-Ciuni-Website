@@ -13,6 +13,8 @@ import { posts, scheduledPosts } from "../lib/posts";
 import { notes } from "../lib/notes";
 import { feedback } from "../lib/feedback";
 import { site } from "../lib/site";
+import { voiceNotesIndexable, voiceNotesAlternates } from "../lib/voice-notes";
+import { publicJobs } from "../lib/careers/jobs-public";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -116,6 +118,23 @@ check("thought lastmod matches the real modification date in every language", wr
 const wrongNoteLastmod = notes.filter((n) => lastmodFor(notesDoc, `${base}/notes/${n.slug}/`) !== n.date);
 check("note lastmod matches the real publication date", wrongNoteLastmod.length === 0, wrongNoteLastmod.slice(0, 3).map((n) => n.slug).join(", "));
 
+// Empty voice collections and non-open role pages must remain reachable but outside the index.
+const contentGate = (path: string, indexable: boolean) => {
+  const file = `${path.slice(1)}index.html`;
+  const html = has(file) ? read(file) : "";
+  const noindex = /<meta name="robots" content="[^"]*noindex/.test(html);
+  check(`content eligibility ${path}`, !!html && noindex === !indexable && allLocs.includes(`${base}${path}`) === indexable);
+};
+for (const locale of ["", ...LOCALES]) {
+  const prefix = locale ? `/${locale}` : "";
+  contentGate(`${prefix}/voice-notes/`, voiceNotesIndexable(locale || undefined));
+  for (const job of publicJobs()) contentGate(`${prefix}/careers/${job.slug}/`, job.status === "open");
+  const home = read(locale ? `${locale}/index.html` : "index.html");
+  for (const section of ["about", "work", "thoughts", "notes"]) {
+    check(`home links to ${prefix}/${section}/`, home.includes(`href="${prefix}/${section}/"`));
+  }
+}
+
 // Hreflang alternates: reciprocal, valid codes, existing targets.
 let alternateRows = 0;
 let alternateProblems = 0;
@@ -126,7 +145,10 @@ for (const doc of Object.values(sitemapStructures)) {
     alternateRows += 1;
     const codes = links.map((l) => l.getAttribute("hreflang") || "");
     const hrefs = links.map((l) => l.getAttribute("href") || "");
-    if (!LOCALES.every((code) => codes.includes(code)) || !codes.includes("x-default")) alternateProblems += 1;
+    const loc = text(tags(node, "loc", doc)[0]);
+    const expectedCodes = loc.endsWith("/voice-notes/") ? Object.keys(voiceNotesAlternates()) : [...LOCALES, "x-default"];
+    if (codes.length !== expectedCodes.length || !expectedCodes.every((code) => codes.includes(code))) alternateProblems += 1;
+    if (loc.endsWith("/voice-notes/") && !hrefs.every((href) => allLocs.includes(href))) alternateProblems += 1;
     if (!hrefs.every((href) => href.startsWith(`${base}/`) && has(`${href.replace(`${base}/`, "").replace(/\/$/, "")}/index.html`))) alternateProblems += 1;
   }
 }
