@@ -3,13 +3,14 @@ import { latestOf, sitemapIndexXml } from "@/lib/sitemap";
 import { posts } from "@/lib/posts";
 import { notes } from "@/lib/notes";
 import { feedback } from "@/lib/feedback";
+import { isSearchArchive } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
 export async function GET() {
   const base = site.url.replace(/\/$/, "");
-  const thoughtDates = posts.map((p) => p.updated ?? p.date);
-  const noteDates = notes.map((n) => n.date);
+  const thoughtDates = posts.filter((p) => !isSearchArchive(`/thoughts/${p.slug}/`)).map((p) => p.updated ?? p.date);
+  const noteDates = notes.filter((n) => !isSearchArchive(`/notes/${n.slug}/`)).map((n) => n.date);
   const feedbackDates = feedback.map((f) => f.date);
   const xml = sitemapIndexXml([
     // Ogni figlia è datata con il contenuto più recente che contiene: l'indice

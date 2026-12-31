@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { BRAND } from "../lib/brand";
 import { identity } from "../lib/identity";
 import { site } from "../lib/site";
+import { isSearchArchive } from "../lib/seo";
 import { posts, scheduledPosts } from "../lib/posts";
 import { notes } from "../lib/notes";
 import { feedback } from "../lib/feedback";
@@ -153,10 +154,10 @@ const feedbackMap = locs("sitemap-feedback.xml");
 const ALL_LOCALES = ["en", "it", "fr", "es", "de"];
 const variants = (path: string) => [`${base}${path}`, ...ALL_LOCALES.map((locale) => `${base}/${locale}${path}`)];
 check("sitemap-thoughts matches the published article set in every language plus the /thoughts/ archive",
-  sameSet(thoughtsMap, [`${base}/thoughts/`, ...posts.flatMap((p) => variants(`/thoughts/${p.slug}/`))]),
+  sameSet(thoughtsMap, [`${base}/thoughts/`, ...posts.filter((p) => !isSearchArchive(`/thoughts/${p.slug}/`)).flatMap((p) => variants(`/thoughts/${p.slug}/`))]),
   `${thoughtsMap.length} sitemap vs ${posts.length * 6 + 1} expected`);
 check("sitemap-notes matches the published note set in every language plus the /notes/ archive",
-  sameSet(notesMap, [`${base}/notes/`, ...notes.flatMap((n) => variants(`/notes/${n.slug}/`))]),
+  sameSet(notesMap, [`${base}/notes/`, ...notes.filter((n) => !isSearchArchive(`/notes/${n.slug}/`)).flatMap((n) => variants(`/notes/${n.slug}/`))]),
   `${notesMap.length} sitemap vs ${notes.length * 6 + 1} expected`);
 check("sitemap-feedback matches the published feedback set in every language plus the /feedback/ archive",
   sameSet(feedbackMap, [`${base}/feedback/`, ...feedback.flatMap((f) => variants(`/feedback/${f.slug}/`))]),

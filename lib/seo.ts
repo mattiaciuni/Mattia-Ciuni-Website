@@ -1,4 +1,5 @@
 import { LOCALES } from "./i18n";
+import searchArchive from "./search-archive.json";
 
 /**
  * Gli `hreflang` di una pagina che esiste in tutte le lingue del sito.
@@ -27,4 +28,11 @@ export function languageAlternates(path: string): Record<string, string> {
   }
   languages["x-default"] = clean;
   return languages;
+}
+
+
+/** Historical company announcements remain accessible but do not compete with the current identity. */
+export function isSearchArchive(path: string): boolean {
+  const normalized = path.replace(/^\/(en|it|fr|es|de)(?=\/)/, "").replace(/\/+$/, "") + "/";
+  return searchArchive.includes(normalized);
 }

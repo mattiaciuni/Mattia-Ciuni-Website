@@ -13,8 +13,13 @@ import { posts, scheduledPosts } from "../lib/posts";
 import { notes } from "../lib/notes";
 import { feedback } from "../lib/feedback";
 import { site } from "../lib/site";
+import { isSearchArchive } from "../lib/seo";
+import searchArchive from "../lib/search-archive.json";
 import { voiceNotesIndexable, voiceNotesAlternates } from "../lib/voice-notes";
 import { publicJobs } from "../lib/careers/jobs-public";
+
+const indexablePosts = posts.filter((p) => !isSearchArchive(`/thoughts/${p.slug}/`));
+const indexableNotes = notes.filter((n) => !isSearchArchive(`/notes/${n.slug}/`));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
@@ -93,15 +98,16 @@ const feedbackDoc = xmlDocs["sitemap-feedback.xml"];
 const urlNodes = (doc: Document) => tags(doc, "url", doc);
 const urlLocs = (doc: Document) => urlNodes(doc).map((n) => text(tags(n, "loc", doc).find((l) => (l.parentNode as { nodeName?: string })?.nodeName === "url")!));
 const hasArticle = (loc: string, path: string) => urlLocs(thoughts).includes(`${base}${loc}${path}`);
-const publishedPaths = posts.map((p) => `/thoughts/${p.slug}/`);
+const publishedPaths = indexablePosts.map((p) => `/thoughts/${p.slug}/`);
 check("every published thought exists in all five languages plus its canonical English URL",
   publishedPaths.every((path) => hasArticle("", path) && LOCALES.every((locale) => hasArticle(`/${locale}`, path))),
   publishedPaths.filter((path) => !hasArticle("", path)).slice(0, 5).join(", "));
 const leaked = scheduledPosts.filter((p) => urlLocs(thoughts).some((loc) => loc.includes(`/thoughts/${p.slug}/`)));
+check("news sitemap excludes historical company announcements", !urlLocs(xmlDocs["news-sitemap.xml"]).some((url) => isSearchArchive(url.replace(base, ""))));
 check("scheduled thoughts do not appear in the sitemap", leaked.length === 0, leaked.map((p) => p.slug).join(", "));
 check("sitemap-thoughts item count matches 6 variants per post plus the index",
-  urlLocs(thoughts).length === 1 + posts.length * (LOCALES.length + 1), `${urlLocs(thoughts).length}`);
-const missingNotePaths = notes.flatMap((n) => [``, ...LOCALES].map((locale) => `${base}${locale ? `/${locale}` : ""}/notes/${n.slug}/`)).filter((loc) => !urlLocs(notesDoc).includes(loc));
+  urlLocs(thoughts).length === 1 + indexablePosts.length * (LOCALES.length + 1), `${urlLocs(thoughts).length}`);
+const missingNotePaths = indexableNotes.flatMap((n) => [``, ...LOCALES].map((locale) => `${base}${locale ? `/${locale}` : ""}/notes/${n.slug}/`)).filter((loc) => !urlLocs(notesDoc).includes(loc));
 check("every note is present in all five languages plus its canonical English URL", missingNotePaths.length === 0, missingNotePaths.slice(0, 3).join(", "));
 const missingFeedbackPaths = feedback.flatMap((f) => [``, ...LOCALES].map((locale) => `${base}${locale ? `/${locale}` : ""}/feedback/${f.slug}/`)).filter((loc) => !urlLocs(feedbackDoc).includes(loc));
 check("every feedback item is present in all five languages plus its canonical English URL", missingFeedbackPaths.length === 0, missingFeedbackPaths.slice(0, 3).join(", "));
@@ -110,12 +116,12 @@ function lastmodFor(doc: Document, loc: string) {
   const node = urlNodes(doc).find((n) => text(tags(n, "loc", doc)[0]) === loc);
   return node ? text(tags(node, "lastmod", doc)[0]) : "";
 }
-const wrongThoughtLastmod = posts.filter((p) => {
+const wrongThoughtLastmod = indexablePosts.filter((p) => {
   const expected = p.updated ?? p.date;
   return lastmodFor(thoughts, `${base}/thoughts/${p.slug}/`) !== expected || lastmodFor(thoughts, `${base}/it/thoughts/${p.slug}/`) !== expected;
 });
 check("thought lastmod matches the real modification date in every language", wrongThoughtLastmod.length === 0, wrongThoughtLastmod.slice(0, 3).map((p) => p.slug).join(", "));
-const wrongNoteLastmod = notes.filter((n) => lastmodFor(notesDoc, `${base}/notes/${n.slug}/`) !== n.date);
+const wrongNoteLastmod = indexableNotes.filter((n) => lastmodFor(notesDoc, `${base}/notes/${n.slug}/`) !== n.date);
 check("note lastmod matches the real publication date", wrongNoteLastmod.length === 0, wrongNoteLastmod.slice(0, 3).map((n) => n.slug).join(", "));
 
 // Empty voice collections and non-open role pages must remain reachable but outside the index.
@@ -127,6 +133,7 @@ const contentGate = (path: string, indexable: boolean) => {
 };
 for (const locale of ["", ...LOCALES]) {
   const prefix = locale ? `/${locale}` : "";
+  for (const path of searchArchive) contentGate(`${prefix}${path}`, false);
   contentGate(`${prefix}/voice-notes/`, voiceNotesIndexable(locale || undefined));
   for (const job of publicJobs()) contentGate(`${prefix}/careers/${job.slug}/`, job.status === "open");
   const home = read(locale ? `${locale}/index.html` : "index.html");
@@ -154,7 +161,7 @@ for (const doc of Object.values(sitemapStructures)) {
 }
 check("hreflang alternates are reciprocal, include x-default and resolve to exported pages", alternateRows > 0 && alternateProblems === 0, `${alternateRows} annotated URLs, ${alternateProblems} with problems`);
 const countAlternates = (doc: Document) => tags(doc, "xhtml:link", doc).length;
-check("localized thought entries carry the full hreflang set", countAlternates(thoughts) === (1 + posts.length * (LOCALES.length + 1)) * (LOCALES.length + 1));
+check("localized thought entries carry the full hreflang set", countAlternates(thoughts) === (1 + indexablePosts.length * (LOCALES.length + 1)) * (LOCALES.length + 1));
 
 check("robots.txt points to the sitemap index", has("robots.txt") && read("robots.txt").includes(`Sitemap: ${base}/sitemap.xml`));
 

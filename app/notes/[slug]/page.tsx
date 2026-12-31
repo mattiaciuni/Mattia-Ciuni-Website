@@ -19,7 +19,7 @@ import { posts } from "@/lib/posts";
 import { relatedArticles } from "@/lib/related";
 import { slugify } from "@/lib/slug";
 import { socialImages } from "@/lib/social";
-import { languageAlternates } from "@/lib/seo";
+import { languageAlternates, isSearchArchive } from "@/lib/seo";
 import { articleUi } from "@/lib/article-ui";
 import type { Locale } from "@/lib/i18n";
 
@@ -40,11 +40,12 @@ export async function generateMetadata({
   return {
     title: note.title,
     description: note.description,
+    ...(isSearchArchive(url) ? { robots: { index: false, follow: true } } : {}),
     authors: [{ name: "Mattia Ciuni", url: site.url }],
     alternates: {
       canonical: url,
       types: { "text/markdown": `/notes/${note.slug}.md` },
-      languages: languageAlternates(url),
+      ...(isSearchArchive(url) ? {} : { languages: languageAlternates(url) }),
     },
     openGraph: {
       type: "article",
@@ -79,7 +80,7 @@ function RenderBlock({ block }: { block: NoteBlock }) {
       </h2>
     );
   return (
-    <p className="w-full text-text-paragraph">
+    <p data-nosnippet={/\b(?:Noesia|Know Computer|Celeste Browser|Payle|Ceilya)\b/i.test(block.text) ? "" : undefined} className="w-full text-text-paragraph">
       <InlineText text={block.text} />
     </p>
   );
