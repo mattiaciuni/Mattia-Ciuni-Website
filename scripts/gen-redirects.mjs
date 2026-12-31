@@ -30,7 +30,21 @@ if (!existsSync(destination)) {
   process.exit(0);
 }
 
-const base = readFileSync(destination, "utf8").replace(/\n*$/, "\n");
+// A scheduled replacement does not exist in this export yet. Keep old
+// links usable without permanently redirecting to a future 404. The next
+// publish build restores the original 301 automatically.
+const base = readFileSync(destination, "utf8").replace(/\n*$/, "\n")
+  .split("\n").map((line) => {
+    const [from, to, status] = line.trim().split(/\s+/);
+    const match = /^(\/(?:en|it|fr|es|de))?\/thoughts\/(why-im-building-anyone|anyone-ambition-not-achievement)(\/|\.md)$/.exec(to || "");
+    if (status !== "301" || !match) return line;
+    const prefix = match[1] || "";
+    const target = `${prefix}/thoughts/${match[2]}/index.html`;
+    const html = join(root, "out", target.slice(1));
+    if (existsSync(html) && readFileSync(html, "utf8").includes(`rel="canonical" href="https://mattiaciuni.com${target.replace("index.html", "")}"`)) return line;
+    const fallback = `${prefix}/work/anyone${match[3]}`;
+    return `${from} ${fallback} 302`;
+  }).join("\n");
 
 // `lib/cms-redirects.ts` e' TypeScript: si riusa il modulo gia' compilato dal
 // generatore di copy quando esiste, altrimenti si rilegge il JSON direttamente.
@@ -55,10 +69,6 @@ if (existsSync(cmsDirectory)) {
   }
 }
 
-if (!rules.length) {
-  console.log("redirects: no CMS rules published");
-  process.exit(0);
-}
 
 const header = [
   "",
@@ -68,7 +78,7 @@ const header = [
   "",
 ].join("\n");
 
-const merged = base + header;
+const merged = base + (rules.length ? header : "");
 const total = countRules(merged);
 if (total > CLOUDFLARE_REDIRECT_LIMIT) {
   console.error(

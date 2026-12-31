@@ -174,19 +174,21 @@ check("RSS feed exists and names the canonical site", Boolean(feed) && feed.incl
 // --- redirects: one hop, old project routes only ---------------------------
 const redirectSource = read("_redirects");
 const rules = new Map<string, string>();
+const statuses = new Map<string, string>();
 for (const line of redirectSource.split(/\r?\n/)) {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith("#")) continue;
   const [from, to, status] = trimmed.split(/\s+/);
   if (!from || !to || !status) continue;
-  if (!/^30[18]$/.test(status)) continue;
+  if (!/^30[1278]$/.test(status)) continue;
   rules.set(from, to);
+  statuses.set(from, status);
 }
 check("redirect rule count stays below the Cloudflare 100-rule limit", rules.size <= 100, `${rules.size} rules`);
 const chain = [...rules].filter(([, to]) => rules.has(to));
 check("no redirect target chains into another redirect", chain.length === 0, chain.slice(0, 5).map(([a]) => a).join(", "));
 const redirectChecks: Array<[string, string]> = [];
-for (const locale of ["", ...LOCALES]) {
+for (const locale of ["", "en", ...LOCALES]) {
   const prefix = locale ? `/${locale}` : "";
   for (const old of ["/work/tominds", "/work/to-minds"]) {
     redirectChecks.push([`${prefix}${old}/`, `${prefix}/work/anyone/`]);
@@ -194,8 +196,30 @@ for (const locale of ["", ...LOCALES]) {
   }
   redirectChecks.push([`${prefix}/work/tominds.md`, `${prefix}/work/anyone.md`]);
 }
-const wrongRedirects = redirectChecks.filter(([from, to]) => rules.get(from) !== to);
+const wrongRedirects = redirectChecks.filter(([from, to]) => rules.get(from) !== to || statuses.get(from) !== "301");
 check("every legacy project route and markdown card redirects in one hop", wrongRedirects.length === 0, wrongRedirects.slice(0, 6).map(([from]) => from).join(", "));
+
+// A scheduled post must not be a permanent redirect destination or a dead link.
+const futureRedirectFailures: string[] = [];
+for (const locale of ["", "en", ...LOCALES]) {
+  const prefix = locale ? `/${locale}` : "";
+  for (const [old, current] of [
+    ["why-im-building-tominds", "why-im-building-anyone"],
+    ["tominds-ambition-not-achievement", "anyone-ambition-not-achievement"],
+  ]) {
+    const article = `${prefix}/thoughts/${current}/`;
+    const file = article.slice(1) + "index.html";
+    const ready = has(file) && read(file).includes(`rel="canonical" href="${base}${article}"`);
+    for (const suffix of ["/", "", ".md"]) {
+      const from = `${prefix}/thoughts/${old}${suffix}`;
+      const extension = suffix === ".md" ? ".md" : "/";
+      const to = ready ? `${prefix}/thoughts/${current}${extension}` : `${prefix}/work/anyone${extension}`;
+      const exported = extension === ".md" ? to.slice(1) : to.slice(1) + "index.html";
+      if (rules.get(from) !== to || statuses.get(from) !== (ready ? "301" : "302") || !has(exported)) futureRedirectFailures.push(from);
+    }
+  }
+}
+check("legacy article redirects only target published content", futureRedirectFailures.length === 0, futureRedirectFailures.slice(0, 6).join(", "));
 
 // --- generated files carry no stale current identity ----------------------
 const staleOnCoreMachines = ["llms.txt", "ai/index.json", "sitemap-thoughts.xml", "sitemap-notes.xml", "sitemap-feedback.xml", "feed.xml", "robots.txt"]
