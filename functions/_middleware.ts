@@ -510,7 +510,7 @@ async function htmlResponse(request: Request, url: URL, res: Response): Promise<
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   const key = machineKey(url.pathname);
   // Mirror the exported HTML canonical, not the incoming path (which may be an alias).
-  const canonicalHref = body.match(/<link\b[^>]*\brel=["\']canonical["\'][^>]*\bhref=["\']([^"\']+)["\'][^>]*>/i)?.[1];
+  const canonicalHref = body.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["'][^>]*>/i)?.[1];
   let canonical: string | undefined;
   if (canonicalHref) {
     try {
