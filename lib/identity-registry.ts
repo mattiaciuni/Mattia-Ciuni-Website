@@ -32,6 +32,8 @@ export function profileImageJsonLd(base = "https://mattiaciuni.com") {
     creator: { "@id": `${base}/#mattia-ciuni` },
     creditText: identityRegistry.identityOwner,
     copyrightNotice: `© ${identityRegistry.identityOwner}`,
+    license: `${base}/terms/`,
+    acquireLicensePage: `${base}/terms/#contact`,
     representativeOfPage: true,
   };
 }

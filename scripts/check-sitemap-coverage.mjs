@@ -274,6 +274,18 @@ const sitemapNotIndexable = sitemapPathList
   .map((path) => exported.get(path))
   .filter((page) => page?.noindex)
   .map((page) => page.path);
+// A sitemap must list only URLs with one explicit, self-referencing canonical.
+const sitemapCanonicalIssues = sitemapPathList.flatMap((path) => {
+  const page = exported.get(path);
+  if (!page) return [];
+  const canonicals = [...page.html.matchAll(/<link\b[^>]*>/gi)]
+    .map((match) => attributes(match[0]))
+    .filter((attrs) => (attrs.rel || "").toLowerCase() === "canonical")
+    .map((attrs) => attrs.href || "");
+  return canonicals.length === 1 && canonicals[0] === productionOrigin + path
+    ? []
+    : [`${path}: ${canonicals.join(", ") || "missing canonical"}`];
+});
 const careersSitemapLeaks = sitemapPathList.filter((path) => careersApplicationPattern.test(path));
 
 const sectionSeeds = [
@@ -382,6 +394,7 @@ check("every indexable exported page is included in a sitemap", missingFromSitem
 check("every sitemap URL exists in the export", missingFromExport.length === 0, missingFromExport.slice(0, 10).join(", "));
 check("every sitemap URL is reachable by the internal crawl", sitemapMissingFromCrawl.length === 0, sitemapMissingFromCrawl.slice(0, 10).join(", "));
 check("no sitemap URL is noindex", sitemapNotIndexable.length === 0, sitemapNotIndexable.slice(0, 10).join(", "));
+check("every sitemap URL has exactly one self-referencing canonical", sitemapCanonicalIssues.length === 0, sitemapCanonicalIssues.slice(0, 10).join(", "));
 check("no sitemap URL duplicates another sitemap URL", duplicateSitemapPaths.length === 0, duplicateSitemapPaths.slice(0, 10).join(", "));
 check("Careers application flows stay out of every sitemap", careersSitemapLeaks.length === 0, careersSitemapLeaks.slice(0, 10).join(", "));
 check("only expected application/private pages are noindex", unexpectedNoindex.length === 0, unexpectedNoindex.slice(0, 10).join(", "));

@@ -509,10 +509,18 @@ async function htmlResponse(request: Request, url: URL, res: Response): Promise<
   headers.set("X-Representation", "html");
   if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   const key = machineKey(url.pathname);
-  const canonicalPath = url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`;
+  // Mirror the exported HTML canonical, not the incoming path (which may be an alias).
+  const canonicalHref = body.match(/<link\b[^>]*\brel=["\']canonical["\'][^>]*\bhref=["\']([^"\']+)["\'][^>]*>/i)?.[1];
+  let canonical: string | undefined;
+  if (canonicalHref) {
+    try {
+      const target = new URL(canonicalHref, PRODUCTION_ORIGIN);
+      if (target.origin === PRODUCTION_ORIGIN && !target.username && !target.password && !/[<>\s]/.test(target.href)) canonical = target.href;
+    } catch { /* Invalid metadata must not become an HTTP canonical. */ }
+  }
   const markdownPath = cardOf(url.pathname);
   const representationLinks = [
-    `<${canonicalPath}>; rel="canonical"`,
+    ...(canonical ? [`<${canonical}>; rel="canonical"`] : []),
     `<${markdownPath}>; rel="alternate"; type="text/markdown"`,
     `</ai/plain/${key}.txt>; rel="alternate"; type="text/plain"`,
     `</ai/data/${key}.json>; rel="alternate"; type="application/json"`,
